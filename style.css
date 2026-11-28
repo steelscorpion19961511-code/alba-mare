@@ -59,9 +59,18 @@ nav a.support-link::after { display: block; background-color: var(--accent-sand)
 nav a.support-link:hover { background: transparent; color: var(--accent-sea); box-shadow: none; }
 nav a.support-link:hover::after { width: 100%; }
 
-/* --- КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ --- */
-.theme-toggle { background: var(--bg-paper); border: 1px solid var(--accent-sand); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.3s; color: var(--text-main); flex-shrink: 0; }
-.theme-toggle:hover { background: var(--accent-sand); color: white; }
+/* --- ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ: ПОЛЗУНОК --- */
+.theme-toggle { background: transparent; border: none; width: auto; height: auto;
+    padding: 0; font-size: 0; box-shadow: none; cursor: pointer; }
+.theme-toggle:hover { background: transparent; color: inherit; }
+.theme-track { position: relative; display: flex; align-items: center;
+    justify-content: space-between; width: 78px; height: 30px; padding: 0 8px;
+    border-radius: 999px; border: 1px solid var(--accent-sand);
+    background: var(--bg-paper); transition: background .3s, border-color .3s; }
+.theme-toggle:hover .theme-track { border-color: var(--support-gold); }
+.theme-icon { display: flex; transition: opacity .3s; }
+.theme-icon svg { display: block; }
+.theme-moon { opacity: .3; }
 
 /* --- ГЛАВНЫЙ ЭКРАН --- */
 .hero {
@@ -286,7 +295,6 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .dark-mode .logo:hover { color: var(--accent-red); }
 .dark-mode nav a { color: #e0e0e0; }
 .dark-mode nav a:hover { color: var(--accent-sand); }
-.dark-mode .theme-toggle { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
 .dark-mode .hero h1 { color: #e0e0e0; text-shadow: 2px 2px 0 rgba(0,0,0,0.3); }
 .dark-mode .hero h2 { color: var(--accent-sand); }
 .dark-mode .section-header h2 { color: var(--accent-sand); }
@@ -497,27 +505,23 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     .support-qr { width: 180px; height: 180px; }
 }
 
-/* --- ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ: ПОЛЗУНОК --- */
-.theme-toggle { background: transparent; border: none; width: auto; height: auto;
-    padding: 0; font-size: 0; box-shadow: none; cursor: pointer; }
-.theme-toggle:hover { background: transparent; color: inherit; }
-.theme-track { position: relative; display: flex; align-items: center;
-    justify-content: space-between; width: 78px; height: 30px; padding: 0 8px;
-    border-radius: 999px; border: 1px solid var(--accent-sand);
-    background: var(--bg-paper); transition: background .3s, border-color .3s; }
-.theme-toggle:hover .theme-track { border-color: var(--support-gold); }
-.theme-icon { display: flex; transition: opacity .3s; }
-.theme-icon svg { display: block; }
-.theme-moon { opacity: .3; }
+/* --- ТЁМНАЯ ТЕМА: ВСЕЛЕННАЯ --- */
+.dark-mode .universe-hero {
+    background: linear-gradient(to bottom, rgba(11,26,38,0.95), rgba(11,26,38,0.85)),
+                url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1920&q=80') center/cover;
+}
+.dark-mode .universe-section.alt { background-color: #0e2130; }
+.dark-mode .universe-quote { background: rgba(42,127,143,0.12); }
+.dark-mode .cycle-card { box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+.dark-mode .cycle-card:hover { box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+.dark-mode .cycle-status { color: #d98a8a; }
+
+/* --- ТЁМНЫЙ ПОЛЗУНОК --- */
 .dark-mode .theme-moon { opacity: 1; }
 .dark-mode .theme-sun { opacity: .3; }
-.theme-knob { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
-    border-radius: 50%; background: linear-gradient(135deg, #ffe08a, var(--accent-sand));
-    box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform .3s ease, background .3s; }
-.dark-mode .theme-knob {
-    transform: translateX(50px);
-    background: linear-gradient(135deg, #46647f, #1d3a4d);
-}
+.dark-mode .theme-knob { transform: translateX(50px);
+    background: linear-gradient(135deg, #46647f, #1d3a4d); }
+
 @media (max-width: 768px) {
     .theme-track { width: 64px; }
     .dark-mode .theme-knob { transform: translateX(36px); }

@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+<script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark')document.documentElement.classList.add('dark-mode');}catch(e){}})();</script>
     
     <meta property="og:type" content="website">
     <meta property="og:title" content="Вселенная Альба-Маре — не трилогия, а мир">
@@ -370,17 +371,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // --- ТЁМНАЯ ТЕМА ---
         
-
-        // Применяем сохранённую тему при загрузке (без мигания)
-        (function applyTheme() {
-            if (localStorage.getItem('alba-mare-theme') === 'dark') {
-                document.body.classList.add('dark-mode');
-                const btn = document.getElementById('theme-btn');
-                if (btn) btn.innerText = '☀️';
-            }
-        })();
     </script>
 </body>
 </html>
