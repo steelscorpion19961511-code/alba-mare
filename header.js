@@ -2,6 +2,15 @@
 // Править шапку нужно только здесь; на страницах достаточно <header id="site-header"></header>
 
 (function () {
+  // Тема применяется к <html> СРАЗУ — до отрисовки шапки и контента.
+  // Так страница открывается сразу в выбранной теме, без светлого мигания.
+  var stored = null;
+  try { stored = localStorage.getItem('alba-mare-theme'); } catch (e) {}
+  var isDark = stored === 'dark';
+  document.documentElement.classList.toggle('dark-mode', isDark);
+  // Страховка: если на странице остался старый инлайн-скрипт или стили под body
+  if (document.body) document.body.classList.toggle('dark-mode', isDark);
+
   const header = document.getElementById('site-header');
   if (!header) return;
 
@@ -34,7 +43,7 @@
         <a href="index.html#support" class="support-link">Поддержать проект</a>
       </nav>
       <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()"
-              role="switch" aria-checked="false" aria-label="Переключить тему" title="Переключить тему">
+              role="switch" aria-checked="${isDark}" aria-label="Переключить тему" title="Переключить тему">
         <span class="theme-track">
           <span class="theme-icon theme-sun">${sunSvg}</span>
           <span class="theme-icon theme-moon">${moonSvg}</span>
@@ -46,15 +55,11 @@
   document.documentElement.lang = 'ru';
 
   window.toggleTheme = function () {
-    const isDark = document.body.classList.toggle('dark-mode');
-    const btn = document.getElementById('theme-btn');
-    if (btn) btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
-    localStorage.setItem('alba-mare-theme', isDark ? 'dark' : 'light');
+    var nowDark = !document.documentElement.classList.contains('dark-mode');
+    document.documentElement.classList.toggle('dark-mode', nowDark);
+    if (document.body) document.body.classList.toggle('dark-mode', nowDark);
+    var btn = document.getElementById('theme-btn');
+    if (btn) btn.setAttribute('aria-checked', nowDark ? 'true' : 'false');
+    try { localStorage.setItem('alba-mare-theme', nowDark ? 'dark' : 'light'); } catch (e) {}
   };
-
-  if (localStorage.getItem('alba-mare-theme') === 'dark') {
-    document.body.classList.add('dark-mode');
-    const btn = document.getElementById('theme-btn');
-    if (btn) btn.setAttribute('aria-checked', 'true');
-  }
 })();
