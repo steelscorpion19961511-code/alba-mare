@@ -558,3 +558,5 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     .qr-side { flex-direction: column; gap: 10px; }
     .support-qr { width: 170px !important; height: 170px !important; display: block; margin: 0 auto; }
 }
+/* АВАРИЙНОЕ ПРЕОБНАЖЕНИЕ КОНТЕНТА */
+[data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
