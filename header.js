@@ -2,13 +2,16 @@
 // Править шапку нужно только здесь; на страницах достаточно <header id="site-header"></header>
 
 (function () {
-  // Тема применяется к <html> в первую очередь — до построения шапки и отрисовки
-  if (localStorage.getItem('alba-mare-theme') === 'dark') {
-    document.documentElement.classList.add('dark-mode');
-  }
-
   const header = document.getElementById('site-header');
   if (!header) return;
+
+  // Тема применяется до отрисовки шапки — страница открывается сразу в нужном режиме
+  try {
+    if (localStorage.getItem('alba-mare-theme') === 'dark') {
+      document.documentElement.classList.add('dark-mode');
+      document.body.classList.add('dark-mode');
+    }
+  } catch (e) {}
 
   const shipSvg = `
     <div class="deco-ship" aria-hidden="true">
@@ -26,7 +29,7 @@
 
   const sunSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4a017" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#d4a017" stroke="none"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
 
-  const moonSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="#9fb3bd"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+  const moonSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="#2a7f8f"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 
   header.innerHTML = `
     <a href="index.html" class="logo">${shipSvg}Альба-Маре</a>
@@ -46,21 +49,36 @@
           <span class="theme-knob"></span>
         </span>
       </button>
+      <button class="burger" id="burger-btn" aria-label="Меню" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
     </div>`;
 
   document.documentElement.lang = 'ru';
 
   window.toggleTheme = function () {
-    const isDark = !document.documentElement.classList.contains('dark-mode');
-    document.documentElement.classList.toggle('dark-mode', isDark);
-    document.body.classList.toggle('dark-mode', isDark); // страховка для инлайновых стилей страниц
+    const isDark = document.documentElement.classList.toggle('dark-mode');
+    document.body.classList.toggle('dark-mode', isDark);
     const btn = document.getElementById('theme-btn');
     if (btn) btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
-    localStorage.setItem('alba-mare-theme', isDark ? 'dark' : 'light');
+    try { localStorage.setItem('alba-mare-theme', isDark ? 'dark' : 'light'); } catch (e) {}
   };
 
-  // Восстановить aria-checked по сохранённой теме
-  const btn = document.getElementById('theme-btn');
-  if (btn) btn.setAttribute('aria-checked',
-    document.documentElement.classList.contains('dark-mode') ? 'true' : 'false');
+  // Мобильное меню: бургер открывает и закрывает панель
+  const burger = document.getElementById('burger-btn');
+  const nav = document.getElementById('main-nav');
+  if (burger && nav) {
+    burger.addEventListener('click', function () {
+      const open = nav.classList.toggle('open');
+      burger.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        nav.classList.remove('open');
+        burger.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
 })();

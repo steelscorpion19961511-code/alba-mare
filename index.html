@@ -19,7 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark')document.documentElement.classList.add('dark-mode');}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark')document.documentElement.classList.add('dark-mode');}catch(e){}})();</script>
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png">
@@ -208,6 +208,7 @@
                             <h4>Перевод по СБП — из любого банка РФ</h4>
                             <p>Нажмите кнопку — откроется страница Сбера «выберите свой банк», реквизиты подставятся автоматически</p>
                             <a class="sbp-btn" href="https://www.sberbank.ru/ru/choise_bank?requisiteNumber=79146145300&bankCode=100000000111" target="_blank" rel="noopener">Перевести по СБП →</a>
+                            
                             <p class="support-sep">или на карту Сбербанка — Дмитрий Д.Ю.:</p>
                             <div class="copy-box" onclick="copyText('2202 2092 8822 1251', event)">
                                 <span>2202 2092 8822 1251</span>
@@ -238,186 +239,6 @@
     </div>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        if (typeof AOS !== 'undefined') {
-            AOS.init({ duration: 800, once: true });
-        }
-
-        
-
-        
-
-        
-
-        /* ===== Копирование ===== */
-        function copyText(text, event) {
-            const tooltip = event.currentTarget.querySelector('.copy-tooltip');
-            const showTooltip = () => {
-                if (!tooltip) return;
-                tooltip.classList.add('show');
-                setTimeout(() => tooltip.classList.remove('show'), 2000);
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(showTooltip).catch(err => {
-                    console.error('Ошибка копирования: ', err);
-                });
-            } else {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                try { document.execCommand('copy'); showTooltip(); } catch (e) { console.error(e); }
-                document.body.removeChild(ta);
-            }
-        }
-
-        /* ===== Кнопка "Наверх" ===== */
-        const scrollToTopBtn = document.getElementById('scrollToTopBtn');
-        if (scrollToTopBtn) {
-            window.addEventListener('scroll', () => {
-                scrollToTopBtn.classList.toggle('show', window.scrollY > 300);
-            });
-            scrollToTopBtn.addEventListener('click', () => {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        }
-
-        
-        /* ===== Отзывы ===== */
-        async function loadReviews() {
-            const track = document.getElementById('reviews-track');
-            if (!track) return;
-            try {
-                const response = await fetch('reviews.json');
-                if (!response.ok) throw new Error('Ошибка загрузки отзывов');
-                const reviews = await response.json();
-                track.innerHTML = '';
-                if (!Array.isArray(reviews) || reviews.length === 0) {
-                    track.innerHTML = '<div class="review-card"><div class="review-text">Пока нет отзывов. Станьте первым!</div></div>';
-                    return;
-                }
-                reviews.forEach(review => {
-                    const card = document.createElement('div');
-                    card.className = 'review-card';
-                    card.innerHTML = `
-                        <div class="review-icon">${review.icon || '📖'}</div>
-                        <div class="review-text">«${review.text}»</div>
-                        <div class="review-author">
-                            <div>
-                                <span>${review.name}</span>
-                                <small>${review.date}</small>
-                            </div>
-                        </div>
-                    `;
-                    track.appendChild(card);
-                });
-            } catch (error) {
-                console.error('Не удалось загрузить отзывы:', error);
-                track.innerHTML = '<div class="review-card"><div class="review-text">Не удалось загрузить отзывы.</div></div>';
-            }
-        }
-
-        function scrollReviews(direction) {
-            const track = document.getElementById('reviews-track');
-            if (!track) return;
-            const cardWidth = track.querySelector('.review-card')?.offsetWidth || 300;
-            const scrollAmount = cardWidth + 20;
-            track.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
-        }
-
-        /* ===== Искры ===== */
-        function createSparks() {
-            const colors = ['#d4af37', '#f5f0e6', '#c29a5b', '#2a7f8f'];
-            const count = 60;
-            for (let i = 0; i < count; i++) {
-                const spark = document.createElement('div');
-                spark.className = 'spark';
-                spark.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                spark.style.boxShadow = `0 0 10px ${spark.style.backgroundColor}`;
-                const startX = window.innerWidth / 2;
-                const startY = window.innerHeight / 2;
-                const angle = Math.random() * Math.PI * 2;
-                const distance = 50 + Math.random() * 300;
-                const endX = startX + Math.cos(angle) * distance;
-                const endY = startY + Math.sin(angle) * distance;
-                const size = 4 + Math.random() * 6;
-                spark.style.width = `${size}px`;
-                spark.style.height = `${size}px`;
-                spark.style.left = `${startX}px`;
-                spark.style.top = `${startY}px`;
-                document.body.appendChild(spark);
-                spark.animate([
-                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-                    { transform: `translate(${endX - startX}px, ${endY - startY}px) scale(0)`, opacity: 0 }
-                ], { duration: 1000 + Math.random() * 1000, easing: 'cubic-bezier(0.25, 1, 0.5, 1)', fill: 'forwards' });
-                setTimeout(() => spark.remove(), 2500);
-            }
-        }
-
-        /* ===== Счётчик символов ===== */
-        const messageArea = document.getElementById('review-message');
-        const charCounter = document.getElementById('char-counter');
-        const maxChars = 1000;
-    if (messageArea) messageArea.maxLength = maxChars;
-        if (messageArea && charCounter) {
-            messageArea.addEventListener('input', () => {
-                const currentLength = messageArea.value.length;
-                charCounter.textContent = `${currentLength} / ${maxChars}`;
-                charCounter.classList.remove('limit-near', 'limit-reached');
-                if (currentLength >= maxChars) charCounter.classList.add('limit-reached');
-                else if (currentLength >= maxChars * 0.8) charCounter.classList.add('limit-near');
-            });
-        }
-
-        /* ===== Отправка формы ===== */
-        const reviewForm = document.querySelector('.review-form');
-        if (reviewForm) {
-            reviewForm.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                const formData = new FormData(this);
-                const submitBtn = this.querySelector('button[type="submit"]');
-                const originalBtnText = submitBtn.innerText;
-                submitBtn.innerText = 'Отправка...';
-                submitBtn.disabled = true;
-                try {
-                    const response = await fetch(this.action, {
-                        method: this.method,
-                        body: formData,
-                        headers: { 'Accept': 'application/json' }
-                    });
-                    if (response.ok) {
-                        reviewForm.reset();
-                        if (charCounter) charCounter.textContent = `0 / ${maxChars}`;
-                        const modal = document.getElementById('thanks-modal');
-                        if (modal) modal.classList.add('active');
-                        createSparks();
-                    } else {
-                        alert('Ой, что-то пошло не так. Попробуйте ещё раз.');
-                    }
-                } catch (error) {
-                    alert('Ошибка сети. Проверьте подключение к интернету.');
-                } finally {
-                    submitBtn.innerText = originalBtnText;
-                    submitBtn.disabled = false;
-                }
-            });
-        }
-
-        function closeThanksModal() {
-            const modal = document.getElementById('thanks-modal');
-            if (modal) modal.classList.remove('active');
-        }
-        const thanksModal = document.getElementById('thanks-modal');
-        if (thanksModal) {
-            thanksModal.addEventListener('click', function (e) {
-                if (e.target === this) closeThanksModal();
-            });
-        }
-
-        /* ===== Инициализация отзывов ===== */
-        loadReviews();
-    </script>
+    
 </body>
 </html>
