@@ -1,0 +1,104 @@
+/* =====================================================
+   MOBILE.CSS — все адаптивные правила сайта «Альба-Маре»
+   Подключается ПОСЛЕДНИМ: style.css → reader.css → mobile.css
+   ===================================================== */
+
+/* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
+@media (max-width: 992px) {
+    header { padding: 12px 4%; }
+    .deco-ship { width: 38px; }
+    .logo { font-size: 19px; letter-spacing: 2px; white-space: nowrap; gap: 8px; }
+    .nav-right { gap: 12px; }
+    .nav-toggle { display: flex; }
+    #main-nav { position: fixed; top: 64px; right: 0; width: 240px; flex-direction: column; gap: 4px; background: var(--bg-paper); border: 1px solid var(--border-color); border-right: none; border-radius: 0 0 0 10px; box-shadow: -8px 12px 30px rgba(0,0,0,.15); padding: 16px; transform: translateX(110%); transition: transform .3s ease; z-index: 1500; }
+    #main-nav.open { transform: translateX(0); }
+    #main-nav a { display: block; padding: 12px 10px; font-size: 13px; }
+    .dark-mode #main-nav { background: #112233; border-color: #2a3f4d; }
+    .theme-track { width: 64px; }
+    .dark-mode .theme-knob { transform: translateX(36px); }
+
+    .hero { flex-direction: column; padding: 130px 6% 70px; }
+    section { padding: 60px 6%; }
+
+    /* Поддержка: карточка в одну колонку */
+    .support-card-inner { grid-template-columns: 1fr; }
+    .qr-side { flex-direction: column; gap: 10px; }
+    .support-qr { width: 170px !important; height: 170px !important; display: block; margin: 0 auto; }
+
+    /* Отзывы: форма сверху, карусель под ней */
+    .reviews-container { flex-direction: column; gap: 40px; }
+    .reviews-carousel-wrapper { width: 100%; flex: none; }
+    .reviews-track { gap: 16px; }
+    .review-card { flex: 0 0 85%; }
+
+    /* Об авторе: фото над текстом */
+    .author-container { flex-direction: column; gap: 30px; text-align: center; }
+    .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
+
+    /* Вселенная: сетка циклов в одну колонку */
+    body .cycle-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    body .universe-hero { padding: 130px 5% 60px; }
+    body .universe-hero h1 { font-size: 42px; }
+    body .universe-hero .subtitle { font-size: 20px; }
+    body .universe-section { padding: 70px 5%; }
+    body .cycle-card { padding: 28px 22px; }
+    body .cycle-card h3 { font-size: 24px; }
+    body .universe-quote p { font-size: 20px; }
+}
+
+/* --- ПАНЕЛЬ ЧИТАЛКИ: вниз экрана (до 992px) --- */
+@media (max-width: 992px) {
+    html body .floating-controls {
+        top: auto !important;
+        right: auto !important;
+        bottom: 12px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 10px !important;
+        padding: 8px 12px !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+    }
+    html body .floating-controls .tool-btn { width: 36px; height: 36px; font-size: 17px; }
+    html body .fc-fonts { border-top: none; padding-top: 0; gap: 6px; }
+    html body .fc-fonts button { width: 30px; height: 30px; font-size: 11px; }
+    html body .book-progress-label, html body .chapter-progress-label { font-size: 10px; }
+
+    /* Текст книги: последняя строка не прячется под панель */
+    html body .reader-content { padding-bottom: 120px; }
+
+    /* Кнопка «Вернуться к чтению»: над панелью, в углу */
+    html body .back-to-reading-btn {
+        top: auto; bottom: 76px; right: 12px;
+        transform: none; padding: 10px 14px; font-size: 12px;
+    }
+    html body .back-to-reading-btn:hover { transform: none; }
+}
+
+/* --- ТЕЛЕФОНЫ (до 768px) --- */
+@media (max-width: 768px) {
+    section { padding: 50px 5%; }
+
+    /* Поддержка: по центру, кнопка во всю ширину */
+    .support-main { text-align: center; }
+    .sbp-btn { display: block; width: 100%; }
+
+    /* Форма отзыва: поля в столбик */
+    .form-row { flex-direction: column; gap: 0; }
+
+    /* Читалка: текст книги (120px снизу — воздух под панелью) */
+    body .reader-content { padding: 30px 20px 120px; margin: 20px auto 40px; font-size: 19px; }
+    body .reader-content h1 { font-size: 32px; }
+    body .reader-content h2 { font-size: 24px; }
+    body .chapter-nav { flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+    body .chapter-nav button { font-size: 15px; }
+    body .character-inline-card,
+    body .artifact-inline-card,
+    body .city-inline-card,
+    body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
+
+    /* Автор: заголовок компактнее */
+    body .author-text h2 { font-size: 32px; }
+}
