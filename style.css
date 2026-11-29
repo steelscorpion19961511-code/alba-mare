@@ -587,3 +587,60 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     .qr-link { line-height: normal; }
     .support-qr { width: 170px !important; height: 170px !important; display: block; }
 }
+/* ========================================= */
+/* --- ПОЛЗУНОК ТЕМЫ (перекрывает старую кнопку) --- */
+/* ========================================= */
+.theme-toggle { background: transparent; border: none; width: auto; height: auto; padding: 0; font-size: 0; box-shadow: none; cursor: pointer; border-radius: 999px; }
+.theme-toggle:hover { background: transparent; color: inherit; }
+.theme-track { position: relative; display: flex; align-items: center; justify-content: space-between; width: 78px; height: 30px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--accent-sand); background: var(--bg-paper); transition: background .3s, border-color .3s; }
+.theme-toggle:hover .theme-track { border-color: var(--support-gold); }
+.theme-icon { display: flex; transition: opacity .3s; }
+.theme-icon svg { display: block; }
+.theme-moon { opacity: .3; }
+.dark-mode .theme-moon { opacity: 1; }
+.dark-mode .theme-sun { opacity: .3; }
+.theme-knob { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #ffe08a, var(--accent-sand)); box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform .3s ease, background .3s; }
+.dark-mode .theme-knob { transform: translateX(50px); background: linear-gradient(135deg, #46647f, #1d3a4d); }
+.dark-mode .theme-track { background: #112233; border-color: #2a3f4d; }
+
+/* ========================================= */
+/* --- БУРГЕР-МЕНЮ --- */
+/* ========================================= */
+.nav-toggle { display: none; background: transparent; border: none; cursor: pointer; padding: 6px; flex-direction: column; gap: 5px; }
+.nav-toggle span { display: block; width: 24px; height: 2.5px; background: var(--accent-sea); border-radius: 2px; transition: transform .3s, opacity .3s; }
+.nav-toggle.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+@media (max-width: 992px) {
+    header { padding: 12px 4%; }
+    .logo { font-size: 19px; white-space: nowrap; }
+    .nav-right { gap: 12px; }
+    .nav-toggle { display: flex; }
+    #main-nav { position: fixed; top: 64px; right: 0; width: 240px; flex-direction: column; gap: 4px; background: var(--bg-paper); border: 1px solid var(--border-color); border-right: none; border-radius: 0 0 0 10px; box-shadow: -8px 12px 30px rgba(0,0,0,.15); padding: 16px; transform: translateX(110%); transition: transform .3s ease; z-index: 1500; }
+    #main-nav.open { transform: translateX(0); }
+    #main-nav a { display: block; padding: 12px 10px; font-size: 13px; }
+    .dark-mode #main-nav { background: #112233; border-color: #2a3f4d; }
+    .theme-track { width: 64px; }
+    .dark-mode .theme-knob { transform: translateX(36px); }
+}
+
+/* ========================================= */
+/* --- ТЁМНАЯ ТЕМА: ВСЕЛЕННАЯ (возвращено) --- */
+/* ========================================= */
+.dark-mode .universe-hero { background-color: #0b1a26; }
+.dark-mode .universe-hero::before { filter: blur(24px) brightness(.35) saturate(.8); }
+.dark-mode .universe-hero::after { background: linear-gradient(to bottom, rgba(11,26,38,.55), rgba(11,26,38,.92)); }
+.dark-mode .universe-hero h1 { color: #f5f0e6; }
+.dark-mode .universe-hero h2, .dark-mode .universe-hero p { color: #c0c8d0; }
+.dark-mode .universe-section { background: #0e2130; color: #c0c8d0; }
+.dark-mode .universe-section.alt { background: #112233; }
+.dark-mode .universe-section.paper { background: #0b1a26; }
+.dark-mode .universe-section h2, .dark-mode .universe-section h3 { color: #f5f0e6; }
+.dark-mode .universe-quote { background: #112233; color: #e0e0e0; border-left-color: var(--accent-sand); }
+.dark-mode .cycle-card { background: #1a2f3a; border-color: #2a3f4d; color: #c0c8d0; }
+.dark-mode .cycle-card h3 { color: #f5f0e6; }
+.dark-mode .cycle-card p { color: #a0b2c6; }
+.dark-mode .book-card { background: #1a2f3a; border-color: #2a3f4d; }
+.dark-mode .book-card h3 { color: #f5f0e6; }
+.dark-mode .book-card p { color: #a0b2c6; }
