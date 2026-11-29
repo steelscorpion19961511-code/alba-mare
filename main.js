@@ -18,42 +18,55 @@
     topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
-  // 3. Счётчик символов отзыва
+  // 3. Счётчик символов отзыва + жёсткий лимит ввода
   var msg = document.getElementById('review-message');
   var counter = document.getElementById('char-counter');
   var MAX_LEN = 1000;
+  if (msg) msg.maxLength = MAX_LEN;
   function updateCounter() {
     if (!msg || !counter) return;
     var len = msg.value.length;
     counter.textContent = len + ' / ' + MAX_LEN;
-    counter.classList.toggle('limit-near', len > MAX_LEN - 200 && len < MAX_LEN);
+    counter.classList.toggle('limit-near', len >= 800 && len < MAX_LEN);
     counter.classList.toggle('limit-reached', len >= MAX_LEN);
   }
   if (msg) msg.addEventListener('input', updateCounter);
   updateCounter();
 
-  // 4. Форма отзыва → отправка на Formspree + модалка «Спасибо»
+  // 4. Форма отзыва → Formspree + модалка «Спасибо»
   var form = document.querySelector('.review-form');
   var modal = document.getElementById('thanks-modal');
-  window.closeThanksModal = function () {
+  function closeThanksModal() {
     if (modal) modal.classList.remove('active');
     if (form) form.reset();
     updateCounter();
-  };
+  }
+  window.closeThanksModal = closeThanksModal;
+
+  if (modal) {
+    modal.addEventListener('click', function (e) {
+      if (e.target.classList.contains('thanks-modal-overlay')) closeThanksModal();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeThanksModal();
+  });
+
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = form.querySelector('button[type="submit"]');
-      if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Отправка...'; }
       fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
         headers: { 'Accept': 'application/json' }
       }).then(function (res) {
         if (!res.ok) throw new Error('Ответ: ' + res.status);
+        closeThanksModal();
         if (modal) modal.classList.add('active');
       }).catch(function () {
-        if (modal) modal.classList.add('active');
+        alert('Не удалось отправить отзыв. Попробуйте позже.');
       }).finally(function () {
         if (btn) { btn.disabled = false; btn.textContent = 'Отправить отзыв'; }
       });
