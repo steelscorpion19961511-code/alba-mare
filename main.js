@@ -74,29 +74,40 @@
   if (msg) msg.addEventListener('input', updateCounter);
   updateCounter();
 
-  // 5. ПАНЕЛЬ СМАЙЛИКОВ: вставка в позицию курсора
+  // 5. ВЫПАДАЮЩАЯ ПАНЕЛЬ СМАЙЛИКОВ: вставка в позицию курсора
   var EMOJIS = ['😊', '😍', '😂', '😮', '😢', '🔥', '💙', '✨', '🌊', '🎵'];
-  var emojiBar = document.getElementById('emoji-bar');
-  if (emojiBar) {
+  var popup = document.getElementById('emoji-popup');
+  var toggle = document.getElementById('emoji-toggle');
+  if (popup && toggle) {
     EMOJIS.forEach(function (em) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'emoji-btn';
       b.textContent = em;
       b.title = 'Вставить в текст';
-      b.addEventListener('click', function () {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
         var el = document.getElementById('review-message');
         if (!el) return;
-        var start = el.selectionStart || 0;
-        var end = el.selectionEnd || 0;
+        var start = el.selectionStart || el.value.length;
+        var end = el.selectionEnd || start;
         if (el.value.length + em.length > MAX_LEN) return; // лимит не ломаем
         el.value = el.value.slice(0, start) + em + el.value.slice(end);
         var np = start + em.length;
         el.setSelectionRange(np, np);
         el.focus();
         updateCounter();
+        popup.classList.remove('open'); // выбрали — панель закрывается
       });
-      emojiBar.appendChild(b);
+      popup.appendChild(b);
+    });
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      popup.classList.toggle('open');
+    });
+    document.addEventListener('click', function (e) {
+      if (!popup.contains(e.target) && e.target !== toggle) popup.classList.remove('open');
     });
   }
 
@@ -108,6 +119,7 @@
     if (form) form.reset();
     updateCounter();
     resetStars();
+    if (popup) popup.classList.remove('open');
   }
   window.closeThanksModal = closeThanksModal;
 
