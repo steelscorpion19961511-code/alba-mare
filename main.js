@@ -59,7 +59,7 @@
     paintStars(0, 'active');
   }
 
-  // 4. Счётчик символов отзыва + жёсткий лимит ввода
+  // 4. Счётчик символов + лимит ввода
   var msg = document.getElementById('review-message');
   var counter = document.getElementById('char-counter');
   var MAX_LEN = 1000;
@@ -74,7 +74,33 @@
   if (msg) msg.addEventListener('input', updateCounter);
   updateCounter();
 
-  // 5. Форма отзыва → Formspree + модалка «Спасибо»
+  // 5. ПАНЕЛЬ СМАЙЛИКОВ: вставка в позицию курсора
+  var EMOJIS = ['😊', '😍', '😂', '😮', '😢', '🔥', '💙', '✨', '🌊', '🎵'];
+  var emojiBar = document.getElementById('emoji-bar');
+  if (emojiBar) {
+    EMOJIS.forEach(function (em) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'emoji-btn';
+      b.textContent = em;
+      b.title = 'Вставить в текст';
+      b.addEventListener('click', function () {
+        var el = document.getElementById('review-message');
+        if (!el) return;
+        var start = el.selectionStart || 0;
+        var end = el.selectionEnd || 0;
+        if (el.value.length + em.length > MAX_LEN) return; // лимит не ломаем
+        el.value = el.value.slice(0, start) + em + el.value.slice(end);
+        var np = start + em.length;
+        el.setSelectionRange(np, np);
+        el.focus();
+        updateCounter();
+      });
+      emojiBar.appendChild(b);
+    });
+  }
+
+  // 6. Форма отзыва → Formspree + модалка «Спасибо»
   var form = document.querySelector('.review-form');
   var modal = document.getElementById('thanks-modal');
   function closeThanksModal() {
@@ -119,7 +145,7 @@
     });
   }
 
-  // 6. КАРТОЧКИ ОТЗЫВОВ: рендер из reviews.json
+  // 7. КАРТОЧКИ ОТЗЫВОВ: рендер из reviews.json
   function escapeHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -169,7 +195,7 @@
   }
   loadReviews();
 
-  // 7. Карусель отзывов (стрелки ❮ ❯)
+  // 8. Карусель отзывов (стрелки ❮ ❯)
   window.scrollReviews = function (dir) {
     var track = document.getElementById('reviews-track');
     if (!track) return;
@@ -178,7 +204,7 @@
     track.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
-  // 8. Копирование карты + подсказка «Скопировано!»
+  // 9. Копирование карты + подсказка «Скопировано!»
   function showTooltip(box) {
     if (!box) return;
     var tip = box.querySelector('.copy-tooltip');
