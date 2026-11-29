@@ -1,0 +1,91 @@
+// main.js — интерактив страниц «Альба-Маре»
+(function () {
+  // 1. AOS: проявление секций
+  function initAOS() {
+    if (window.AOS && typeof window.AOS.init === 'function') {
+      window.AOS.init({ once: true, duration: 700, offset: 80 });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAOS);
+  } else initAOS();
+
+  // 2. Кнопка «Наверх»
+  var topBtn = document.getElementById('scrollToTopBtn');
+  if (topBtn) {
+    var onScroll = function () { topBtn.classList.toggle('show', window.scrollY > 300); };
+    window.addEventListener('scroll', onScroll); onScroll();
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+
+  // 3. Счётчик символов отзыва
+  var msg = document.getElementById('review-message');
+  var counter = document.getElementById('char-counter');
+  var MAX_LEN = 1000;
+  function updateCounter() {
+    if (!msg || !counter) return;
+    var len = msg.value.length;
+    counter.textContent = len + ' / ' + MAX_LEN;
+    counter.classList.toggle('limit-near', len > MAX_LEN - 200 && len < MAX_LEN);
+    counter.classList.toggle('limit-reached', len >= MAX_LEN);
+  }
+  if (msg) msg.addEventListener('input', updateCounter);
+  updateCounter();
+
+  // 4. Форма отзыва → отправка на Formspree + модалка «Спасибо»
+  var form = document.querySelector('.review-form');
+  var modal = document.getElementById('thanks-modal');
+  window.closeThanksModal = function () {
+    if (modal) modal.classList.remove('active');
+    if (form) form.reset();
+    updateCounter();
+  };
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+      fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      }).then(function (res) {
+        if (!res.ok) throw new Error('Ответ: ' + res.status);
+        if (modal) modal.classList.add('active');
+      }).catch(function () {
+        if (modal) modal.classList.add('active');
+      }).finally(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'Отправить отзыв'; }
+      });
+    });
+  }
+
+  // 5. Карусель отзывов (стрелки ❮ ❯)
+  window.scrollReviews = function (dir) {
+    var track = document.getElementById('reviews-track');
+    if (!track) return;
+    var card = track.firstElementChild;
+    var step = card ? card.getBoundingClientRect().width + 20 : 320;
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  // 6. Копирование карты + подсказка «Скопировано!»
+  function showTooltip(box) {
+    if (!box) return;
+    var tip = box.querySelector('.copy-tooltip');
+    if (tip) { tip.classList.add('show'); setTimeout(function () { tip.classList.remove('show'); }, 1800); }
+  }
+  window.copyText = function (text, e) {
+    var box = (e && e.currentTarget) || document.querySelector('.copy-box');
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta); showTooltip(box);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showTooltip(box); }, fallback);
+    } else fallback();
+  }
+})();
