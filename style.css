@@ -559,6 +559,18 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     .support-qr { width: 170px !important; height: 170px !important; display: block; margin: 0 auto; }
 }
 
+/* --- ЗВЁЗДОЧКИ: ФОРМА --- */
+.star-rating { display: flex; gap: 6px; align-items: center; }
+.star-rating .star { font-size: 34px; line-height: 1; color: #d9cfae; cursor: pointer; user-select: none; transition: color 0.15s, transform 0.15s; }
+.star-rating .star:hover,
+.star-rating .star.hover { color: #f5b301; transform: scale(1.15); }
+.star-rating .star.active { color: #f5b301; }
+
+/* --- ЗВЁЗДОЧКИ: КАРТОЧКИ ОТЗЫВОВ --- */
+.review-stars { display: flex; gap: 3px; font-size: 19px; margin-bottom: 12px; }
+.review-stars .star { color: #d9cfae; line-height: 1; }
+.review-stars .star.filled { color: #f5b301; }
+
  /* --- АВАРИЙНОЕ ПРЕОБНАЖЕНИЕ КОНТЕНТА: контент виден всегда, даже без скриптов --- */
 [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
 
