@@ -73,7 +73,31 @@
     });
   }
 
-  // 5. Карусель отзывов (стрелки ❮ ❯)
+  // 5. КАРТОЧКИ ОТЗЫВОВ: рендер в #reviews-track
+  var REVIEWS = [
+    // ⚠️ ЗАМЕНИТЕ эти три примера на реальные отзывы — просто впишите свои тексты
+    { icon: '📖', text: 'Здесь будет текст первого отзыва.', author: 'Имя читателя', date: 'январь 2026' },
+    { icon: '🌊', text: 'Здесь будет текст второго отзыва.', author: 'Имя читателя', date: 'февраль 2026' },
+    { icon: '✨', text: 'Здесь будет текст третьего отзыва.', author: 'Имя читателя', date: 'март 2026' }
+  ];
+
+  function renderReviews() {
+    var track = document.getElementById('reviews-track');
+    if (!track) return;
+    var html = '';
+    for (var i = 0; i < REVIEWS.length; i++) {
+      var r = REVIEWS[i];
+      html += '<div class="review-card">'
+        + '<div class="review-icon">' + (r.icon || '📖') + '</div>'
+        + '<p class="review-text">«' + r.text + '»</p>'
+        + '<div class="review-author"><span>' + r.author + '</span><small>' + r.date + '</small></div>'
+        + '</div>';
+    }
+    track.innerHTML = html;
+  }
+  renderReviews();
+
+  // 6. Карусель отзывов (стрелки ❮ ❯)
   window.scrollReviews = function (dir) {
     var track = document.getElementById('reviews-track');
     if (!track) return;
@@ -82,7 +106,7 @@
     track.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
-  // 6. Копирование карты + подсказка «Скопировано!»
+  // 7. Копирование карты + подсказка «Скопировано!»
   function showTooltip(box) {
     if (!box) return;
     var tip = box.querySelector('.copy-tooltip');
