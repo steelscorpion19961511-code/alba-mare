@@ -73,29 +73,50 @@
     });
   }
 
-  // 5. КАРТОЧКИ ОТЗЫВОВ: рендер в #reviews-track
-  var REVIEWS = [
-    // ⚠️ ЗАМЕНИТЕ эти три примера на реальные отзывы — просто впишите свои тексты
-    { icon: '📖', text: 'Здесь будет текст первого отзыва.', author: 'Имя читателя', date: 'январь 2026' },
-    { icon: '🌊', text: 'Здесь будет текст второго отзыва.', author: 'Имя читателя', date: 'февраль 2026' },
-    { icon: '✨', text: 'Здесь будет текст третьего отзыва.', author: 'Имя читателя', date: 'март 2026' }
-  ];
+  // 5. КАРТОЧКИ ОТЗЫВОВ: рендер в #reviews-track из reviews.json
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
 
-  function renderReviews() {
+  function renderReviews(list) {
     var track = document.getElementById('reviews-track');
     if (!track) return;
     var html = '';
-    for (var i = 0; i < REVIEWS.length; i++) {
-      var r = REVIEWS[i];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var icon = r.icon || '📖';
+      var author = r.name || r.author || 'Читатель';
+      var date = r.date || '';
+      var text = r.text || r.message || '';
       html += '<div class="review-card">'
-        + '<div class="review-icon">' + (r.icon || '📖') + '</div>'
-        + '<p class="review-text">«' + r.text + '»</p>'
-        + '<div class="review-author"><span>' + r.author + '</span><small>' + r.date + '</small></div>'
+        + '<div class="review-icon">' + escapeHtml(icon) + '</div>'
+        + '<p class="review-text">«' + escapeHtml(text) + '»</p>'
+        + '<div class="review-author"><span>' + escapeHtml(author) + '</span>'
+        + (date ? '<small>' + escapeHtml(date) + '</small>' : '')
+        + '</div>'
         + '</div>';
     }
     track.innerHTML = html;
   }
-  renderReviews();
+
+  function loadReviews() {
+    var track = document.getElementById('reviews-track');
+    if (!track) return;
+    // Параметр _= Date.now() обходит кэш — свежие отзывы после каждой правки JSON
+    fetch('reviews.json?_=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('Ответ: ' + res.status); return res.json(); })
+      .then(function (data) {
+        if (Array.isArray(data) && data.length) renderReviews(data);
+        else renderReviews([{ text: 'Отзывы скоро появятся. Станьте первым!', name: '', date: '' }]);
+      })
+      .catch(function () {
+        // Страховка: если reviews.json не загрузился — не оставляем пустоту
+        renderReviews([{ text: 'Отзывы скоро появятся. Станьте первым!', name: '', date: '' }]);
+      });
+  }
+  loadReviews();
 
   // 6. Карусель отзывов (стрелки ❮ ❯)
   window.scrollReviews = function (dir) {
