@@ -18,7 +18,39 @@
     topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
-  // 3. Счётчик символов отзыва + жёсткий лимит ввода
+  // 3. ЗВЁЗДОЧКИ: выбор оценки в форме
+  var ratingBox = document.getElementById('star-rating');
+  var ratingInput = document.getElementById('rating-value');
+  var selectedRating = 0;
+
+  function paintStars(n, cls) {
+    if (!ratingBox) return;
+    var stars = ratingBox.querySelectorAll('.star');
+    for (var i = 0; i < stars.length; i++) {
+      stars[i].classList.toggle(cls, (i + 1) <= n);
+    }
+  }
+
+  if (ratingBox && ratingInput) {
+    var starEls = ratingBox.querySelectorAll('.star');
+    starEls.forEach(function (star) {
+      star.addEventListener('mouseenter', function () { paintStars(+star.dataset.value, 'hover'); });
+      star.addEventListener('mouseleave', function () { paintStars(0, 'hover'); });
+      star.addEventListener('click', function () {
+        selectedRating = +star.dataset.value;
+        ratingInput.value = '★'.repeat(selectedRating) + ' (' + selectedRating + ' из 5)';
+        paintStars(selectedRating, 'active');
+      });
+    });
+  }
+
+  function resetStars() {
+    selectedRating = 0;
+    if (ratingInput) ratingInput.value = '';
+    paintStars(0, 'active');
+  }
+
+  // 4. Счётчик символов отзыва + жёсткий лимит ввода
   var msg = document.getElementById('review-message');
   var counter = document.getElementById('char-counter');
   var MAX_LEN = 1000;
@@ -33,13 +65,14 @@
   if (msg) msg.addEventListener('input', updateCounter);
   updateCounter();
 
-  // 4. Форма отзыва → Formspree + модалка «Спасибо»
+  // 5. Форма отзыва → Formspree + модалка «Спасибо»
   var form = document.querySelector('.review-form');
   var modal = document.getElementById('thanks-modal');
   function closeThanksModal() {
     if (modal) modal.classList.remove('active');
     if (form) form.reset();
     updateCounter();
+    resetStars();
   }
   window.closeThanksModal = closeThanksModal;
 
@@ -55,6 +88,11 @@
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!selectedRating) {
+        alert('Пожалуйста, выберите оценку — нажмите на звёздочки.');
+        if (ratingBox) ratingBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       var btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = 'Отправка...'; }
       fetch(form.action, {
@@ -73,11 +111,19 @@
     });
   }
 
-  // 5. КАРТОЧКИ ОТЗЫВОВ: рендер в #reviews-track из reviews.json
+  // 6. КАРТОЧКИ ОТЗЫВОВ: рендер в #reviews-track из reviews.json
   function escapeHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function starsHtml(rating) {
+    var n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    if (!n) return '';
+    var s = '';
+    for (var i = 1; i <= 5; i++) s += '<span class="star' + (i <= n ? ' filled' : '') + '">★</span>';
+    return '<div class="review-stars">' + s + '</div>';
   }
 
   function renderReviews(list) {
@@ -86,12 +132,12 @@
     var html = '';
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
-      var icon = r.icon || '📖';
       var author = r.name || r.author || 'Читатель';
       var date = r.date || '';
       var text = r.text || r.message || '';
+      var visual = r.rating ? starsHtml(r.rating) : ('<div class="review-icon">' + escapeHtml(r.icon || '📖') + '</div>');
       html += '<div class="review-card">'
-        + '<div class="review-icon">' + escapeHtml(icon) + '</div>'
+        + visual
         + '<p class="review-text">«' + escapeHtml(text) + '»</p>'
         + '<div class="review-author"><span>' + escapeHtml(author) + '</span>'
         + (date ? '<small>' + escapeHtml(date) + '</small>' : '')
@@ -104,7 +150,6 @@
   function loadReviews() {
     var track = document.getElementById('reviews-track');
     if (!track) return;
-    // Параметр _= Date.now() обходит кэш — свежие отзывы после каждой правки JSON
     fetch('reviews.json?_=' + Date.now(), { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('Ответ: ' + res.status); return res.json(); })
       .then(function (data) {
@@ -112,13 +157,12 @@
         else renderReviews([{ text: 'Отзывы скоро появятся. Станьте первым!', name: '', date: '' }]);
       })
       .catch(function () {
-        // Страховка: если reviews.json не загрузился — не оставляем пустоту
         renderReviews([{ text: 'Отзывы скоро появятся. Станьте первым!', name: '', date: '' }]);
       });
   }
   loadReviews();
 
-  // 6. Карусель отзывов (стрелки ❮ ❯)
+  // 7. Карусель отзывов (стрелки ❮ ❯)
   window.scrollReviews = function (dir) {
     var track = document.getElementById('reviews-track');
     if (!track) return;
@@ -127,7 +171,7 @@
     track.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
-  // 7. Копирование карты + подсказка «Скопировано!»
+  // 8. Копирование карты + подсказка «Скопировано!»
   function showTooltip(box) {
     if (!box) return;
     var tip = box.querySelector('.copy-tooltip');
