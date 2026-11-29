@@ -120,22 +120,27 @@
         </div>
     </section>
 
-	<section id="reviews" class="reviews-section">
+<section id="reviews" class="reviews-section">
     <div class="section-header" data-aos="fade-up">
         <h2 class="serif">Отзывы читателей</h2>
     </div>
-<form action="https://formspree.io/f/xzerdyby" method="POST" class="review-form">
-    <div class="form-title-row">
-        <h3 class="serif">Оцените книгу</h3>
-        <div class="star-rating" id="star-rating">
-            <span class="star" data-value="1">★</span>
-            <span class="star" data-value="2">★</span>
-            <span class="star" data-value="3">★</span>
-            <span class="star" data-value="4">★</span>
-            <span class="star" data-value="5">★</span>
-            <input type="hidden" name="rating" id="rating-value" value="">
-        </div>
-    </div>
+
+    <div class="reviews-container">
+        <div class="review-form-wrapper" data-aos="fade-right">
+            <form action="https://formspree.io/f/xzerdyby" method="POST" class="review-form">
+
+                <div class="form-title-row">
+                    <h3 class="serif">Оцените книгу</h3>
+                    <div class="star-rating" id="star-rating">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                        <input type="hidden" name="rating" id="rating-value" value="">
+                    </div>
+                </div>
+
                 <div class="form-row">
                     <div class="form-group">
                         <label>Ваше имя</label>
@@ -143,18 +148,17 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Email</label>
+                        <label>Email (не будет опубликован)</label>
                         <input type="email" name="email" required placeholder="your@email.com">
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label>Ваш отзыв</label>
-                   html
-<div class="emoji-picker">
-    <button type="button" class="emoji-toggle" id="emoji-toggle" title="Добавить смайлик">😊</button>
-    <div class="emoji-popup" id="emoji-popup"></div>
-</div>
+                    <div class="emoji-picker">
+                        <button type="button" class="emoji-toggle" id="emoji-toggle" title="Добавить смайлик">😊</button>
+                        <div class="emoji-popup" id="emoji-popup"></div>
+                    </div>
                     <textarea name="message" required rows="4" placeholder="Поделитесь впечатлениями о книге. Ваше мнение очень важно!" minlength="15" maxlength="1000" id="review-message"></textarea>
                     <div class="char-counter" id="char-counter">0 / 1000</div>
                 </div>
@@ -170,8 +174,7 @@
         </div>
     </div>
 </section>
-
-
+	
     <section id="author" class="author-section">
         <div class="author-container" data-aos="fade-up">
             <div class="author-image-wrapper">
