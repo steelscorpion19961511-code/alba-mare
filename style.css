@@ -846,3 +846,5 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     body .city-inline-card,
     body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
 }
+
+              .sbp-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 12px; font-style: italic; }
