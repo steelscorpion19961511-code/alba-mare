@@ -18,35 +18,44 @@
     topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
-  // 3. ЗВЁЗДОЧКИ: выбор оценки в форме
-  var ratingBox = document.getElementById('star-rating');
-  var ratingInput = document.getElementById('rating-value');
+  // 3. ЗВЁЗДОЧКИ: делегирование — работает при любой разметке
   var selectedRating = 0;
-
+  function getRatingInput() {
+    return document.getElementById('rating-value') || document.querySelector('input[name="rating"]');
+  }
+  function getStars() {
+    var box = document.querySelector('.star-rating');
+    return box ? box.querySelectorAll('.star') : [];
+  }
   function paintStars(n, cls) {
-    if (!ratingBox) return;
-    var stars = ratingBox.querySelectorAll('.star');
-    for (var i = 0; i < stars.length; i++) {
-      stars[i].classList.toggle(cls, (i + 1) <= n);
-    }
+    var stars = getStars();
+    for (var i = 0; i < stars.length; i++) stars[i].classList.toggle(cls, (i + 1) <= n);
   }
 
-  if (ratingBox && ratingInput) {
-    var starEls = ratingBox.querySelectorAll('.star');
-    starEls.forEach(function (star) {
-      star.addEventListener('mouseenter', function () { paintStars(+star.dataset.value, 'hover'); });
-      star.addEventListener('mouseleave', function () { paintStars(0, 'hover'); });
-      star.addEventListener('click', function () {
-        selectedRating = +star.dataset.value;
-        ratingInput.value = '★'.repeat(selectedRating) + ' (' + selectedRating + ' из 5)';
-        paintStars(selectedRating, 'active');
-      });
-    });
-  }
+  document.addEventListener('mouseover', function (e) {
+    var s = e.target.closest ? e.target.closest('.star-rating .star') : null;
+    if (!s) return;
+    var all = Array.prototype.slice.call(getStars());
+    paintStars(all.indexOf(s) + 1, 'hover');
+  });
+  document.addEventListener('mouseout', function (e) {
+    if (e.target.closest && e.target.closest('.star-rating')) paintStars(0, 'hover');
+  });
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest ? e.target.closest('.star-rating .star') : null;
+    if (!s) return;
+    var all = Array.prototype.slice.call(getStars());
+    var n = all.indexOf(s) + 1;
+    selectedRating = n;
+    var input = getRatingInput();
+    if (input) input.value = '★'.repeat(n) + ' (' + n + ' из 5)';
+    paintStars(n, 'active');
+  });
 
   function resetStars() {
     selectedRating = 0;
-    if (ratingInput) ratingInput.value = '';
+    var input = getRatingInput();
+    if (input) input.value = '';
     paintStars(0, 'active');
   }
 
@@ -90,7 +99,6 @@
       e.preventDefault();
       if (!selectedRating) {
         alert('Пожалуйста, выберите оценку — нажмите на звёздочки.');
-        if (ratingBox) ratingBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
       var btn = form.querySelector('button[type="submit"]');
@@ -111,7 +119,7 @@
     });
   }
 
-  // 6. КАРТОЧКИ ОТЗЫВОВ: рендер в #reviews-track из reviews.json
+  // 6. КАРТОЧКИ ОТЗЫВОВ: рендер из reviews.json
   function escapeHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -120,7 +128,7 @@
 
   function starsHtml(rating) {
     var n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
-    if (!n) return '';
+    if (!n) return '<div class="review-icon">📖</div>';
     var s = '';
     for (var i = 1; i <= 5; i++) s += '<span class="star' + (i <= n ? ' filled' : '') + '">★</span>';
     return '<div class="review-stars">' + s + '</div>';
@@ -135,9 +143,8 @@
       var author = r.name || r.author || 'Читатель';
       var date = r.date || '';
       var text = r.text || r.message || '';
-      var visual = r.rating ? starsHtml(r.rating) : ('<div class="review-icon">' + escapeHtml(r.icon || '📖') + '</div>');
       html += '<div class="review-card">'
-        + visual
+        + starsHtml(r.rating)
         + '<p class="review-text">«' + escapeHtml(text) + '»</p>'
         + '<div class="review-author"><span>' + escapeHtml(author) + '</span>'
         + (date ? '<small>' + escapeHtml(date) + '</small>' : '')
