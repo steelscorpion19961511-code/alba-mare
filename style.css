@@ -771,7 +771,29 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     } else fallback();
   }
 })();
-                                                        
+
+                                                                  /* =========================================
+   МОБИЛЬНЫЙ ДОПОЛНИТЕЛЬ: СКЛАДЫВАНИЕ КОЛОНОК
+   ========================================= */
+@media (max-width: 992px) {
+    /* Отзывы: форма сверху, карусель под ней */
+    .reviews-container { flex-direction: column; gap: 40px; }
+    .reviews-carousel-wrapper { width: 100%; flex: none; }
+    .reviews-track { gap: 16px; }
+    .review-card { flex: 0 0 85%; }
+
+    /* Об авторе: фото над текстом */
+    .author-container { flex-direction: column; gap: 30px; text-align: center; }
+    .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
+}
+
+@media (max-width: 768px) {
+    /* Панель инструментов читалки: компактнее, не наезжает на текст */
+    .floating-controls { top: 90px !important; right: 12px !important; }
+    .floating-controls .tool-btn { padding: 6px; }
+    section { padding: 50px 5%; }
+}
+
  /* --- АВАРИЙНОЕ ПРЕОБНАЖЕНИЕ КОНТЕНТА: контент виден всегда, даже без скриптов --- */
 [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
 
