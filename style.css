@@ -549,3 +549,14 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .form-title-row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
 .form-title-row h3 { margin-bottom: 0; }
 .form-title-row .star-rating .star { font-size: 28px; }
+
+/* --- Выпадающая панель смайликов --- */
+.emoji-picker { position: relative; margin-bottom: 8px; }
+.emoji-toggle { background: none; border: 1px solid var(--border-color); border-radius: 8px; font-size: 22px; padding: 4px 12px; cursor: pointer; transition: border-color .15s; line-height: 1; }
+.emoji-toggle:hover { border-color: var(--accent-sand); }
+.emoji-popup { position: absolute; top: calc(100% + 6px); left: 0; display: none; grid-template-columns: repeat(6, 1fr); gap: 4px; background: var(--bg-paper); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); z-index: 20; }
+.emoji-popup.open { display: grid; }
+.emoji-btn { font-size: 20px; background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px; cursor: pointer; line-height: 1; }
+.emoji-btn:hover { border-color: var(--accent-sand); background: var(--bg-sand); }
+.dark-mode .emoji-popup { background: #1a2f3a; border-color: #2a3f4d; }
+.dark-mode .emoji-btn:hover { background: #112233; }
