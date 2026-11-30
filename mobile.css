@@ -102,3 +102,21 @@
     /* Автор: заголовок компактнее */
     body .author-text h2 { font-size: 32px; }
 }
+
+
+/* --- ПОДВАЛ И АВГУСТ --- */
+@media (max-width: 600px) {
+    .footer-character {
+        width: 120px;
+        left: 4%;
+        bottom: calc(100% - 40px);   /* та же посадка: треть картинки ниже границы */
+    }
+    .site-footer { margin-top: 60px; padding: 30px 6% 25px; }
+}
+
+@media (max-width: 380px) {
+    .footer-character {
+        width: 95px;
+        bottom: calc(100% - 32px);
+    }
+}
