@@ -31,9 +31,12 @@
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="reader.css">
-    <link rel="stylesheet" href="mobile.css">
     <link rel="stylesheet" href="footer.css">
-	
+    <link rel="stylesheet" href="mobile.css">
+
+    <!-- Данные коллекции — отдельный файл, правится без захода в этот -->
+    <script src="cards.js"></script>
+
     <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){var d=document.documentElement;d.classList.add('dark-mode');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark-mode');});}}catch(e){}})();</script>
 </head>
 <body>
@@ -147,33 +150,7 @@
         if (!(currentBook in BOOKS)) currentBook = 1; // защита от устаревшего сохранения
 
         // ==========================================
-        // 2. ДАННЫЕ КОЛЛЕКЦИИ
-        // ==========================================
-        const artifactsData = {
-            'guitar':  { image: 'images/artifacts/guitar.jpg', titleRu: 'Гитара',          descRu: 'Инструмент, оставленный купцом.' },
-            'sword':   { image: '', titleRu: 'Клинок отца',           descRu: 'Прямой меч с потертой рукоятью.' },
-            'compass': { image: '', titleRu: 'Старый компас',              descRu: 'Стрелка дрожит, указывая путь на север.' },
-            'map':     { image: '', titleRu: 'Карта северных земель', descRu: 'Нарисованная на коже, она хранит секреты фьордов.' }
-        };
-
-        const charactersData = {
-            'matteo': { image: 'images/characters/matteo.jpg', nameRu: 'Маттео', roleRu: 'Торговец и Наставник', quoteRu: '«Инструмент — это просто дерево и струны. Главное — внутри».' },
-            'mira':   { image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80', nameRu: 'Мира',   roleRu: 'Странница',        quoteRu: '«Дом — это не стены. Это те, кто ждёт тебя».' },
-            'einar':  { image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80', nameRu: 'Эйнар',  roleRu: 'Северный охотник', quoteRu: '«Тишина иногда громче любого крика».' }
-        };
-
-        const citiesData = {
-            'alba-mare':     { image: '', nameRu: 'Альба-Маре',     roleRu: 'Город у моря',   quoteRu: '«Свет, рождённый морем».' },
-            'northern-fjords': { image: '', nameRu: 'Северные фьорды', roleRu: 'Край снега и тишины', quoteRu: '«Здесь холод рождается из молчания».' }
-        };
-
-        const placesData = {
-            'old-pier':     { image: '', nameRu: 'Старый пирс',     roleRu: 'Бухта',   quoteRu: '«Место, где Август впервые услышал город».' },
-            'market-square': { image: '', nameRu: 'Рыночная площадь', roleRu: 'Площадь', quoteRu: '«Здесь музыка впервые зазвучала для Августа».' }
-        };
-
-        // ==========================================
-        // 3. СОСТОЯНИЕ
+        // 2. СОСТОЯНИЕ
         // ==========================================
         let bookChapters = [];
         let currentChapter = 0;
@@ -205,7 +182,7 @@
         let unlockedPlaces = loadSet('alba-mare-places');
 
         // ==========================================
-        // 4. ПЕРЕКЛЮЧЕНИЕ КНИГИ
+        // 3. ПЕРЕКЛЮЧЕНИЕ КНИГИ
         // ==========================================
         function switchBook(bookNum) {
             if (bookNum === currentBook) { hideAllPages(); return; }
@@ -227,7 +204,7 @@
         }
 
         // ==========================================
-        // 5. ЗАГРУЗКА СПИСКА ГЛАВ
+        // 4. ЗАГРУЗКА СПИСКА ГЛАВ
         // ==========================================
         async function loadChapterList(startChapter = 0) {
             const book = BOOKS[currentBook];
@@ -261,7 +238,7 @@
         }
 
         // ==========================================
-        // 6. ОТРИСОВКА ГЛАВЫ
+        // 5. ОТРИСОВКА ГЛАВЫ
         // ==========================================
         async function renderChapter() {
             if (bookChapters.length === 0) return;
@@ -379,7 +356,7 @@
         }
 
         // ==========================================
-        // 7. INLINE-КАРТОЧКИ
+        // 6. INLINE-КАРТОЧКИ
         // ==========================================
         function revealInlineCard(el, withToast = true) {
             if (!el || el.classList.contains('opened')) return;
@@ -456,7 +433,7 @@
         }
 
         // ==========================================
-        // 8. КОЛЛЕКЦИЯ
+        // 7. КОЛЛЕКЦИЯ
         // ==========================================
         function renderCollection() {
             const activeTab = document.querySelector('.tab-btn.active');
@@ -543,7 +520,7 @@
         }
 
         // ==========================================
-        // 9. НАВИГАЦИЯ ПО ГЛАВАМ
+        // 8. НАВИГАЦИЯ ПО ГЛАВАМ
         // ==========================================
         function showResumeModal(chapterIndex) {
             const modal = document.getElementById('resume-modal');
@@ -591,6 +568,9 @@
             });
         }
 
+        // ==========================================
+        // 9. ЖИРНОСТЬ ШРИФТА
+        // ==========================================
         let readerBold = localStorage.getItem('alba-mare-bold') === 'true';
 
         function applyFontSettings() {
@@ -612,7 +592,7 @@
         }
 
     // ==========================================
-        // 13. ИНИЦИАЛИЗАЦИЯ
+        // 10. ИНИЦИАЛИЗАЦИЯ
         // ==========================================
         window.addEventListener('load', async function() {
 
