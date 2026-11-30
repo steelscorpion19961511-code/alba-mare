@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="reader.css">
     <link rel="stylesheet" href="footer.css">
     <link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="book.css">
 
     <!-- Данные коллекции — отдельный файл, правится без захода в этот -->
     <script src="cards.js"></script>
@@ -69,8 +70,15 @@
 
     <!-- Оглавление -->
     <div class="reader-page" id="toc-page">
-        <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
+        <div class="book-spread">
+            <div class="book-page book-page-left">
+                <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
+                <div class="book-ornament">❦</div>
+            </div>
+            <div class="book-page book-page-right">
         <div class="toc-list" id="toc-list"></div>
+            </div>
+        </div>
         <button class="back-to-reading-btn" onclick="hideAllPages()">
             <span>← Вернуться к чтению</span>
         </button>
@@ -78,7 +86,12 @@
 
     <!-- Коллекция -->
     <div class="reader-page" id="collection-page">
-        <div class="page-header"><h2>Коллекция</h2><p>Всё, что вы нашли и встретили в этом мире</p></div>
+        <div class="book-spread">
+            <div class="book-page book-page-left">
+                <div class="page-header"><h2>Коллекция</h2><p>Всё, что вы нашли и встретили в этом мире</p></div>
+                <div class="book-ornament">🏆</div>
+            </div>
+            <div class="book-page book-page-right">
         <div class="collection-tabs">
             <button class="tab-btn active" onclick="switchTab('artifacts', this)">Артефакты</button>
             <button class="tab-btn" onclick="switchTab('characters', this)">Персонажи</button>
@@ -89,13 +102,20 @@
         <div class="tab-content" id="tab-characters"><div class="cards-grid" id="characters-grid"></div></div>
         <div class="tab-content" id="tab-cities"><div class="cards-grid" id="cities-grid"></div></div>
         <div class="tab-content" id="tab-places"><div class="cards-grid" id="places-grid"></div></div>
+            </div>
+        </div>
         <button class="back-to-reading-btn" onclick="hideAllPages()">
             <span>← Вернуться к чтению</span>
         </button>
     </div>
     <!-- Книги -->
     <div class="reader-page" id="books-page">
-        <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
+        <div class="book-spread">
+            <div class="book-page book-page-left">
+                <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
+                <div class="book-ornament">📚</div>
+            </div>
+            <div class="book-page book-page-right">
         <div class="books-list">
             <button class="book-switcher-btn" data-book="1" onclick="switchBook(1)">
                 <span class="book-num">1</span>
@@ -109,6 +129,8 @@
                 <span class="book-num">3</span>
                 <span class="book-label">Там, где рождается холод</span>
             </button>
+        </div>
+            </div>
         </div>
         <button class="back-to-reading-btn" onclick="hideAllPages()">
             <span>← Вернуться к чтению</span>
