@@ -35,7 +35,7 @@
 .footer-character {
     position: absolute;
     left: 3%;                        /* слева; вернуть вправо — замените на right: 3% */
-    bottom: calc(100% - 133px);        /* ягодицы на границе, ботинки чуть свисают вниз */
+    bottom: calc(100% - 100px);        /* ягодицы на границе, ботинки чуть свисают вниз */
     width: 310px;
     pointer-events: none;
     user-select: none;
