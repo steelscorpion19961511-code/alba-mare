@@ -1,11 +1,7 @@
-/* ==========================================================
-   Альба-Маре — единый подвал сайта (footer.js)
-   Перед релизом замените две заглушки ниже: VK_URL и PRIVACY_URL
-   ========================================================== */
 
 (function () {
-    var VK_URL = 'https://vk.com/ваш_адрес';   // ← замените на адрес сообщества
-    var PRIVACY_URL = 'privacy.html';           // ← замените, если страница в другом месте
+    var VK_URL = 'https://vk.com/jukero';
+    var PRIVACY_URL = ' ';
     var FORMSPREE = 'https://formspree.io/f/xzerdyby';
 
     var container = document.getElementById('site-footer');
@@ -17,9 +13,6 @@
 
         <div class="footer-inner">
             <div class="footer-col footer-col-left">
-                <div class="footer-logo">⛵ Альба-Маре</div>
-                <p class="footer-tagline">Цикл «Свет, рождённый морем» — читайте онлайн бесплатно, без регистрации и рекламы.</p>
-            </div>
 
             <div class="footer-col footer-col-right">
                 <p class="footer-author-note">Понравилась книга? Напишите автору — о книге, иллюстрациях или найденной опечатке. Я читаю всё.</p>
