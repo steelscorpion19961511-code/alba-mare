@@ -292,7 +292,7 @@
 body { background-color: var(--bg-sand); padding-bottom: 0; }
 .dark-mode { background-color: #0b1a26; }
 .dark-mode #progress-container { background: rgba(255,255,255,0.1); }
-.dark-mode footer { background-color: #0e2130; color: #8899a6; }
+/* Тёмная тема подвала — в footer.css */
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 

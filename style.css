@@ -212,10 +212,8 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     .qr-hint { display: none; }
 
 }
-/* --- ПОДВАЛ --- */
-footer { background-color: #e8e2d5; padding: 40px 20px; text-align: center; border-top: 1px solid var(--border-color); }
-footer p { color: var(--text-muted); font-size: 14px; margin-bottom: 10px; }
-footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
+/* --- ПОДВАЛ: вынесен в footer.css (разметка в footer.js) --- */
+
 
 /* ========================================= */
 /* --- МОДАЛЬНОЕ ОКНО "СПАСИБО" И ИСКРЫ --- */
@@ -266,8 +264,7 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .dark-mode .author-section { background: #0e2130; }
 .dark-mode .author-image { box-shadow: 15px 15px 0 rgba(212, 175, 55, 0.15); border-color: #112233; }
 .dark-mode .quote { border-left-color: var(--accent-sand); color: #e0e0e0; }
-.dark-mode footer { background: #0e2130; border-color: #2a3f4d; }
-.dark-mode footer p { color: #8899a6; }
+/* Тёмная тема подвала — в footer.css */
 /* REMOVED: .dark-mode .universe-section.alt — класс не используется */
 /* REMOVED: .dark-mode .cycle-card — класс не используется */
 /* REMOVED: .dark-mode .universe-quote — класс не используется */
