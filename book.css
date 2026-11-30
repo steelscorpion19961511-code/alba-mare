@@ -1,171 +1,122 @@
-/* =========================================
-   BOOK.CSS — книжный разворот для разделов читалки
-   Подключается ПОСЛЕ reader.css, поэтому его правила
-   перекрывают базовые (в т.ч. фон .reader-page из конца reader.css)
-   ========================================= */
+/* =========================================================
+   BOOK.CSS — «книжный разворот» для разделов читалки
+   Подключается ПОСЛЕ reader.css, поэтому перекрывает его правила.
+   Разделы: оглавление (#toc-page), коллекция (#collection-page),
+   книги (#books-page).
+   ========================================================= */
 
-/* --- СЦЕНА: тёмный стол, на котором лежит книга --- */
+/* ========================================= */
+/* СЦЕНА: тёмный «стол» под тёплой лампой    */
+/* ========================================= */
 .reader-page {
     background:
-        radial-gradient(ellipse 90% 50% at 50% -5%, rgba(255, 214, 156, 0.10), transparent 60%),
-        linear-gradient(165deg, #2b2f33 0%, #1c2024 55%, #12151a 100%);
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 220, 150, 0.14), transparent 60%),
+        #2b2620;
+    padding: 40px 20px 60px;
 }
 .dark-mode .reader-page {
     background:
-        radial-gradient(ellipse 90% 50% at 50% -5%, rgba(255, 214, 156, 0.06), transparent 60%),
-        linear-gradient(165deg, #10161c 0%, #0a0f14 60%, #06090d 100%);
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 200, 120, 0.07), transparent 60%),
+        #0a141d;
 }
 
-/* --- РАЗВОРОТ --- */
+/* ========================================= */
+/* РАЗВОРОТ: две страницы и корешок          */
+/* ========================================= */
 .book-spread {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    max-width: 1120px;
-    min-height: calc(100vh - 90px);
-    margin: 0 auto 40px;
-    background: var(--bg-paper);
-    border-radius: 8px;
-    box-shadow:
-        0 40px 80px rgba(0, 0, 0, 0.5),
-        0 8px 24px rgba(0, 0, 0, 0.35);
-    position: relative;
-    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    max-width: 1060px;
+    margin: 0 auto;
+    min-height: min(78vh, 760px);   /* стабильная высота: не прыгает при смене вкладок */
+    filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.45));
 }
 
-/* Корешок: тень по линии сгиба между страницами */
+.book-page {
+    background:
+        linear-gradient(to right, rgba(0,0,0,0.05), transparent 12%, transparent 88%, rgba(0,0,0,0.05)),
+        var(--bg-paper);
+    flex: 1 1 50%;
+    min-width: 0;
+    padding: 48px 44px 40px;
+    box-sizing: border-box;
+}
+
+/* Корешок: тень в центре разворота */
 .book-spread::after {
     content: '';
     position: absolute;
+    left: 50%;
     top: 0;
     bottom: 0;
-    left: 300px;
-    width: 70px;
+    width: 60px;
     transform: translateX(-50%);
-    background: linear-gradient(90deg,
-        transparent 0%,
-        rgba(0, 0, 0, 0.05) 30%,
-        rgba(0, 0, 0, 0.16) 50%,
-        rgba(0, 0, 0, 0.05) 70%,
-        transparent 100%);
     pointer-events: none;
-    z-index: 2;
+    background: linear-gradient(to right,
+        transparent 0%,
+        rgba(0, 0, 0, 0.10) 35%,
+        rgba(0, 0, 0, 0.22) 50%,
+        rgba(0, 0, 0, 0.10) 65%,
+        transparent 100%);
 }
+.book-spread { position: relative; }
 
-/* --- ЛЕВАЯ СТРАНИЦА: титул раздела --- */
+/* Левая страница: заголовок и орнамент строго сверху,
+   ни один элемент не зависит от высоты правой страницы */
 .book-page-left {
-    padding: 60px 34px;
-    background:
-        linear-gradient(270deg, rgba(0, 0, 0, 0.07) 0%, transparent 45px),
-        linear-gradient(180deg, rgba(0, 0, 0, 0.02), transparent 30%),
-        var(--bg-paper);
-    border-right: 1px solid rgba(0, 0, 0, 0.08);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     text-align: center;
-    position: relative;
+    padding-top: 64px;
+    border-radius: 4px 0 0 4px;
 }
-.book-page-left .section-icon {
-    font-size: 44px;
-    margin-bottom: 18px;
-    opacity: 0.9;
-}
-.book-page-left .page-header {
-    margin-bottom: 24px;
-    max-width: none;
-}
-.book-page-left .page-header h2 {
-    font-size: 30px;
-    line-height: 1.2;
-    margin-bottom: 12px;
-}
-.book-page-left .page-header p {
-    font-size: 15px;
-    margin: 0;
-}
+.book-page-left .page-header { margin-bottom: 24px; }
+.book-page-left .page-header h2 { font-size: 30px; margin-bottom: 8px; }
+.book-page-left .page-header p { font-size: 15px; }
+
 .book-ornament {
-    font-size: 20px;
-    color: var(--accent-sand);
-    opacity: 0.8;
-    letter-spacing: 4px;
+    font-size: 44px;
+    color: var(--support-gold);
+    opacity: 0.85;
+    line-height: 1;
 }
-.book-page-meta {
-    margin-top: auto;
-    padding-top: 30px;
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 14px;
-    color: var(--text-muted);
+.book-ornament::after {
+    content: '';
+    display: block;
+    width: 70px;
+    height: 1px;
+    margin: 18px auto 0;
+    background: linear-gradient(to right, transparent, var(--support-gold), transparent);
 }
 
-/* --- ПРАВАЯ СТРАНИЦА: содержимое раздела --- */
+/* Правая страница: содержимое сверху */
 .book-page-right {
-    padding: 45px 50px 50px;
-    background:
-        linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0%, transparent 45px),
-        var(--bg-paper);
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0 4px 4px 0;
 }
 
-/* Содержимое растягивается на всю страницу книги */
+/* Тёмная тема: страницы глубокие сине-бумажные */
+.dark-mode .book-page {
+    background:
+        linear-gradient(to right, rgba(0,0,0,0.25), transparent 12%, transparent 88%, rgba(0,0,0,0.25)),
+        #13293b;
+}
+
+/* ========================================= */
+/* ШИРИНА ВНУТРИ ПРАВОЙ СТРАНИЦЫ             */
+/* (перебиваем лимиты reader.css: 800/900px) */
+/* ========================================= */
 .book-page-right .toc-list,
 .book-page-right .collection-tabs,
-.book-page-right .tab-content {
-    max-width: 100%;
+.book-page-right .tab-content,
+.book-page-right .books-list {
+    max-width: none;
     margin-left: 0;
     margin-right: 0;
 }
-.book-page-right .collection-tabs {
-    margin-bottom: 26px;
-}
-.book-page-right .books-list {
-    margin-top: 10px;
-    margin-bottom: 0;
-}
-
-/* --- ТЁМНАЯ ТЕМА --- */
-.dark-mode .book-spread {
-    background: #14283a;
-    box-shadow:
-        0 40px 80px rgba(0, 0, 0, 0.75),
-        0 8px 24px rgba(0, 0, 0, 0.5);
-}
-.dark-mode .book-page-left {
-    background:
-        linear-gradient(270deg, rgba(0, 0, 0, 0.25) 0%, transparent 45px),
-        #14283a;
-    border-right-color: rgba(255, 255, 255, 0.06);
-}
-.dark-mode .book-page-right {
-    background:
-        linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0%, transparent 45px),
-        #14283a;
-}
-
-/* --- ТЕЛЕФОН: разворот складывается в одну страницу --- */
-@media (max-width: 900px) {
-    .book-spread {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        margin-bottom: 20px;
-    }
-    .book-spread::after {
-        display: none;
-    }
-    .book-page-left {
-        padding: 34px 24px 26px;
-        border-right: none;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    }
-    .book-page-left .book-page-meta {
-        display: none;
-    }
-    .book-page-right {
-        padding: 28px 18px 40px;
-    }
-}
-.dark-mode .book-page-left { border-bottom-color: rgba(255, 255, 255, 0.06); }
 
 /* ========================================= */
 /* КНОПКА «ВЕРНУТЬСЯ К ЧТЕНИЮ» → КРЕСТИК     */
@@ -184,7 +135,7 @@
     color: var(--accent-sea);
     font-size: 0;
     justify-content: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 .reader-page .back-to-reading-btn span { display: none; }
 .reader-page .back-to-reading-btn::before {
@@ -208,4 +159,26 @@
 .dark-mode .reader-page .back-to-reading-btn:hover {
     background: var(--accent-red);
     color: #fff;
+}
+
+/* ========================================= */
+/* ТЕЛЕФОН: разворот складывается в лист     */
+/* ========================================= */
+@media (max-width: 900px) {
+    .book-spread {
+        flex-direction: column;
+        min-height: 0;
+    }
+    .book-spread::after { display: none; }
+    .book-page-left {
+        padding: 32px 24px 8px;
+        border-radius: 4px 4px 0 0;
+    }
+    .book-page-right {
+        padding: 24px 20px 32px;
+        border-radius: 0 0 4px 4px;
+    }
+    .book-page {
+        padding: 32px 24px;
+    }
 }
