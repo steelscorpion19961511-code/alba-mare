@@ -10,9 +10,9 @@
 // --- АРТЕФАКТЫ (data-id в главе: data-type="artifact") ---
 const artifactsData = {
     'guitar':  { image: 'images/artifacts/guitar.jpg', titleRu: 'Гитара',               descRu: 'Инструмент, оставленный купцом.' },
+    'rukopis':     { image: 'images/artifacts/rukopis.jpg', titleRu: 'Рукопись', descRu: '«Я ждал тебя на берегу… Хоть и видел там вдали грозу…»' },
     'sword':   { image: '',                            titleRu: 'Клинок отца',         descRu: 'Полуторный меч с потертой рукоятью.' },
     'compass': { image: 'images/artifacts/trava.jpg', titleRu: 'Целебные травы',       descRu: 'Мешочек трав от Эльзы.' },
-    'rukopis':     { image: 'images/artifacts/rukopis.jpg', titleRu: 'Рукопись', descRu: '«Я ждал тебя на берегу… Хоть и видел там вдали грозу…»' },
     'noj':     { image: 'images/artifacts/noj.jpg', titleRu: 'Нож', descRu: 'Нож подаренный Бьорном' },
     'boock':     { image: 'images/artifacts/boock.jpg', titleRu: 'Книга старейшины', descRu: 'Содержит традиции, сказки и историю севера' }
 };
