@@ -83,7 +83,7 @@
                 <nav class="spread-nav">
                     <button data-goto="reading">📖 Читаю</button>
                     <button data-goto="toc">📖 Оглавление</button>
-                    <button data-goto="collection">🏆 Коллекция</button>
+                    <button data-goto="collection" class="active">🏆 Коллекция</button>
                 </nav>
                 <div class="books-shelf" id="books-shelf"></div>
             </div>
@@ -146,14 +146,19 @@
 
     <script>
     /* ================= ДАННЫЕ КНИГ =================
-       Список глав берётся из chapters/<книга>/list.json (как в рабочей версии).
-       Если списка нет — читалка сама находит формат файлов глав, перебирая
-       распространённые варианты: chapter1.html, ch1.html, ch01.html, 1.html
-       в папках chapters/<книга>/ и books/<книга>/. */
+       Пути к главам: books/<книга>/ch<N>.html — при необходимости
+       поправьте на реальные имена файлов вашего хостинга. */
+    function mkChapters(prefix, n, titles){
+        var arr = [];
+        for (var i=1;i<=n;i++){
+            arr.push({file: prefix+'/ch'+String(i).padStart(2,'0')+'.html',
+                      title: (titles && titles[i-1]) ? titles[i-1] : 'Глава '+i});
+        }
+        return arr;
+    }
     var BOOKS = [
-        {id:'book1', title:'Август Фьорд', cover:'images/cover.png', status:'Доступна', count:43, chapters:[]},
-        {id:'book2', title:'Восточный ветер', cover:'images/cover2.png', status:'Доступна', count:30, chapters:[]},
-        {id:'book3', title:'Там, где рождается холод', cover:'images/cover3.png', status:'Скоро', count:0, chapters:[]}
+        {id:'book1', title:'Август Фьорд', cover:'images/cover.png', status:'Доступна', chapters: mkChapters('books/book1', 43)},
+        {id:'book2', title:'Восточный ветер', cover:'images/cover2.png', status:'Доступна', chapters: mkChapters('books/book2', 30)}
     ];
 
     /* ================= СОСТОЯНИЕ ================= */
@@ -162,178 +167,43 @@
         set: function(k,v){ try{ localStorage.setItem('alba-'+k, JSON.stringify(v)); }catch(e){} }
     };
     var state = {
-        book: LS.get('book', 0),
+        book:  LS.get('book', 0),
         chapter: LS.get('chapter', 0),
         fontSize: LS.get('fontSize', 19),
         bold: LS.get('bold', false),
-        scroll: LS.get('scroll', {})
+        scroll: LS.get('scroll', {})   /* { 'book-chapter': px } */
     };
-    var welcomePending = false;
-
-    /* Миграция прогресса со старой читалки — только если новых ключей ещё нет */
-    (function(){
-        if (LS.get('book', null) !== null) return;
-        try {
-            var cb = parseInt(localStorage.getItem('alba-mare-current-book') || '1', 10);
-            if (cb >= 1 && cb <= BOOKS.length) state.book = cb - 1;
-            var p = null;
-            try { p = JSON.parse(localStorage.getItem('alba-mare-progress-' + (cb || 1)) || 'null'); } catch(e){}
-            if (p && typeof p === 'object'){
-                var c = (typeof p.chapter === 'number') ? p.chapter : (typeof p.chapterIndex === 'number' ? p.chapterIndex : null);
-                if (c !== null && c >= 0){ state.chapter = c; welcomePending = c > 0; }
-            }
-        } catch(e){}
-    })();
 
     var $ = function(id){ return document.getElementById(id); };
     var pageRight = $('page-right');
 
-    function book(){ return BOOKS[state.book]; }
-    function chapter(){ var bk = book(); return bk ? bk.chapters[state.chapter] : null; }
-    function clampState(){
-        if (state.book < 0 || state.book >= BOOKS.length) state.book = 0;
-        if (!book().chapters.length) state.book = 0;
-        if (state.chapter < 0 || state.chapter >= book().chapters.length) state.chapter = 0;
-    }
-
-    /* ================= ЗАГРУЗКА СПИСКОВ ГЛАВ ================= */
-    function fetchText(u){ return fetch(u).then(function(r){ if(!r.ok) throw 0; return r.text(); }); }
-    function guessTitle(f){
-        var m = String(f).match(/\d+/g);
-        return m ? ('Глава ' + parseInt(m[m.length-1],10)) : String(f).replace(/\.[a-z]+$/i,'');
-    }
-    function chapterFileUrl(bid, f){
-        f = String(f).replace(/^\.?\//,'');
-        if (/^https?:/i.test(f) || f.indexOf('chapters/') === 0 || f.indexOf('books/') === 0) return f;
-        return 'chapters/' + bid + '/' + f;
-    }
-    function parseListJson(data){
-        var items;
-        if (Array.isArray(data)) items = data;
-        else if (data && (data.chapters || data.list || data.items)) items = data.chapters || data.list || data.items;
-        else if (data && typeof data === 'object'){
-            var ks = Object.keys(data);
-            if (ks.length && ks.every(function(k){ return /^\d+$/.test(k); })){
-                items = ks.sort(function(a,b){ return (+a)-(+b); }).map(function(k){ return data[k]; });
-            } else items = [];
-        } else items = [];
-        var out = [];
-        items.forEach(function(it){
-            if (typeof it === 'string'){ out.push({file: it, title: guessTitle(it), en: /_en/i.test(it)}); return; }
-            if (it && typeof it === 'object'){
-                var f = it.file || it.fileRu || it.path || it.url || it.src || it.href || it.id || '';
-                if (!f) return;
-                var t = it.title || it.titleRu || it.name || it.caption || '';
-                out.push({file: f, title: t || guessTitle(f), en: /_en/i.test(String(f))});
-            }
-        });
-        /* русская версия важнее английского дубля */
-        var byNum = {}, seq = [];
-        out.forEach(function(ch){
-            var nums = String(ch.file).match(/\d+/g);
-            var key = nums ? nums[nums.length-1] : ch.file;
-            if (byNum[key] === undefined){ byNum[key] = ch; seq.push(key); }
-            else if (byNum[key].en && !ch.en) byNum[key] = ch;
-        });
-        var allNum = seq.every(function(k){ return /^\d+$/.test(k); });
-        if (allNum) seq.sort(function(a,b){ return (+a)-(+b); });
-        return seq.map(function(k){ return byNum[k]; });
-    }
-
-    /* Шаблоны путей — перебираются, пока один не сработает */
-    var PATTERNS = [
-        'chapters/{b}/chapter{n}.html',
-        'chapters/{b}/ch{n}.html',
-        'chapters/{b}/ch{n2}.html',
-        'chapters/{b}/{n}.html',
-        'chapters/{b}/{n2}.html',
-        'books/{b}/chapter{n}.html',
-        'books/{b}/ch{n}.html',
-        'books/{b}/ch{n2}.html',
-        'books/{b}/{n}.html',
-        'books/{b}/{n2}.html'
-    ];
-    function expand(tpl, b, n){
-        return tpl.replace('{n2}', (n < 10 ? '0' : '') + n).replace('{n}', n).replace('{b}', b);
-    }
-    function loadList(bk){
-        return fetchText('chapters/' + bk.id + '/list.json').then(function(txt){
-            var list = parseListJson(JSON.parse(txt));
-            if (list.length){
-                bk.chapters = list.map(function(ch){ return {file: chapterFileUrl(bk.id, ch.file), title: ch.title}; });
-                return true;
-            }
-            return false;
-        }).catch(function(){ return false; });
-    }
-    function probeBook(bk){
-        var p = Promise.reject();
-        PATTERNS.forEach(function(tpl){
-            p = p.catch(function(){
-                return fetchText(expand(tpl, bk.id, 1)).then(function(){ bk.tpl = tpl; });
-            });
-        });
-        return p.catch(function(){ return null; });
-    }
-    function initBooks(){
-        return Promise.all(BOOKS.filter(function(b){ return b.count > 0; }).map(function(bk){
-            return loadList(bk).then(function(ok){
-                if (ok) return;
-                return probeBook(bk).then(function(){
-                    if (bk.tpl){
-                        bk.chapters = [];
-                        for (var i = 1; i <= bk.count; i++)
-                            bk.chapters.push({file: expand(bk.tpl, bk.id, i), title: 'Глава ' + i});
-                    }
-                });
-            });
-        }));
-    }
-
     /* ================= ЗАГРУЗКА ГЛАВЫ ================= */
-    function fetchChapter(bk, idx){
-        var n = idx + 1, tried = [];
-        function attempt(url){
-            tried.push(url);
-            return fetchText(url);
-        }
-        var first = bk.chapters[idx] ? bk.chapters[idx].file : expand(PATTERNS[0], bk.id, n);
-        var p = attempt(first);
-        PATTERNS.forEach(function(tpl){
-            p = p.catch(function(){
-                var url = expand(tpl, bk.id, n);
-                if (tried.indexOf(url) >= 0) throw 0;
-                return attempt(url);
-            });
-        });
-        return p.catch(function(){ throw new Error(tried.join(', ')); });
-    }
+    function book(){ return BOOKS[state.book]; }
+    function chapter(){ return book().chapters[state.chapter]; }
 
     function renderChapter(restoreScroll){
-        clampState();
-        var bk = book(), ch = chapter();
-        if (!bk || !ch) return;
+        var ch = chapter();
         $('chapter-title').textContent = ch.title;
-        $('left-title').textContent = bk.title;
+        $('left-title').textContent = book().title;
         $('left-subtitle').textContent = 'Свет, рождённый морем';
-        $('chapter-counter').textContent = (state.chapter + 1) + ' / ' + bk.chapters.length;
-        $('prev-chapter').disabled = (state.chapter === 0 && state.book === 0);
-        $('next-chapter').disabled = (state.chapter === bk.chapters.length - 1 && state.book === BOOKS.length - 1);
+        $('chapter-counter').textContent = (state.chapter+1)+' / '+book().chapters.length;
+        $('prev-chapter').disabled = state.chapter === 0 && state.book === 0;
+        $('next-chapter').disabled = state.chapter === book().chapters.length-1 && state.book === BOOKS.length-1;
         $('chapter-text').innerHTML = '<p style="opacity:.5;font-style:italic;">Загрузка главы…</p>';
 
-        fetchChapter(bk, state.chapter).then(function(html){
+        fetch(ch.file).then(function(r){ if(!r.ok) throw 0; return r.text(); })
+        .then(function(html){
             $('chapter-text').innerHTML = html;
             applyTypography();
             if (restoreScroll){
-                var saved = state.scroll[bk.id + '-' + state.chapter];
-                pageRight.scrollTop = saved || 0;
+                var saved = state.scroll[book().id+'-'+state.chapter];
+                if (saved) pageRight.scrollTop = saved;
             } else {
                 pageRight.scrollTop = 0;
             }
-        }).catch(function(err){
-            $('chapter-text').innerHTML =
-                '<p>Не удалось загрузить главу. Проверенные пути: <code>' +
-                (err && err.message ? err.message : '—') + '</code></p>';
+        })
+        .catch(function(){
+            $('chapter-text').innerHTML = '<p>Не удалось загрузить главу. Проверьте путь: <code>'+ch.file+'</code></p>';
         });
     }
 
@@ -342,6 +212,8 @@
         LS.set('book', b); LS.set('chapter', c);
         renderChapter(!fromWelcome);
         closeSpreads();
+        if (fromWelcome){ /* позицию восстановит renderChapter */ }
+        else pageRight.scrollTop = 0;
     }
 
     /* ================= ПАМЯТЬ ПРОКРУТКИ ================= */
@@ -350,7 +222,7 @@
         if (scrollTimer) clearTimeout(scrollTimer);
         scrollTimer = setTimeout(function(){
             if ($('spread-books').hidden && $('spread-toc').hidden && $('spread-collection').hidden){
-                state.scroll[book().id + '-' + state.chapter] = pageRight.scrollTop;
+                state.scroll[book().id+'-'+state.chapter] = pageRight.scrollTop;
                 LS.set('scroll', state.scroll);
             }
         }, 300);
@@ -359,27 +231,28 @@
     /* ================= СТРЕЛКИ КЛАВИАТУРЫ ================= */
     document.addEventListener('keydown', function(e){
         var t = e.target;
-        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if (t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA')) return;
         if (!$('welcome-modal').hidden) return;
         if (e.key === 'ArrowLeft' || e.key === 'PageUp'){
-            if (state.chapter > 0) goChapter(state.book, state.chapter - 1);
-            else if (state.book > 0){ var nb = state.book - 1; goChapter(nb, BOOKS[nb].chapters.length - 1); }
+            if (state.chapter > 0) goChapter(state.book, state.chapter-1);
+            else if (state.book > 0){ var nb = state.book-1; goChapter(nb, BOOKS[nb].chapters.length-1); }
         }
         if (e.key === 'ArrowRight' || e.key === 'PageDown'){
-            if (state.chapter < book().chapters.length - 1) goChapter(state.book, state.chapter + 1);
-            else if (state.book < BOOKS.length - 1) goChapter(state.book + 1, 0);
+            if (state.chapter < book().chapters.length-1) goChapter(state.book, state.chapter+1);
+            else if (state.book < BOOKS.length-1) goChapter(state.book+1, 0);
         }
     });
 
-    /* ================= ШРИФТ И ЖИРНОСТЬ ================= */
+    /* ================= ТИПОГРАФИКА: ШРИФТ И ЖИРНОСТЬ ================= */
     function applyTypography(){
-        pageRight.style.setProperty('--reader-font-size', state.fontSize + 'px');
+        pageRight.style.setProperty('--reader-font-size', state.fontSize+'px');
         pageRight.classList.toggle('bold-text', !!state.bold);
-        $('fc-bold').classList.toggle('active-opt', !!state.bold);
+        $('fc-font-inc').classList.toggle('active-opt', false);
     }
-    $('fc-font-inc').onclick = function(){ state.fontSize = Math.min(26, state.fontSize + 1); LS.set('fontSize', state.fontSize); applyTypography(); };
-    $('fc-font-dec').onclick = function(){ state.fontSize = Math.max(14, state.fontSize - 1); LS.set('fontSize', state.fontSize); applyTypography(); };
-    $('fc-bold').onclick = function(){ state.bold = !state.bold; LS.set('bold', state.bold); applyTypography(); };
+    $('fc-font-inc').onclick = function(){ state.fontSize = Math.min(26, state.fontSize+1); LS.set('fontSize', state.fontSize); applyTypography(); };
+    $('fc-font-dec').onclick = function(){ state.fontSize = Math.max(14, state.fontSize-1); LS.set('fontSize', state.fontSize); applyTypography(); };
+    $('fc-bold').onclick = function(){ state.bold = !state.bold; LS.set('bold', state.bold); applyTypography();
+        this.classList.toggle('active-opt', state.bold); };
 
     /* ================= РАЗВОРОТЫ ================= */
     function closeSpreads(){
@@ -392,7 +265,7 @@
     function openSpread(name){
         $('book').hidden = name === null;
         ['books','toc','collection'].forEach(function(s){
-            $('spread-' + s).hidden = (s !== name);
+            $('spread-'+s).hidden = (s !== name);
         });
         document.querySelectorAll('.fc-section').forEach(function(b){
             b.classList.toggle('active', b.dataset.spread === name);
@@ -404,7 +277,7 @@
     document.querySelectorAll('.fc-section').forEach(function(btn){
         btn.onclick = function(){
             var s = btn.dataset.spread;
-            var isOpen = !$('spread-' + s).hidden;
+            var isOpen = !$('spread-'+s).hidden;
             openSpread(isOpen ? null : s);
         };
     });
@@ -422,13 +295,13 @@
         var cols = ['','',''];
         book().chapters.forEach(function(ch, i){
             var a = document.createElement('a');
-            a.className = 'toc-link' + (i === state.chapter ? ' current' : '');
-            a.href = '#'; a.textContent = (i + 1) + '. ' + ch.title;
+            a.className = 'toc-link' + (i===state.chapter ? ' current' : '');
+            a.href = '#'; a.textContent = (i+1)+'. '+ch.title;
             a.onclick = function(ev){ ev.preventDefault(); goChapter(state.book, i, true); };
             cols[i % 3].appendChild(a);
         });
         var wrap = $('toc-columns'); wrap.innerHTML = '';
-        cols.forEach(function(col){ var d = document.createElement('div'); d.className = 'toc-col'; d.appendChild(col); wrap.appendChild(d); });
+        cols.forEach(function(col){ var d=document.createElement('div'); d.className='toc-col'; d.appendChild(col); wrap.appendChild(d); });
     }
 
     /* ================= ПОЛКА КНИГ ================= */
@@ -436,9 +309,9 @@
         var shelf = $('books-shelf'); shelf.innerHTML = '';
         BOOKS.forEach(function(bk, bi){
             var card = document.createElement('div');
-            card.className = 'shelf-card' + (bi === state.book ? ' active' : '');
-            card.innerHTML = '<img src="' + bk.cover + '" alt="' + bk.title + '"><span class="shelf-status">' + bk.status + '</span><span class="shelf-title">' + bk.title + '</span>';
-            card.onclick = function(){ if (bk.status === 'Доступна') goChapter(bi, 0, true); };
+            card.className = 'shelf-card' + (bi===state.book ? ' active' : '');
+            card.innerHTML = '<img src="'+bk.cover+'" alt="'+bk.title+'"><span class="shelf-status">'+bk.status+'</span><span class="shelf-title">'+bk.title+'</span>';
+            card.onclick = function(){ if (bk.status==='Доступна') goChapter(bi, 0, true); };
             shelf.appendChild(card);
         });
     }
@@ -448,36 +321,35 @@
         {name:'Гитара', desc:'Инструмент, оставленный купцом', img:'images/collect/guitar.jpg'},
         {name:'Рукопись', desc:'«Я ждал тебя на берегу…»', img:'images/collect/manuscript.jpg'}
     ];
-    function foundList(){ return LS.get('collection-found', [true, true]); }
+    function foundList(){ return LS.get('collection-found', [true,true]); }
     function renderCollection(){
         var found = foundList();
         var grid = $('cards-grid'); grid.innerHTML = '';
         var per = 12;
-        var total = Math.max(ARTIFACTS.length, 24);
-        var pages = Math.max(1, Math.ceil(total / per));
+        var total = Math.max(ARTIFACTS.length, 24); /* 24 слота */
+        var pages = Math.max(1, Math.ceil(total/per));
         var page = LS.get('collection-page', 0);
-        if (page >= pages) page = 0;
         function draw(){
             grid.innerHTML = '';
-            for (var i = page * per; i < Math.min((page + 1) * per, total); i++){
+            for (var i=page*per; i<Math.min((page+1)*per, total); i++){
                 var a = ARTIFACTS[i];
                 var cell = document.createElement('div');
                 if (a && found[i]){
-                    cell.className = 'card-cell found';
-                    cell.innerHTML = '<div class="card-img" style="background-image:url(\'' + a.img + '\')"></div>' +
-                        '<span class="card-name">' + a.name + '</span><span class="card-desc">' + a.desc + '</span>';
+                    cell.className='card-cell found';
+                    cell.innerHTML = '<div class="card-img" style="background-image:url(\''+a.img+'\')"></div>'+
+                        '<span class="card-name">'+a.name+'</span><span class="card-desc">'+a.desc+'</span>';
                 } else {
-                    cell.className = 'card-cell locked';
+                    cell.className='card-cell locked';
                     cell.innerHTML = '<div class="card-img placeholder">?</div><span class="card-name">???</span><span class="card-tag">неизвестно</span><span class="card-desc">Продолжайте читать, чтобы найти этот артефакт.</span>';
                 }
                 grid.appendChild(cell);
             }
             var pag = $('cards-pagination'); pag.innerHTML = '';
-            for (var p = 0; p < pages; p++){
+            for (var p=0; p<pages; p++){
                 (function(p){
-                    var b = document.createElement('button');
-                    b.textContent = p + 1; b.className = (p === page ? 'active' : '');
-                    b.onclick = function(){ page = p; LS.set('collection-page', p); draw(); };
+                    var b=document.createElement('button');
+                    b.textContent=p+1; b.className = (p===page?'active':'');
+                    b.onclick=function(){ page=p; LS.set('collection-page', p); draw(); };
                     pag.appendChild(b);
                 })(p);
             }
@@ -486,34 +358,27 @@
     }
 
     /* ================= КНОПКИ ПАНЕЛИ ================= */
-    function stepBack(){ if (state.chapter > 0) goChapter(state.book, state.chapter - 1); else if (state.book > 0){ var b = state.book - 1; goChapter(b, BOOKS[b].chapters.length - 1); } }
-    function stepFwd(){ if (state.chapter < book().chapters.length - 1) goChapter(state.book, state.chapter + 1); else if (state.book < BOOKS.length - 1) goChapter(state.book + 1, 0); }
-    $('fc-prev').onclick = stepBack;
-    $('fc-next').onclick = stepFwd;
-    $('prev-chapter').onclick = stepBack;
-    $('next-chapter').onclick = stepFwd;
+    $('fc-prev').onclick = function(){ if (state.chapter>0) goChapter(state.book, state.chapter-1); else if (state.book>0){var b=state.book-1; goChapter(b, BOOKS[b].chapters.length-1);} };
+    $('fc-next').onclick = function(){ if (state.chapter<book().chapters.length-1) goChapter(state.book, state.chapter+1); else if (state.book<BOOKS.length-1) goChapter(state.book+1, 0); };
+    $('prev-chapter').onclick = function(){ $('fc-prev').click(); };
+    $('next-chapter').onclick = function(){ $('fc-next').click(); };
 
     /* ================= «С ВОЗВРАЩЕНИЕМ!» ================= */
     function maybeWelcome(){
-        var bk = book();
-        if (!bk || !bk.chapters.length) return;
-        var saved = state.scroll[bk.id + '-' + state.chapter];
-        if ((saved && saved > 200) || welcomePending){
-            $('welcome-text').textContent = 'Вы остановились на главе «' + chapter().title + '». Продолжим с того же места?';
+        var b = state.book, c = state.chapter;
+        var saved = state.scroll[b+'-'+c];
+        if (saved && saved > 200){
+            $('welcome-text').textContent = 'Вы остановились на главе «'+BOOKS[b].chapters[c].title+'». Продолжим с того же места?';
             $('welcome-modal').hidden = false;
             $('welcome-continue').onclick = function(){ $('welcome-modal').hidden = true; };
-            $('welcome-close').onclick = function(){ $('welcome-modal').hidden = true; };
-            welcomePending = false;
+            $('welcome-close').onclick = function(){ $('welcome-modal').hidden = true; renderChapter(true); };
         }
     }
 
     /* ================= СТАРТ ================= */
-    initBooks().then(function(){
-        clampState();
-        renderChapter(true);
-        applyTypography();
-        maybeWelcome();
-    });
+    renderChapter(true);
+    applyTypography();
+    document.addEventListener('DOMContentLoaded', maybeWelcome);
     </script>
 </body>
 </html>
