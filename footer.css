@@ -1,96 +1,50 @@
-
-/* --- ПОДВАЛ --- */
+/* --- БАЗА ПОДВАЛА --- */
 .site-footer {
-    position: relative;
-    background-color: var(--bg-sand, #f4ede2);
-    border-top: 1px solid var(--border-color, #d8c9ae);
-    padding: 44px 40px 22px;
-    margin-top: 40px;
+    position: relative;              /* точка отсчёта для Августа */
+    background-color: var(--bg-sand);
+    border-top: 1px solid var(--border-color);   /* линия, как в шапке */
+    padding: 20px 30% 50px;
+    text-align: center;
+    margin-top: 30px;                /* бежевая полоса — его «сцена» */
 }
-.footer-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 40px;
-    padding-left: 220px; /* запас под Августа слева */
+
+/* В читалке подвал растягивается на всю ширину экрана
+   и закрывает нижний отступ читалки */
+.reader-page .site-footer {
+    margin-left: -20px;              /* компенсирует боковой отступ читалки */
+    margin-right: -20px;
+    margin-bottom: -40px;            /* закрывает нижний отступ читалки — щели снизу не будет */
 }
-.footer-logo {
-    font-family: 'Cinzel', serif;
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--accent-sea, #1f6f8b);
-    margin-bottom: 10px;
-}
-.footer-tagline {
+
+.footer-copy {
     font-size: 14px;
-    color: var(--text-muted, #6b6252);
-    max-width: 360px;
-    line-height: 1.55;
+    color: var(--text-muted);
     margin: 0;
 }
-.footer-col-right { max-width: 420px; text-align: right; }
-.footer-author-note {
-    font-size: 14px;
-    color: var(--text-muted, #6b6252);
-    line-height: 1.55;
-    margin: 0 0 14px;
-}
-.footer-buttons { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
 
-.footer-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 10px 20px;
-    border-radius: 24px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.25s;
-    border: 1px solid transparent;
-}
-.footer-btn-vk {
-    background: #0077ff;
-    color: #fff;
-}
-.footer-btn-vk:hover { background: #0062cc; }
-.footer-btn-mail {
-    background: var(--accent-red, #b03a2e);
-    color: #fff;
-    border: none;
-}
-.footer-btn-mail:hover { filter: brightness(1.1); }
-.footer-btn-mail:disabled { opacity: 0.7; cursor: wait; }
-
-.footer-bottom {
-    max-width: 1100px;
-    margin: 28px auto 0;
-    padding-top: 16px;
-    border-top: 1px solid var(--border-color, #d8c9ae);
+/* --- НАВИГАЦИЯ ПОДВАЛА --- */
+.footer-nav {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 20px;
     flex-wrap: wrap;
 }
-.footer-copy { font-size: 13px; color: var(--text-muted, #6b6252); margin: 0; }
-.footer-privacy {
-    font-size: 13px;
-    color: var(--text-muted, #6b6252);
+.footer-nav a {
+    color: var(--text-muted);
     text-decoration: none;
-    border-bottom: 1px dashed currentColor;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    transition: color 0.3s;
 }
-.footer-privacy:hover { color: var(--accent-sea, #1f6f8b); }
+.footer-nav a:hover { color: var(--accent-sea); }
 
 /* --- АВГУСТ --- */
 .footer-character {
     position: absolute;
-    left: 3%;                     /* вернуть вправо — замените на right: 3% */
-    bottom: calc(100% - 100px);   /* ягодицы на границе, ноги свисают в подвал */
+    left: 3%;                        /* слева; вернуть вправо — замените на right: 3% */
+    bottom: calc(100% - 100px);      /* ягодицы на границе, ноги свисают в подвал */
     width: 310px;
     pointer-events: none;
     user-select: none;
@@ -98,150 +52,11 @@
     image-rendering: -webkit-optimize-contrast;
 }
 
-/* --- В читалке подвал растягивается на всю ширину --- */
-.reader-page .site-footer {
-    margin-left: -20px;
-    margin-right: -20px;
-    margin-bottom: -40px;
-}
-
-/* --- МОДАЛКА «НАПИСАТЬ МНЕ» --- */
-.write-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(10, 20, 30, 0.55);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000; /* выше книги (3500) и панели (3000) */
-    padding: 20px;
-}
-.write-modal-overlay[hidden] { display: none; }
-
-.write-modal {
-    background: var(--bg-paper, #fdf9f0);
-    border: 1px solid var(--border-color, #d8c9ae);
-    border-radius: 14px;
-    box-shadow: 0 20px 60px rgba(10, 20, 30, 0.35);
-    max-width: 460px;
-    width: 100%;
-    padding: 28px 30px 24px;
-    position: relative;
-    max-height: 90vh;
-    overflow-y: auto;
-}
-.write-modal-close {
-    position: absolute;
-    top: 12px;
-    right: 14px;
-    background: none;
-    border: none;
-    font-size: 28px;
-    line-height: 1;
-    color: var(--text-muted, #6b6252);
-    cursor: pointer;
-    padding: 4px;
-}
-.write-modal-close:hover { color: var(--accent-red, #b03a2e); }
-
-.write-modal-title {
-    font-family: 'Cinzel', serif;
-    font-size: 22px;
-    color: var(--accent-sea, #1f6f8b);
-    margin: 0 0 6px;
-}
-.write-modal-sub {
-    font-size: 13px;
-    color: var(--text-muted, #6b6252);
-    margin: 0 0 18px;
-}
-.write-label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-main, #3a3225);
-    margin-bottom: 12px;
-}
-.write-label input,
-.write-label textarea {
-    display: block;
-    width: 100%;
-    margin-top: 5px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
-    padding: 9px 12px;
-    border: 1px solid var(--border-color, #d8c9ae);
-    border-radius: 8px;
-    background: #fff;
-    color: inherit;
-    box-sizing: border-box;
-    resize: vertical;
-}
-.write-label input:focus,
-.write-label textarea:focus {
-    outline: none;
-    border-color: var(--accent-sea, #1f6f8b);
-    box-shadow: 0 0 0 3px rgba(31, 111, 139, 0.15);
-}
-.write-submit { width: 100%; justify-content: center; margin-top: 4px; }
-.write-consent {
-    font-size: 11px;
-    color: var(--text-muted, #6b6252);
-    line-height: 1.45;
-    margin: 12px 0 0;
-    text-align: center;
-}
-.write-error {
-    font-size: 13px;
-    color: var(--accent-red, #b03a2e);
-    margin: 10px 0 0;
-    text-align: center;
-}
-
 /* --- ТЁМНАЯ ТЕМА --- */
 .dark-mode .site-footer {
     background-color: #0e2130;
-    border-top-color: #2a3f4d;
+    border-top-color: #2a3f4d;       /* тот же цвет линий, что и в тёмной теме */
 }
-.dark-mode .footer-logo { color: var(--accent-sand, #d9a45b); }
-.dark-mode .footer-tagline,
-.dark-mode .footer-author-note,
 .dark-mode .footer-copy { color: #8aa0b5; }
-.dark-mode .footer-privacy { color: #8aa0b5; }
-.dark-mode .footer-privacy:hover { color: var(--accent-sand, #d9a45b); }
-.dark-mode .footer-bottom { border-top-color: #2a3f4d; }
-.dark-mode .write-modal {
-    background: #13293a;
-    border-color: #2a3f4d;
-    color: #dce8f2;
-}
-.dark-mode .write-modal-title { color: var(--accent-sand, #d9a45b); }
-.dark-mode .write-modal-sub,
-.dark-mode .write-consent { color: #8aa0b5; }
-.dark-mode .write-label { color: #dce8f2; }
-.dark-mode .write-label input,
-.dark-mode .write-label textarea {
-    background: #1a2f3a;
-    border-color: #2a3f4d;
-    color: #dce8f2;
-}
-.dark-mode .write-label input:focus,
-.dark-mode .write-label textarea:focus { border-color: var(--accent-sand, #d9a45b); }
-.dark-mode .write-modal-close { color: #8aa0b5; }
-
-/* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
-@media (max-width: 760px) {
-    .footer-character { display: none; } /* Августу тесно на телефоне */
-    .footer-inner {
-        flex-direction: column;
-        padding-left: 0;
-        gap: 24px;
-    }
-    .footer-col-right { max-width: 100%; text-align: left; }
-    .footer-buttons { justify-content: flex-start; }
-    .footer-bottom { flex-direction: column; align-items: flex-start; }
-    .footer-btn { padding: 9px 16px; font-size: 13px; }
-    .write-modal { padding: 22px 20px 20px; }
-}
+.dark-mode .footer-nav a { color: #8aa0b5; }
+.dark-mode .footer-nav a:hover { color: var(--accent-sand); }
