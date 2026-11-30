@@ -65,13 +65,6 @@
     html body .fc-fonts { border-top: none; padding-top: 0; gap: 6px; }
     html body .fc-fonts button { width: 30px; height: 30px; font-size: 11px; }
     html body .book-progress-label, html body .chapter-progress-label { font-size: 10px; }
-
-    /* Кнопка «Вернуться к чтению»: над панелью, в углу */
-    html body .back-to-reading-btn {
-        top: auto; bottom: 76px; right: 12px;
-        transform: none; padding: 10px 14px; font-size: 12px;
-    }
-    html body .back-to-reading-btn:hover { transform: none; }
 }
 
 /* --- ТЕЛЕФОНЫ (до 768px) --- */
@@ -85,7 +78,7 @@
     /* Форма отзыва: поля в столбик */
     .form-row { flex-direction: column; gap: 0; }
 
-    /* Инлайн-карточки в тексте главы */
+    /* Карточки в тексте глав: компактнее */
     body .character-inline-card,
     body .artifact-inline-card,
     body .city-inline-card,
