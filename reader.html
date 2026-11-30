@@ -590,12 +590,7 @@
                 list.appendChild(item);
             });
         }
-        // ==========================================
-        // 10. ОСТАЛЬНОЕ
-        // ==========================================
-        // ==========================================
-        // 12. ЖИРНОСТЬ ШРИФМА
-        // ==========================================
+
         let readerBold = localStorage.getItem('alba-mare-bold') === 'true';
 
         function applyFontSettings() {
@@ -616,10 +611,10 @@
             applyFontSettings();
         }
 
-        // ==========================================
+    // ==========================================
         // 13. ИНИЦИАЛИЗАЦИЯ
         // ==========================================
-        window.onload = async function() {
+        window.addEventListener('load', async function() {
 
             applyFontSettings();
 
@@ -629,7 +624,7 @@
             if (loaded && startChapter > 0) {
                 showResumeModal(startChapter);
             }
-        };
+        });
     </script>
 	
 <!-- Подвал единый для всех страниц: разметка в footer.js -->
