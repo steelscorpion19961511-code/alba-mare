@@ -40,14 +40,13 @@
 
     <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){var d=document.documentElement;d.classList.add('dark-mode');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark-mode');});}}catch(e){}})();</script>
 </head>
-<body>
 
     <div id="progress-container"><div id="progress-bar"></div></div>
 
     <!-- Шапка -->
     <header id="site-header"></header>
 <script src="header.js"></script>
-	
+
     <!-- Панель инструментов -->
     <div class="floating-controls">
         <div class="fc-top">
@@ -68,59 +67,11 @@
         </div>
     </div>
 
-    <!-- Оглавление -->
-    <div class="reader-page" id="toc-page">
-        <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
-        <div class="toc-list" id="toc-list"></div>
-        <button class="back-to-reading-btn" onclick="hideAllPages()">
-            <span>← Вернуться к чтению</span>
-        </button>
-    </div>
-
-    <!-- Коллекция -->
-    <div class="reader-page" id="collection-page">
-        <div class="page-header"><h2>Коллекция</h2><p>Всё, что вы нашли и встретили в этом мире</p></div>
-        <div class="collection-tabs">
-            <button class="tab-btn active" onclick="switchTab('artifacts', this)">Артефакты</button>
-            <button class="tab-btn" onclick="switchTab('characters', this)">Персонажи</button>
-            <button class="tab-btn" onclick="switchTab('cities', this)">Города</button>
-            <button class="tab-btn" onclick="switchTab('places', this)">Места</button>
-        </div>
-        <div class="tab-content active" id="tab-artifacts"><div class="cards-grid" id="artifacts-grid"></div></div>
-        <div class="tab-content" id="tab-characters"><div class="cards-grid" id="characters-grid"></div></div>
-        <div class="tab-content" id="tab-cities"><div class="cards-grid" id="cities-grid"></div></div>
-        <div class="tab-content" id="tab-places"><div class="cards-grid" id="places-grid"></div></div>
-        <button class="back-to-reading-btn" onclick="hideAllPages()">
-            <span>← Вернуться к чтению</span>
-        </button>
-    </div>
-    <!-- Книги -->
-    <div class="reader-page" id="books-page">
-        <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
-        <div class="books-list">
-            <button class="book-switcher-btn" data-book="1" onclick="switchBook(1)">
-                <span class="book-num">1</span>
-                <span class="book-label">Август Фьорд</span>
-            </button>
-            <button class="book-switcher-btn" data-book="2" onclick="switchBook(2)">
-                <span class="book-num">2</span>
-                <span class="book-label">Восточный ветер</span>
-            </button>
-            <button class="book-switcher-btn" data-book="3" onclick="switchBook(3)">
-                <span class="book-num">3</span>
-                <span class="book-label">Там, где рождается холод</span>
-            </button>
-        </div>
-        <button class="back-to-reading-btn" onclick="hideAllPages()">
-            <span>← Вернуться к чтению</span>
-        </button>
-    </div>
-
-    <!-- КНИГА ДЛЯ ЧТЕНИЯ: только правая страница -->
-    <div class="book book-reading" id="book-reading">
-        <div class="book-right book-page" id="reader-scroll">
-            <div class="reader-content" id="reader-text"></div>
-            <div class="reader-content chapter-footer-in-book" id="chapter-footer">
+    <!-- Книга чтения: только правая страница, в 2 раза длиннее -->
+    <div class="book-reading" id="reading-book">
+        <div class="book-right" id="reader-scroll">
+            <div class="chapter-content">
+                <div id="reader-text"></div>
                 <div class="chapter-nav">
                     <button id="btn-prev" onclick="changeChapter(-1)">← Предыдущая глава</button>
                     <span id="chapter-indicator" style="font-weight: bold; color: var(--accent-sea);"></span>
@@ -130,22 +81,62 @@
         </div>
     </div>
 
-    <!-- КНИЖНЫЙ РАЗВОРОТ: книги / оглавление / коллекция -->
-    <div class="book-view" id="book-view" hidden>
-        <div class="book">
+    <!-- Настоящая книга: разделы открываются поверх экрана -->
+    <div class="book-overlay" id="book-overlay" hidden>
+        <div class="book-tabs">
+            <button class="book-tab" data-tab="collection" onclick="openBookTab('collection')">🏆 Коллекция</button>
+            <button class="book-tab" data-tab="chapters" onclick="openBookTab('chapters')">📖 Главы</button>
+            <button class="book-tab" data-tab="books" onclick="openBookTab('books')">📚 Книги</button>
+        </div>
+        <div class="book-overlay-book">
+            <button class="book-close" onclick="hideAllPages()" title="Закрыть книгу">✕</button>
             <div class="book-page book-left">
-                <h2 class="left-title" id="book-view-title">Август Фьорд</h2>
-                <div class="left-subtitle">Свет, рождённый морем</div>
+                <h2 class="left-title" id="overlay-book-title">Август Фьорд</h2>
+                <div class="left-subtitle">Цикл: свет, рождённый морем</div>
                 <div class="left-ornament">⚓</div>
             </div>
             <div class="book-spine"></div>
-            <div class="book-right" id="book-right">
-                <div id="book-view-content"></div>
+            <div class="book-page book-right book-overlay-right">
+                <div class="ov-section" id="ov-chapters">
+                    <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
+                    <div class="toc-list" id="toc-list"></div>
+                </div>
+                <div class="ov-section" id="collection-page">
+                    <div class="page-header"><h2>Коллекция</h2><p>Всё, что вы нашли и встретили в этом мире</p></div>
+                    <div class="collection-tabs">
+                        <button class="tab-btn active" onclick="switchTab('artifacts', this)">Артефакты</button>
+                        <button class="tab-btn" onclick="switchTab('characters', this)">Персонажи</button>
+                        <button class="tab-btn" onclick="switchTab('cities', this)">Города</button>
+                        <button class="tab-btn" onclick="switchTab('places', this)">Места</button>
+                    </div>
+                    <div class="tab-content active" id="tab-artifacts"><div class="cards-grid" id="artifacts-grid"></div></div>
+                    <div class="tab-content" id="tab-characters"><div class="cards-grid" id="characters-grid"></div></div>
+                    <div class="tab-content" id="tab-cities"><div class="cards-grid" id="cities-grid"></div></div>
+                    <div class="tab-content" id="tab-places"><div class="cards-grid" id="places-grid"></div></div>
+                </div>
+                <div class="ov-section" id="books-page">
+                    <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
+                    <div class="books-list">
+                        <button class="book-switcher-btn" data-book="1" onclick="switchBook(1)">
+                            <span class="book-num">1</span>
+                            <span class="book-label">Август Фьорд</span>
+                        </button>
+                        <button class="book-switcher-btn" data-book="2" onclick="switchBook(2)">
+                            <span class="book-num">2</span>
+                            <span class="book-label">Восточный ветер</span>
+                        </button>
+                        <button class="book-switcher-btn" data-book="3" onclick="switchBook(3)">
+                            <span class="book-num">3</span>
+                            <span class="book-label">Там, где рождается холод</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Модалки -->    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
+    <!-- Модалка «С возвращением!» -->
+    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
             <h3>С возвращением!</h3>
@@ -359,8 +350,6 @@
                 });
 
                 const bookLabel = `${'Книга'} ${currentBook}`;
-                const _bvt = document.getElementById('book-view-title');
-                if (_bvt) _bvt.textContent = bookTitle;
                 document.getElementById('book-progress-top').innerText = bookLabel;
                 const chapterLabel = `${'Глава'} ${currentChapter + 1} / ${bookChapters.length}`;
                 document.getElementById('chapter-indicator').innerText = chapterLabel;
@@ -369,9 +358,7 @@
                 document.getElementById('btn-next').disabled = currentChapter === bookChapters.length - 1;
 
                 localStorage.setItem(book.progressKey, currentChapter);
-                window.scrollTo({ top: 0 });
-                const _rs = document.getElementById('reader-scroll');
-                if (_rs) _rs.scrollTop = 0;
+                resetReadingScroll();
                 setTimeout(updateProgressBar, 100);
 
             } catch (error) {
@@ -564,72 +551,11 @@
         function startFromBeginning() { const modal = document.getElementById('resume-modal'); modal.style.display = 'none'; currentChapter = 0; renderChapter(); }
         function changeChapter(dir) { if (currentChapter + dir >= 0 && currentChapter + dir < bookChapters.length) { currentChapter += dir; renderChapter(); hideAllPages(); } }
         function changeFontSize(step) { readerFontSize += step; if (readerFontSize < 16) readerFontSize = 16; if (readerFontSize > 32) readerFontSize = 32; localStorage.setItem('alba-mare-font-size', readerFontSize); document.getElementById('reader-text').style.fontSize = readerFontSize + 'px'; setTimeout(updateProgressBar, 100); }
-        function updateProgressBar() {
-            const progressBar = document.getElementById('progress-bar');
-            if (!progressBar) return;
-            const sc = document.getElementById('reader-scroll');
-            let pct = 0;
-            if (sc && sc.scrollHeight > sc.clientHeight + 10) {
-                pct = (sc.scrollTop / (sc.scrollHeight - sc.clientHeight)) * 100;
-            } else {
-                const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-                pct = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 100;
-            }
-            progressBar.style.width = Math.min(100, Math.max(0, pct)) + '%';
-        }
+        function updateProgressBar() { const totalHeight = document.documentElement.scrollHeight - window.innerHeight; const progressBar = document.getElementById('progress-bar'); if (totalHeight > 0) { const scrollPercentage = (window.scrollY / totalHeight) * 100; progressBar.style.width = scrollPercentage + '%'; } else { progressBar.style.width = '100%'; } }
         window.addEventListener('scroll', updateProgressBar);
-        const _rsListener = document.getElementById('reader-scroll');
-        if (_rsListener) _rsListener.addEventListener('scroll', updateProgressBar);
 
-        function showPage(pageId) {
-            const titles = { 'toc-page': 'Оглавление', 'collection-page': 'Коллекция', 'books-page': 'Книги' };
-            const br = document.getElementById('book-reading');
-            if (br) br.hidden = true;
-            openBookView(pageId, titles[pageId]);
-        }
-        function hideAllPages() {
-            document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active'));
-            const bv = document.getElementById('book-view');
-            if (bv) bv.hidden = true;
-            returnBookViewNodes();
-            const br = document.getElementById('book-reading');
-            if (br) br.hidden = false;
-            const rs = document.getElementById('reader-scroll');
-            if (rs) rs.scrollTop = 0;
-            setTimeout(updateProgressBar, 50);
-        }
-        const _bookViewHome = [];
-        function returnBookViewNodes() {
-            while (_bookViewHome.length) {
-                const rec = _bookViewHome.pop();
-                if (rec.next && rec.next.parentNode === rec.parent) rec.parent.insertBefore(rec.node, rec.next);
-                else rec.parent.appendChild(rec.node);
-            }
-            const content = document.getElementById('book-view-content');
-            if (content) content.innerHTML = '';
-        }
-        function openBookView(pageId, titleText) {
-            const bv = document.getElementById('book-view');
-            const content = document.getElementById('book-view-content');
-            const src = document.getElementById(pageId);
-            if (!bv || !content || !src) return;
-            document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active'));
-            returnBookViewNodes();
-            Array.from(src.children).forEach(ch => {
-                if (ch.classList && ch.classList.contains('back-to-reading-btn')) return;
-                _bookViewHome.push({ node: ch, parent: src, next: ch.nextSibling });
-                content.appendChild(ch);
-            });
-            const t = document.getElementById('book-view-title');
-            if (t) t.textContent = titleText || BOOKS[currentBook].titleRu;
-            bv.hidden = false;
-            const right = document.getElementById('book-right');
-            if (right) right.scrollTop = 0;
-            if (pageId === 'toc-page') renderTOC();
-            if (pageId === 'collection-page') renderCollection();
-            if (pageId === 'books-page') renderBooksPage();
-            setTimeout(updateProgressBar, 50);
-        }
+        function showPage(pageId) { document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active')); document.getElementById(pageId).classList.add('active'); if (pageId === 'toc-page') renderTOC(); if (pageId === 'collection-page') renderCollection(); if (pageId === 'books-page') renderBooksPage(); }
+        function hideAllPages() { document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active')); }
 
         function renderBooksPage() {
             document.querySelectorAll('#books-page .book-switcher-btn').forEach(btn => {
@@ -691,10 +617,56 @@
                 showResumeModal(startChapter);
             }
         });
-    </script>
-	
-<!-- Подвал единый для всех страниц: разметка в footer.js -->
-    <div id="site-footer"></div>
-    <script src="footer.js"></script>
+    
+        // ==========================================
+        // 11. КНИЖНЫЙ ОВЕРЛЕЙ (Книги / Главы / Коллекция)
+        // ==========================================
+        function resetReadingScroll(){
+            var br = document.querySelector('.book-reading .book-right');
+            if (br && br.scrollHeight > br.clientHeight) { br.scrollTop = 0; }
+            else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        }
+
+        function openBookTab(tab){
+            var ov = document.getElementById('book-overlay');
+            if (!ov) return;
+            var sectionIds = { chapters: 'ov-chapters', collection: 'collection-page', books: 'books-page' };
+            document.querySelectorAll('.book-tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+            document.querySelectorAll('.ov-section').forEach(function(s){ s.classList.toggle('active', s.id === sectionIds[tab]); });
+            var titleEl = document.getElementById('overlay-book-title');
+            if (titleEl) titleEl.textContent = BOOKS[currentBook].titleRu;
+            if (tab === 'chapters') renderTOC();
+            if (tab === 'collection') renderCollection();
+            if (tab === 'books') renderBooksPage();
+            ov.hidden = false;
+        }
+
+        function showPage(pageId){
+            if (pageId === 'books-page') openBookTab('books');
+            else if (pageId === 'collection-page') openBookTab('collection');
+            else openBookTab('chapters');
+        }
+        function hideAllPages(){ var ov = document.getElementById('book-overlay'); if (ov) ov.hidden = true; }
+
+        function updateProgressBar(){
+            var bar = document.getElementById('progress-bar'); if (!bar) return;
+            var br = document.querySelector('.book-reading .book-right');
+            if (br && br.scrollHeight > br.clientHeight) {
+                bar.style.width = (br.scrollTop / (br.scrollHeight - br.clientHeight) * 100) + '%';
+            } else {
+                var t = document.documentElement.scrollHeight - window.innerHeight;
+                bar.style.width = (t > 0 ? (window.scrollY / t * 100) : 0) + '%';
+            }
+        }
+
+        (function(){
+            var br = document.querySelector('.book-reading .book-right');
+            if (br) br.addEventListener('scroll', updateProgressBar);
+            document.addEventListener('keydown', function(e){
+                if (e.key === 'ArrowLeft') changeChapter(-1);
+                if (e.key === 'ArrowRight') changeChapter(1);
+            });
+        })();
+</script>
 </body>
 </html>

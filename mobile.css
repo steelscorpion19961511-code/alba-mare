@@ -20,22 +20,18 @@
     .hero { flex-direction: column; padding: 130px 6% 70px; }
     section { padding: 60px 6%; }
 
-    /* Поддержка: карточка в одну колонку */
     .support-card-inner { grid-template-columns: 1fr; }
     .qr-side { flex-direction: column; gap: 10px; }
     .support-qr { width: 170px !important; height: 170px !important; display: block; margin: 0 auto; }
 
-    /* Отзывы: форма сверху, карусель под ней */
     .reviews-container { flex-direction: column; gap: 40px; }
     .reviews-carousel-wrapper { width: 100%; flex: none; }
     .reviews-track { gap: 16px; }
     .review-card { flex: 0 0 85%; }
 
-    /* Об авторе: фото над текстом */
     .author-container { flex-direction: column; gap: 30px; text-align: center; }
     .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
 
-    /* Вселенная: сетка циклов в одну колонку */
     body .cycle-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     body .universe-hero { padding: 130px 5% 60px; }
     body .universe-hero h1 { font-size: 42px; }
@@ -70,22 +66,43 @@
 /* --- ТЕЛЕФОНЫ (до 768px) --- */
 @media (max-width: 768px) {
     section { padding: 50px 5%; }
-
-    /* Поддержка: по центру, кнопка во всю ширину */
     .support-main { text-align: center; }
     .sbp-btn { display: block; width: 100%; }
-
-    /* Форма отзыва: поля в столбик */
     .form-row { flex-direction: column; gap: 0; }
-
-    /* Карточки в тексте глав: компактнее */
     body .character-inline-card,
     body .artifact-inline-card,
     body .city-inline-card,
     body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
-
-    /* Автор: заголовок компактнее */
     body .author-text h2 { font-size: 32px; }
+}
+
+/* --- КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ --- */
+@media (max-width: 992px) {
+    .book-reading { height: calc((100vh - 140px) * 2); min-height: 700px; margin-top: 70px; }
+    .book-overlay { padding: 24px 12px 20px; }
+    .book-overlay-book { height: min(74vh, 800px); }
+    .book-right { padding: 36px 32px 70px; }
+    .book-left { width: 34%; flex: 0 0 34%; padding: 30px 16px; }
+    .left-title { font-size: clamp(17px, 2vw, 24px); }
+}
+
+@media (max-width: 760px) {
+    /* чтение: страница во всю ширину, без внутреннего скролла */
+    .book-reading { width: 100%; height: auto; min-height: 0; margin: 16px auto 40px; border-radius: 0; box-shadow: none; }
+    .book-reading .book-right { overflow: visible; padding: 24px 16px 40px; box-shadow: none; }
+    .chapter-content h1 { font-size: 26px; }
+    .chapter-content h2 { font-size: 20px; }
+    .chapter-nav { flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    /* оверлей-книга: столбиком, закладки переносятся */
+    .book-overlay { padding: 10px 8px 24px; }
+    .book-tabs { flex-wrap: wrap; gap: 6px; }
+    .book-tab { padding: 8px 14px 10px; font-size: 12px; margin-top: 8px; }
+    .book-tab.active { margin-top: 0; padding-top: 10px; }
+    .book-overlay-book { flex-direction: column; height: auto; max-height: none; width: 100%; }
+    .book-left { width: 100%; flex: none; padding: 20px 16px 14px; }
+    .book-spine { width: auto; height: 10px; flex: none; }
+    .book-overlay-right { padding: 20px 14px 40px; overflow: visible; }
 }
 
 /* --- ПОДВАЛ И АВГУСТ (перенесено из footer.css) --- */
@@ -93,7 +110,7 @@
     .footer-character {
         width: 120px;
         left: 4%;
-        bottom: calc(100% - 40px);   /* та же посадка: треть картинки ниже границы */
+        bottom: calc(100% - 40px);
     }
     .site-footer { margin-top: 60px; padding: 30px 6% 25px; }
 }
