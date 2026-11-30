@@ -10,8 +10,8 @@
 /* В читалке подвал растягивается на всю ширину экрана */
 .reader-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-sand); z-index: 3500; overflow-y: auto; padding: 40px 20px 0; animation: fadeIn 0.3s ease; }
 
-    margin-left: -20px;              /* компенсирует боковой отступ читалки */
-    margin-right: -20px;
+    margin-left: -0px;              /* компенсирует боковой отступ читалки */
+    margin-right: -0px;
 }
 
 .footer-copy {
