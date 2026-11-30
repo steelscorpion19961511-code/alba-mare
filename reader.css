@@ -151,7 +151,7 @@
 }
 
 
-.reader-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-sand); z-index: 3500; overflow-y: auto; padding: 40px 20px; animation: fadeIn 0.3s ease; }
+.reader-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #e9e6e1; z-index: 3500; overflow-y: auto; padding: 40px 20px 0; animation: fadeIn 0.3s ease; }
 .reader-page.active { display: block; }
 .page-header { text-align: center; margin-bottom: 40px; max-width: 800px; margin-left: auto; margin-right: auto; }
 .page-header h2 { font-size: 42px; color: var(--accent-sea); margin-bottom: 10px; }
@@ -290,7 +290,7 @@
 .dark-mode .book-progress-label { color: var(--accent-sand); }
 
 body { background-color: #e9e6e1; padding-bottom: 0; }
-.dark-mode { background-color: #0b1a26; }
+.dark-mode { background-color: #1a2b3a; }
 .dark-mode #progress-container { background: rgba(255,255,255,0.1); }
 /* Тёмная тема подвала — в footer.css */
 
@@ -334,5 +334,3 @@ body { background-color: #e9e6e1; padding-bottom: 0; }
 .dark-mode .fc-fonts { border-top-color: #2a3f4d; }
 .dark-mode .fc-fonts button { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
 .dark-mode .fc-fonts button:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
-
-    
