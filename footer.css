@@ -1,16 +1,10 @@
-/* ==========================================================
-   Альба-Маре — стили подвала (footer.css)
-   Август сидит на разделительной черте, ноги свисают в подвал.
-   ========================================================== */
-
 /* --- БАЗА ПОДВАЛА --- */
 .site-footer {
     position: relative;              /* точка отсчёта для Августа */
     background-color: var(--bg-sand);
     padding: 40px 10% 30px;
     text-align: center;
-    margin-top: 80px;                /* место, где он сидит */
-    border-top: 2px solid rgba(194, 154, 91, 0.5); /* черта-разделитель */
+    margin-top: 80px;                /* бежевая полоса — его «сцена» */
 }
 
 .footer-copy {
@@ -19,7 +13,7 @@
     margin: 0;
 }
 
-/* --- НАВИГАЦИЯ ПОДВАЛА (раскомментируете в footer.js — стили уже готовы) --- */
+/* --- НАВИГАЦИЯ ПОДВАЛА --- */
 .footer-nav {
     display: flex;
     justify-content: center;
@@ -37,11 +31,11 @@
 }
 .footer-nav a:hover { color: var(--accent-sea); }
 
-/* --- АВГУСТ НА ЧЕРТЕ --- */
+/* --- АВГУСТ --- */
 .footer-character {
     position: absolute;
-    left: 3%;                        /* слева, как на вашем скриншоте; вернуть вправо — right: 3% */
-    bottom: calc(100% - 8px);        /* ягодицы на черте, ботинки чуть свисают в подвал */
+    left: 3%;                        /* слева; вернуть вправо — замените на right: 3% */
+    bottom: calc(100% - 8px);        /* ягодицы на границе, ботинки чуть свисают вниз */
     width: 210px;
     pointer-events: none;
     user-select: none;
@@ -49,11 +43,9 @@
     image-rendering: -webkit-optimize-contrast;
 }
 
-
 /* --- ТЁМНАЯ ТЕМА --- */
 .dark-mode .site-footer {
     background-color: #0e2130;
-    border-top-color: rgba(212, 175, 55, 0.4);
 }
 .dark-mode .footer-copy { color: #8aa0b5; }
 .dark-mode .footer-nav a { color: #8aa0b5; }
@@ -63,8 +55,8 @@
 @media (max-width: 600px) {
     .footer-character {
         width: 120px;
-        right: 4%;
-        bottom: calc(100% - 60px);   /* пропорционально: половина от 120px */
+        left: 4%;
+        bottom: calc(100% - 6px);
     }
     .site-footer { margin-top: 60px; padding: 30px 6% 25px; }
 }
@@ -72,6 +64,6 @@
 @media (max-width: 380px) {
     .footer-character {
         width: 95px;
-        bottom: calc(100% - 48px);
+        bottom: calc(100% - 5px);
     }
 }
