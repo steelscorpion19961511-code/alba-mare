@@ -1,63 +1,58 @@
 /* =========================================
-   ALBA-MARE — подвал сайта (footer.css)
-   Подключается ПОСЛЕ style.css и mobile.css.
-   Разметка подвала живёт в footer.js — контент правится там.
+   ALBA-MARE — стили подвала (footer.css)
+   Разметка подвала живёт в footer.js, стили — здесь.
+   Файл подключается ПОСЛЕ style.css, поэтому главнее его.
    ========================================= */
 
-/* --- КАРКАС ПОДВАЛА --- */
-.site-footer {
-    position: relative;              /* точка отсчёта для Августа */
-    background-color: #e8e2d5;
-    padding: 40px 20px 30px;
+footer {
+    position: relative;                 /* точка отсчёта для Августа */
+    margin-top: 90px;                   /* место, где он сидит */
+    padding: 45px 10% 35px;
+    background-color: var(--bg-sand);
+    border-top: 2px solid var(--accent-sand);   /* та самая черта-разделитель */
     text-align: center;
-    border-top: 1px solid var(--border-color);
-    margin-top: 90px;                /* место, где Август сидит на черте */
+    box-shadow: inset 0 20px 30px -30px rgba(0, 0, 0, 0.1);
 }
 
-.site-footer p { color: var(--text-muted); font-size: 14px; margin: 0 0 10px; }
-.site-footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
-.site-footer a:hover { text-decoration: underline; }
-
-/* --- НАВИГАЦИЯ В ПОДВАЛЕ (опционально) --- */
-.footer-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px 25px;
-    margin-bottom: 14px;
-}
-.footer-nav a {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    font-weight: 500;
+footer p {
     color: var(--text-muted);
-    transition: color 0.3s;
+    font-size: 14px;
+    letter-spacing: 0.5px;
 }
-.footer-nav a:hover { color: var(--accent-sea); }
 
 /* --- АВГУСТ НА РАЗДЕЛИТЕЛЬНОЙ ЧЕРТЕ --- */
 .footer-character {
     position: absolute;
-    bottom: calc(100% - 4px);        /* ботинки чуть наступают на черту */
-    right: 8%;
-    width: 150px;
+    bottom: calc(100% - 6px);       /* ноги чуть «наступают» на черту */
+    right: 5%;                      /* отступ от правого края */
+    width: 210px;                   /* размер Августа — главная ручка */
     height: auto;
-    pointer-events: none;
+    pointer-events: none;           /* не перехватывает клики */
     user-select: none;
     z-index: 2;
+    image-rendering: -webkit-optimize-contrast;  /* чёткость при масштабировании */
 }
 
 /* --- ТЁМНАЯ ТЕМА --- */
-.dark-mode .site-footer { background: #0e2130; border-color: #2a3f4d; }
-.dark-mode .site-footer p { color: #8899a6; }
-.dark-mode .site-footer a { color: var(--accent-sand); }
-.dark-mode .footer-nav a { color: #8899a6; }
-.dark-mode .footer-nav a:hover { color: var(--accent-sand); }
+.dark-mode footer {
+    background-color: #0e1b26;
+    border-top-color: var(--accent-sand);
+    box-shadow: none;
+}
+.dark-mode footer p { color: #b8c6d0; }
 
 /* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
 @media (max-width: 768px) {
-    .site-footer { margin-top: 60px; padding: 30px 15px 25px; }
-    .footer-character { width: 92px; right: 5%; }
+    footer {
+        margin-top: 60px;
+        padding: 35px 6% 30px;
+    }
+    .footer-character {
+        width: 120px;
+        right: 4%;
+        bottom: calc(100% - 4px);
+    }
+}
+@media (max-width: 480px) {
+    .footer-character { width: 95px; }
 }
