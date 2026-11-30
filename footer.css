@@ -41,7 +41,7 @@
 .footer-character {
     position: absolute;
     left: 2%;                       /* почти у правого края */
-    top: calc(100% - 105px);      /* середина картинки на черте, ноги свисают в подвал */
+    botton: calc(100% - 105px);      /* середина картинки на черте, ноги свисают в подвал */
     width: 210px;
     pointer-events: none;
     user-select: none;
