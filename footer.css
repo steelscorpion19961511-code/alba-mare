@@ -2,7 +2,7 @@
 .site-footer {
     position: relative;              /* точка отсчёта для Августа */
     background-color: var(--bg-sand);
-    padding: 40px 10% 30px;
+    padding: 20px 5% 10px;
     text-align: center;
     margin-top: 0px;                /* бежевая полоса — его «сцена» */
 }
