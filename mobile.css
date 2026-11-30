@@ -78,18 +78,18 @@
 
 /* --- КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ --- */
 @media (max-width: 992px) {
-    .book-reading { height: calc((100vh - 140px) * 2); min-height: 700px; margin-top: 70px; }
+    .book-reading { margin: 70px auto 40px; }
+    .book-right { padding: 36px 32px 70px; }
     .book-overlay { padding: 24px 12px 20px; }
     .book-overlay-book { height: min(74vh, 800px); }
-    .book-right { padding: 36px 32px 70px; }
     .book-left { width: 34%; flex: 0 0 34%; padding: 30px 16px; }
     .left-title { font-size: clamp(17px, 2vw, 24px); }
 }
 
 @media (max-width: 760px) {
-    /* чтение: страница во всю ширину, без внутреннего скролла */
-    .book-reading { width: 100%; height: auto; min-height: 0; margin: 16px auto 40px; border-radius: 0; box-shadow: none; }
-    .book-reading .book-right { overflow: visible; padding: 24px 16px 40px; box-shadow: none; }
+    /* чтение: страница во всю ширину */
+    .book-reading { width: 100%; max-width: none; margin: 16px auto 40px; border-radius: 0; box-shadow: none; }
+    .book-right { padding: 24px 16px 40px; }
     .chapter-content h1 { font-size: 26px; }
     .chapter-content h2 { font-size: 20px; }
     .chapter-nav { flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -102,7 +102,11 @@
     .book-overlay-book { flex-direction: column; height: auto; max-height: none; width: 100%; }
     .book-left { width: 100%; flex: none; padding: 20px 16px 14px; }
     .book-spine { width: auto; height: 10px; flex: none; }
-    .book-overlay-right { padding: 20px 14px 40px; overflow: visible; }
+    .book-overlay-right { padding: 20px 14px 40px; }
+
+    /* компактное оглавление: одна колонка */
+    .book-overlay-right .toc-list { grid-template-columns: 1fr; }
+    .book-overlay-right .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
 
 /* --- ПОДВАЛ И АВГУСТ (перенесено из footer.css) --- */

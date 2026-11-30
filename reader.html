@@ -40,13 +40,14 @@
 
     <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){var d=document.documentElement;d.classList.add('dark-mode');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark-mode');});}}catch(e){}})();</script>
 </head>
+<body>
 
     <div id="progress-container"><div id="progress-bar"></div></div>
 
     <!-- Шапка -->
     <header id="site-header"></header>
 <script src="header.js"></script>
-
+	
     <!-- Панель инструментов -->
     <div class="floating-controls">
         <div class="fc-top">
@@ -67,37 +68,38 @@
         </div>
     </div>
 
-    <!-- Книга чтения: только правая страница, в 2 раза длиннее -->
-    <div class="book-reading" id="reading-book">
-        <div class="book-right" id="reader-scroll">
-            <div class="chapter-content">
-                <div id="reader-text"></div>
-                <div class="chapter-nav">
-                    <button id="btn-prev" onclick="changeChapter(-1)">← Предыдущая глава</button>
-                    <span id="chapter-indicator" style="font-weight: bold; color: var(--accent-sea);"></span>
-                    <button id="btn-next" onclick="changeChapter(1)">Следующая глава →</button>
-                </div>
+    <!-- Книга чтения: правая страница, растёт вниз -->
+    <div class="book-reading" id="book-reading">
+        <div class="book-right">
+            <div class="chapter-content" id="reader-text"></div>
+            <div class="chapter-nav">
+                <button id="btn-prev" onclick="changeChapter(-1)">← Предыдущая глава</button>
+                <span id="chapter-indicator" style="font-weight: bold; color: var(--accent-sea);"></span>
+                <button id="btn-next" onclick="changeChapter(1)">Следующая глава →</button>
             </div>
         </div>
     </div>
 
-    <!-- Настоящая книга: разделы открываются поверх экрана -->
+    <!-- Подвал -->
+    <footer id="site-footer"></footer>
+    <script src="footer.js"></script>
+
+    <!-- Книжный оверлей: Книги / Главы / Коллекция -->
     <div class="book-overlay" id="book-overlay" hidden>
         <div class="book-tabs">
-            <button class="book-tab" data-tab="collection" onclick="openBookTab('collection')">🏆 Коллекция</button>
-            <button class="book-tab" data-tab="chapters" onclick="openBookTab('chapters')">📖 Главы</button>
-            <button class="book-tab" data-tab="books" onclick="openBookTab('books')">📚 Книги</button>
+            <button class="book-tab" data-page="collection-page" onclick="showPage('collection-page')">🏆 Коллекция</button>
+            <button class="book-tab" data-page="toc-page" onclick="showPage('toc-page')">📖 Главы</button>
+            <button class="book-tab" data-page="books-page" onclick="showPage('books-page')">📚 Книги</button>
         </div>
         <div class="book-overlay-book">
-            <button class="book-close" onclick="hideAllPages()" title="Закрыть книгу">✕</button>
-            <div class="book-page book-left">
-                <h2 class="left-title" id="overlay-book-title">Август Фьорд</h2>
-                <div class="left-subtitle">Цикл: свет, рождённый морем</div>
+            <div class="book-left">
+                <h3 class="left-title" id="overlay-book-title">Август Фьорд</h3>
+                <p class="left-subtitle">Цикл: свет, рождённый морем</p>
                 <div class="left-ornament">⚓</div>
             </div>
             <div class="book-spine"></div>
-            <div class="book-page book-right book-overlay-right">
-                <div class="ov-section" id="ov-chapters">
+            <div class="book-right book-overlay-right">
+                <div class="ov-section" id="toc-page">
                     <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
                     <div class="toc-list" id="toc-list"></div>
                 </div>
@@ -117,26 +119,17 @@
                 <div class="ov-section" id="books-page">
                     <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
                     <div class="books-list">
-                        <button class="book-switcher-btn" data-book="1" onclick="switchBook(1)">
-                            <span class="book-num">1</span>
-                            <span class="book-label">Август Фьорд</span>
-                        </button>
-                        <button class="book-switcher-btn" data-book="2" onclick="switchBook(2)">
-                            <span class="book-num">2</span>
-                            <span class="book-label">Восточный ветер</span>
-                        </button>
-                        <button class="book-switcher-btn" data-book="3" onclick="switchBook(3)">
-                            <span class="book-num">3</span>
-                            <span class="book-label">Там, где рождается холод</span>
-                        </button>
+                        <button class="book-switcher-btn" data-book="1" onclick="switchBook(1)"><span class="book-num">1</span><span class="book-label">Август Фьорд</span></button>
+                        <button class="book-switcher-btn" data-book="2" onclick="switchBook(2)"><span class="book-num">2</span><span class="book-label">Восточный ветер</span></button>
+                        <button class="book-switcher-btn" data-book="3" onclick="switchBook(3)"><span class="book-num">3</span><span class="book-label">Там, где рождается холод</span></button>
                     </div>
                 </div>
             </div>
+            <button class="book-close" onclick="hideAllPages()" title="Закрыть книгу">✕</button>
         </div>
     </div>
 
-    <!-- Модалка «С возвращением!» -->
-    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
+    <!-- Модалки -->    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
             <h3>С возвращением!</h3>
@@ -358,7 +351,7 @@
                 document.getElementById('btn-next').disabled = currentChapter === bookChapters.length - 1;
 
                 localStorage.setItem(book.progressKey, currentChapter);
-                resetReadingScroll();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
                 setTimeout(updateProgressBar, 100);
 
             } catch (error) {
@@ -617,56 +610,34 @@
                 showResumeModal(startChapter);
             }
         });
-    
-        // ==========================================
-        // 11. КНИЖНЫЙ ОВЕРЛЕЙ (Книги / Главы / Коллекция)
-        // ==========================================
-        function resetReadingScroll(){
-            var br = document.querySelector('.book-reading .book-right');
-            if (br && br.scrollHeight > br.clientHeight) { br.scrollTop = 0; }
-            else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    </script>
+	
+<!-- Подвал единый для всех страниц: разметка в footer.js -->
+    <div id="site-footer"></div>
+    <script src="footer.js">
+        // ===== КНИЖНЫЙ ОВЕРЛЕЙ (переопределение showPage/hideAllPages) =====
+        const bookOverlay = document.getElementById('book-overlay');
+
+        function showPage(pageId) {
+            hideAllPages();
+            const sec = document.getElementById(pageId);
+            if (!sec || !sec.classList.contains('ov-section')) return;
+            document.querySelectorAll('.ov-section').forEach(s => s.classList.remove('active'));
+            sec.classList.add('active');
+            document.querySelectorAll('.book-tab').forEach(t => t.classList.toggle('active', t.dataset.page === pageId));
+            const b = BOOKS[currentBook];
+            if (b) document.getElementById('overlay-book-title').textContent = b.titleRu;
+            if (pageId === 'toc-page') renderTOC();
+            if (pageId === 'collection-page') renderCollection();
+            if (pageId === 'books-page') renderBooksPage();
+            bookOverlay.hidden = false;
+            document.body.style.overflow = 'hidden';
         }
 
-        function openBookTab(tab){
-            var ov = document.getElementById('book-overlay');
-            if (!ov) return;
-            var sectionIds = { chapters: 'ov-chapters', collection: 'collection-page', books: 'books-page' };
-            document.querySelectorAll('.book-tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
-            document.querySelectorAll('.ov-section').forEach(function(s){ s.classList.toggle('active', s.id === sectionIds[tab]); });
-            var titleEl = document.getElementById('overlay-book-title');
-            if (titleEl) titleEl.textContent = BOOKS[currentBook].titleRu;
-            if (tab === 'chapters') renderTOC();
-            if (tab === 'collection') renderCollection();
-            if (tab === 'books') renderBooksPage();
-            ov.hidden = false;
+        function hideAllPages() {
+            bookOverlay.hidden = true;
+            document.body.style.overflow = '';
         }
-
-        function showPage(pageId){
-            if (pageId === 'books-page') openBookTab('books');
-            else if (pageId === 'collection-page') openBookTab('collection');
-            else openBookTab('chapters');
-        }
-        function hideAllPages(){ var ov = document.getElementById('book-overlay'); if (ov) ov.hidden = true; }
-
-        function updateProgressBar(){
-            var bar = document.getElementById('progress-bar'); if (!bar) return;
-            var br = document.querySelector('.book-reading .book-right');
-            if (br && br.scrollHeight > br.clientHeight) {
-                bar.style.width = (br.scrollTop / (br.scrollHeight - br.clientHeight) * 100) + '%';
-            } else {
-                var t = document.documentElement.scrollHeight - window.innerHeight;
-                bar.style.width = (t > 0 ? (window.scrollY / t * 100) : 0) + '%';
-            }
-        }
-
-        (function(){
-            var br = document.querySelector('.book-reading .book-right');
-            if (br) br.addEventListener('scroll', updateProgressBar);
-            document.addEventListener('keydown', function(e){
-                if (e.key === 'ArrowLeft') changeChapter(-1);
-                if (e.key === 'ArrowRight') changeChapter(1);
-            });
-        })();
 </script>
 </body>
 </html>

@@ -1,54 +1,33 @@
 /* ============================================================
    Альба-Маре — book.css
-   Книга для чтения (правая страница) и книжный оверлей
-   для разделов «Книги / Главы / Коллекция».
+   Книга чтения (правая страница) и книжный оверлей
+   для разделов «Коллекция / Главы / Книги».
    Мобильные правила живут в mobile.css.
    ============================================================ */
 
-/* Скрытое остаётся скрытым, что бы ни писали display-правила */
 [hidden]{ display: none !important; }
 
-/* ---------- Книга чтения (только правая страница, в 2 раза длиннее) ---------- */
+/* ---------- Книга чтения: одна правая страница, растёт вниз ---------- */
 .book-reading{
-    width: min(1100px, 96vw);
-    height: calc((100vh - 180px) * 2);
-    min-height: 900px;
+    width: 880px;
+    max-width: 96vw;
     margin: 90px auto 60px;
     background: var(--bg-paper);
     border-radius: 8px;
-    overflow: hidden;
     box-shadow: 0 18px 50px rgba(0,0,0,.25);
-    display: flex;
     box-sizing: border-box;
 }
 .dark-mode .book-reading{ background: #112233; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
 
-.book-right{
-    flex: 1;
-    overflow-y: auto;
-    padding: 50px 60px 100px;
-    scrollbar-width: thin;
-    box-shadow: inset 14px 0 20px -14px rgba(0,0,0,.18);
-    box-sizing: border-box;
-}
-.dark-mode .book-right{ box-shadow: inset 14px 0 20px -14px rgba(0,0,0,.6); }
-
-.book-right::-webkit-scrollbar{ width:10px; }
-.book-right::-webkit-scrollbar-track{ background:transparent; }
-.book-right::-webkit-scrollbar-thumb{
-    background: var(--accent-sea);
-    border-radius:8px;
-    border:2px solid transparent;
-    background-clip: padding-box;
-}
-.dark-mode .book-right::-webkit-scrollbar-thumb{ background: var(--accent-sand); background-clip: padding-box; }
+.book-right{ padding: 50px 60px 100px; box-sizing: border-box; }
 
 /* ---------- Текст главы ---------- */
 .chapter-content{
-    max-width: 760px;
+    max-width: 720px;
     margin: 0 auto;
     color: var(--text-main);
     font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
     line-height: 1.8;
 }
 .chapter-content h1{
@@ -76,7 +55,6 @@
     overflow-y: auto;
     animation: fadeIn .25s ease;
 }
-.book-overlay[hidden]{ display: none !important; }
 
 /* Вкладки-закладки поверх книги */
 .book-tabs{ display:flex; gap:10px; justify-content:center; position:relative; z-index:2; }
@@ -94,9 +72,9 @@
     background: var(--bg-paper); color: var(--accent-sea);
 }
 .dark-mode .book-tab{ background: rgba(23,42,58,.85); color:#8fa3ae; border-color:#2a3f4d; }
-.dark-mode .book-tab.active{ background:#112233; color: var(--accent-sand); }
+.dark-mode .book-tab.active{ background:#12222e; color: var(--accent-sand); }
 
-/* Сама книга */
+/* Сама книга: плотный фон, ничего не просвечивает */
 .book-overlay-book{
     position: relative;
     width: min(1240px, 96vw);
@@ -105,8 +83,10 @@
     display: flex;
     border-radius: 8px;
     overflow: hidden;
+    background: var(--bg-paper);
     box-shadow: 0 30px 90px rgba(0,0,0,.55);
 }
+.dark-mode .book-overlay-book{ background: #112233; }
 
 /* Красный крестик закрытия */
 .book-close{
@@ -139,6 +119,30 @@
 .left-ornament{ font-size: 22px; color: var(--accent-sand); margin-top: 14px; }
 
 /* Правая страница оверлея */
-.book-overlay-right{ padding: 40px 40px 60px; box-shadow: none; }
+.book-overlay-right{ padding: 40px 44px 60px; background: var(--bg-paper); overflow-y: auto; }
+.dark-mode .book-overlay-right{ background: #112233; }
 .ov-section{ display: none; }
 .ov-section.active{ display: block; animation: fadeIn .3s ease; }
+
+/* ---------- Компактное оглавление внутри книги ---------- */
+.book-overlay-right .toc-list{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 20px;
+    max-width: none;
+    margin: 0;
+}
+.book-overlay-right .page-header{ margin-bottom: 20px; }
+.book-overlay-right .page-header h2{ font-size: 30px; }
+.book-overlay-right .toc-item{ padding: 7px 12px; border-radius: 6px; }
+.book-overlay-right .toc-item-left{ gap: 10px; }
+.book-overlay-right .toc-number{ font-size: 17px; min-width: 24px; }
+.book-overlay-right .toc-title{ font-size: 14px; }
+.book-overlay-right .toc-icon{ font-size: 16px; }
+.book-overlay-right .toc-item:hover{ transform: none; }
+
+/* Коллекция и книги внутри книги — без лишних отступов */
+.book-overlay-right .page-header p{ font-size: 15px; }
+.book-overlay-right .books-list{ max-width: 380px; margin-bottom: 10px; }
+.book-overlay-right .cards-grid{ gap: 14px; }
+.book-overlay-right .card-image{ min-height: 170px; }
