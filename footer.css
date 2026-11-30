@@ -4,7 +4,7 @@
     background-color: var(--bg-sand);
     padding: 40px 10% 30px;
     text-align: center;
-    margin-top: 80px;                /* бежевая полоса — его «сцена» */
+    margin-top: 0px;                /* бежевая полоса — его «сцена» */
 }
 
 .footer-copy {
