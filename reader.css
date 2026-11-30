@@ -289,7 +289,7 @@
 }
 .dark-mode .book-progress-label { color: var(--accent-sand); }
 
-body { background-color: var(--bg-sand); padding-bottom: 0; }
+body { background-color: #e9e6e1; padding-bottom: 0; }
 .dark-mode { background-color: #0b1a26; }
 .dark-mode #progress-container { background: rgba(255,255,255,0.1); }
 /* Тёмная тема подвала — в footer.css */
