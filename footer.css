@@ -40,14 +40,15 @@
 /* --- АВГУСТ НА ЧЕРТЕ --- */
 .footer-character {
     position: absolute;
-    left: 2%;                       /* почти у правого края */
-    botton: calc(100% - 105px);      /* середина картинки на черте, ноги свисают в подвал */
+    left: 3%;                        /* слева, как на вашем скриншоте; вернуть вправо — right: 3% */
+    bottom: calc(100% - 8px);        /* ягодицы на черте, ботинки чуть свисают в подвал */
     width: 210px;
     pointer-events: none;
     user-select: none;
     z-index: 2;
     image-rendering: -webkit-optimize-contrast;
 }
+
 
 /* --- ТЁМНАЯ ТЕМА --- */
 .dark-mode .site-footer {
