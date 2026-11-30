@@ -1,0 +1,78 @@
+/* ============================================================
+   ПОДВАЛ САЙТА АЛЬБА-МАРЕ
+   Все стили подвала — здесь. В style.css старые стили footer
+   можно удалить, этот файл подключён позже и главнее.
+   ============================================================ */
+
+.site-footer {
+    position: relative;                 /* точка отсчёта для Августа */
+    margin-top: 110px;                  /* место, где он сидит над чертой */
+    border-top: 2px solid #c9a86a;      /* черта-разделитель */
+    padding: 26px 16px 30px;
+    text-align: center;
+}
+
+/* Август, сидящий на черте */
+.footer-character {
+    position: absolute;
+    bottom: calc(100% - 4px);           /* ноги на линии, чуть перекрывая её */
+    right: 8%;
+    width: 150px;
+    pointer-events: none;               /* не мешает кликам */
+    user-select: none;
+    z-index: 2;
+}
+
+.footer-inner {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.footer-copy {
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: #8a7a5e;
+    letter-spacing: 0.04em;
+}
+
+.footer-nav {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-bottom: 14px;
+}
+
+.footer-nav a {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    color: #8a7a5e;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-nav a:hover {
+    color: #c9a86a;
+}
+
+/* ---------- Тёмная тема ---------- */
+.dark-mode .site-footer {
+    border-top-color: #5c4d33;
+}
+
+.dark-mode .footer-copy,
+.dark-mode .footer-nav a {
+    color: #9a8d74;
+}
+
+/* ---------- Телефоны ---------- */
+@media (max-width: 600px) {
+    .site-footer {
+        margin-top: 70px;
+    }
+
+    .footer-character {
+        width: 92px;
+        right: 4%;
+    }
+}
