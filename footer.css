@@ -1,7 +1,7 @@
 /* --- БАЗА ПОДВАЛА --- */
 .site-footer {
     position: relative;              /* точка отсчёта для Августа */
-    background-color:#0e2130(--bg-sand);
+    background-color: var(--bg-sand);
     padding: 20px 5% 10px;
     text-align: center;
     margin-top: 10px;                /* бежевая полоса — его «сцена» */
