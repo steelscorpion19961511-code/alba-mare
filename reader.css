@@ -334,3 +334,13 @@ body { background-color: #e9e6e1; padding-bottom: 0; }
 .dark-mode .fc-fonts { border-top-color: #2a3f4d; }
 .dark-mode .fc-fonts button { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
 .dark-mode .fc-fonts button:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
+
+
+/* --- УБИРАЕМ ПОЛОСУ ПОД ПОДВАЛОМ --- */
+/* Фон страницы = цвет подвала: ниже подвала нечему быть другого цвета */
+html { background-color: var(--bg-sand); }
+body { background-color: var(--bg-sand); padding-bottom: 0; }
+.dark-mode, html.dark-mode { background-color: #0e2130; }
+
+/* Служебные страницы читалки (оглавление, коллекция, книги) — тоже бежевые */
+.reader-page { background: var(--bg-sand); }
