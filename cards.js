@@ -9,12 +9,12 @@
 
 // --- АРТЕФАКТЫ (data-id в главе: data-type="artifact") ---
 const artifactsData = {
-    'guitar':  { image: 'images/artifacts/guitar.jpg', titleRu: 'Гитара',    roleRu: ' ы',            descRu: 'Инструмент, оставленный купцом' },
-    'rukopis':     { image: 'images/artifacts/rukopis.jpg', titleRu: 'Рукопись', descRu: '«Я ждал тебя на берегу… Хоть и видел там вдали грозу…»' },
-    'sword':   { image: '',                            titleRu: 'Клинок отца',         descRu: 'Полуторный меч с потертой рукоятью' },
-    'compass': { image: 'images/artifacts/trava.jpg', titleRu: 'Целебные травы',       descRu: 'Мешочек трав от Эльзы' },
-    'noj':     { image: 'images/artifacts/noj.jpg', titleRu: 'Нож', descRu: 'Нож подаренный Бьорном' },
-    'boock':     { image: 'images/artifacts/boock.jpg', titleRu: 'Книга старейшины', descRu: 'Содержит традиции, сказки и историю севера' }
+    'guitar':  { image: 'images/artifacts/guitar.jpg', titleRu: 'Гитара',    roleRu: ' ',            descRu: 'Инструмент, оставленный купцом' },
+    'rukopis':     { image: 'images/artifacts/rukopis.jpg', titleRu: 'Рукопись', roleRu: ' ', descRu: '«Я ждал тебя на берегу… Хоть и видел там вдали грозу…»' },
+    'sword':   { image: '',                            titleRu: 'Клинок отца',     roleRu: ' ',    descRu: 'Полуторный меч с потертой рукоятью' },
+    'compass': { image: 'images/artifacts/trava.jpg', titleRu: 'Целебные травы',   roleRu: ' ',    descRu: 'Мешочек трав от Эльзы' },
+    'noj':     { image: 'images/artifacts/noj.jpg', titleRu: 'Нож', roleRu: ' ', descRu: 'Нож подаренный Бьорном' },
+    'boock':     { image: 'images/artifacts/boock.jpg', titleRu: 'Книга старейшины', roleRu: ' ', descRu: 'Содержит традиции, сказки и историю севера' }
 };
 
  
