@@ -60,20 +60,3 @@
 .dark-mode .footer-copy { color: #8aa0b5; }
 .dark-mode .footer-nav a { color: #8aa0b5; }
 .dark-mode .footer-nav a:hover { color: var(--accent-sand); }
-
-/* --- МОБИЛЬНАЯ ВЕРСИЯ --- */
-@media (max-width: 600px) {
-    .footer-character {
-        width: 120px;
-        left: 4%;
-        bottom: calc(100% - 40px);
-    }
-    .site-footer { margin-top: 60px; padding: 30px 6% 25px; }
-}
-
-@media (max-width: 380px) {
-    .footer-character {
-        width: 95px;
-        bottom: calc(100% - 32px);
-    }
-}
