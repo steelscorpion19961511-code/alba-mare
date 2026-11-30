@@ -1,64 +1,17 @@
 /* =====================================================
    MOBILE.CSS — все адаптивные правила сайта «Альба-Маре»
-   Подключается ПОСЛЕДНИМ: style.css → book.css → mobile.css
+   Подключается ПОСЛЕДНИМ: style.css → reader.css → footer.css → book.css → mobile.css
    ===================================================== */
 
-/* ============================================================
-   ЧИТАЛКА: мобильная версия (book.css подключён раньше,
-   поэтому здесь всё перекрывает его)
-   ============================================================ */
-@media (max-width: 760px){
-    .reader-page{ padding: 14px 8px 30px !important; }
-
-    /* Плавающая панель — вниз экрана, под большой палец */
-    html body .floating-controls{
-        top: auto !important;
-        bottom: 12px !important;
-        padding: 6px 10px !important;
-        gap: 4px !important;
-        flex-wrap: wrap;
-        justify-content: center;
-        max-width: calc(100vw - 16px);
-    }
-    html body .fc-label{ display: none; }
-    html body .fc-btn{ padding: 7px 9px; font-size: 12px; }
-    html body .fc-sep{ height: 16px; }
-
-    /* Книга — вертикально: обложка сверху, текст ниже */
-    .book{
-        flex-direction: column !important;
-        height: auto !important;
-        min-height: 0 !important;
-        margin-top: 74px !important;
-    }
-    .book-spine{ width: auto !important; height: 10px !important; flex: none !important; }
-    .book-left{ width: 100% !important; flex: none !important; padding: 20px 16px 6px !important; }
-    .book-right{ overflow: visible !important; padding: 18px 14px 96px !important; } /* воздух под панель */
-    .spread-right{ padding-bottom: 96px !important; }
-
-    .toc-columns{ flex-direction: column !important; }
-    .cards-grid{ grid-template-columns: repeat(2, 1fr) !important; gap: 14px !important; }
-    .august-decor{ max-height: 24vh !important; }
-    .chapter-nav{ flex-direction: column !important; gap: 10px !important; }
-
-    /* Кнопка «наверх» не прилипает к панели */
-    .scroll-to-top{ bottom: 84px; }
+/* --- ЧИТАЛКА: убираем нижний отступ, подвал во всю ширину --- */
+.reader-page { padding-bottom: 0; }
+.reader-page .site-footer {
+    margin-left: -20px;      /* компенсирует боковой отступ читалки */
+    margin-right: -20px;
+    margin-bottom: 0;        /* нейтрализует -40px из footer.css */
 }
 
-/* ============================================================
-   РАЗМЕРЫ ИНЛАЙН-КАРТОЧЕК В ТЕКСТЕ ГЛАВ
-   (карточки живут в главах chapterN.html — размер нужен и на телефоне)
-   ============================================================ */
-@media (max-width: 768px){
-    .character-inline-card,
-    .artifact-inline-card,
-    .city-inline-card,
-    .place-inline-card{ width: 130px; height: 173px; margin: 0 14px 10px 0; }
-}
-
-/* ============================================================
-   ШАПКА, HERO, СЕКЦИИ (до 992px)
-   ============================================================ */
+/* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
 @media (max-width: 992px) {
     header { padding: 12px 4%; }
     .deco-ship { width: 38px; }
@@ -101,9 +54,39 @@
     body .universe-quote p { font-size: 20px; }
 }
 
-/* ============================================================
-   ТЕЛЕФОНЫ (до 768px) — общесайтовые правила
-   ============================================================ */
+/* --- ПАНЕЛЬ ЧИТАЛКИ: вниз экрана (до 992px) --- */
+@media (max-width: 992px) {
+    html body .floating-controls {
+        top: auto !important;
+        right: auto !important;
+        bottom: 12px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 10px !important;
+        padding: 8px 12px !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+    }
+    html body .floating-controls .tool-btn { width: 36px; height: 36px; font-size: 17px; }
+    html body .fc-fonts { border-top: none; padding-top: 0; gap: 6px; }
+    html body .fc-fonts button { width: 30px; height: 30px; font-size: 11px; }
+    html body .book-progress-label, html body .chapter-progress-label { font-size: 10px; }
+
+    /* Текст книги: последняя строка не прячется под панель */
+    html body .reader-content { padding-bottom: 120px; }
+    html body .book .reader-content { padding-bottom: 0; }
+
+    /* Кнопка «Вернуться к чтению»: над панелью, в углу */
+    html body .back-to-reading-btn {
+        top: auto; bottom: 76px; right: 12px;
+        transform: none; padding: 10px 14px; font-size: 12px;
+    }
+    html body .back-to-reading-btn:hover { transform: none; }
+}
+
+/* --- ТЕЛЕФОНЫ (до 768px) --- */
 @media (max-width: 768px) {
     section { padding: 50px 5%; }
 
@@ -114,13 +97,25 @@
     /* Форма отзыва: поля в столбик */
     .form-row { flex-direction: column; gap: 0; }
 
+    /* Читалка: текст книги (120px снизу — воздух под панелью) */
+    body .reader-content { padding: 30px 20px 120px; margin: 20px auto 40px; font-size: 19px; }
+    body .reader-content h1 { font-size: 32px; }
+    body .reader-content h2 { font-size: 24px; }
+    body .book .reader-content { padding: 0 0 20px; margin: 0; }
+    body .book .reader-content h1 { font-size: 30px; }
+    body .book .reader-content h2 { font-size: 22px; margin-bottom: 20px; }
+    body .chapter-nav { flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+    body .chapter-nav button { font-size: 15px; }
+    body .character-inline-card,
+    body .artifact-inline-card,
+    body .city-inline-card,
+    body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
+
     /* Автор: заголовок компактнее */
     body .author-text h2 { font-size: 32px; }
 }
 
-/* ============================================================
-   ПОДВАЛ И АВГУСТ (перенесено из footer.css)
-   ============================================================ */
+/* --- ПОДВАЛ И АВГУСТ (перенесено из footer.css) --- */
 @media (max-width: 600px) {
     .footer-character {
         width: 120px;
@@ -135,4 +130,22 @@
         width: 95px;
         bottom: calc(100% - 32px);
     }
+}
+
+/* ============================================================
+   КНИЖНЫЙ РАЗВОРОТ на телефоне: складывается в столбик,
+   левая страница становится шапкой, читается вся страница целиком
+   ============================================================ */
+@media (max-width: 992px) {
+    .book { margin: 100px auto 30px; width: min(1200px, 96vw); }
+    .book-left { top: 76px; }
+}
+
+@media (max-width: 760px) {
+    .book { flex-direction: column; margin: 110px 8px 30px; width: auto; }
+    .book-left { position: static; width: 100%; flex: none; height: auto; min-height: 0; padding: 20px 16px 10px; border-radius: 8px 8px 0 0; }
+    .book-spine { width: auto; height: 10px; flex: none; }
+    .book-right { padding: 18px 16px 110px; border-radius: 0 0 8px 8px; }
+    .august-decor { max-height: 24vh; }
+    .chapter-nav { margin-top: 30px; }
 }

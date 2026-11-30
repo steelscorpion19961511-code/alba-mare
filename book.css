@@ -1,0 +1,117 @@
+/* ============================================================
+   Альба-Маре — book.css
+   ТОЛЬКО книжный разворот для чтения. Все остальные стили читалки
+   (панель, оглавление, коллекция, книги, карточки) живут в reader.css.
+   Файл подключается после reader.css и footer.css, до mobile.css.
+   ============================================================ */
+
+/* ---------- Книга ---------- */
+.book{
+    display: flex;
+    align-items: stretch;
+    width: min(1200px, 96vw);
+    margin: 110px auto 40px;
+    border-radius: 8px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+}
+.book-page{
+    background: var(--bg-paper);
+    color: var(--text-main);
+    box-sizing: border-box;
+}
+/* Левая страница: 27%, прилипает при прокрутке — Август всегда перед глазами */
+.book-left{
+    width: 27%;
+    flex: 0 0 27%;
+    position: sticky;
+    top: 84px;
+    align-self: flex-start;
+    height: calc(100vh - 124px);
+    min-height: 420px;
+    padding: 28px 18px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(160deg, var(--bg-paper) 60%, var(--bg-sand));
+    border-radius: 8px 0 0 8px;
+}
+.book-spine{
+    width: 14px;
+    flex: 0 0 14px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.28), rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.28));
+}
+.book-right{
+    flex: 1;
+    padding: 40px 46px 80px;
+    border-radius: 0 8px 8px 0;
+}
+.dark-mode .book-page{ background: #112233; color: #d8e2e8; }
+.dark-mode .book-left{ background: linear-gradient(160deg, #112233 60%, #0e2130); }
+
+.left-title{
+    font-family: 'Cinzel', serif;
+    font-size: clamp(20px, 2.2vw, 30px);
+    color: var(--accent-sea);
+    margin: 0 0 6px;
+}
+.left-subtitle{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+.left-ornament{ font-size: 22px; color: var(--accent-sand); margin: 6px 0 14px; }
+
+/* Август с книгой на левой странице */
+.august-decor{
+    display: block;
+    margin: 10px auto 0;
+    max-width: 82%;
+    max-height: 42vh;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.95;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.18));
+}
+.dark-mode .august-decor{ opacity: 0.85; }
+
+/* ---------- Текст главы внутри книги ----------
+   Скрипт кладёт в #reader-text: <h1>Название книги</h1>
+   <h2>Название главы</h2> и текст главы. Стили типографики
+   берём из reader.css (.reader-content h1/h2/p), здесь — только
+   посадка внутрь страницы и буквица. */
+.book .reader-content{
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0 0 30px;
+    max-width: 820px;
+}
+.book .reader-content h1{ font-size: 40px; margin-bottom: 6px; }
+.book .reader-content h2{ font-size: 26px; margin-bottom: 26px; }
+
+/* Буквица: первая буква первого абзаца главы */
+.book .reader-content > p:first-of-type::first-letter{
+    font-family: 'Cinzel', serif;
+    font-size: 3.2em;
+    line-height: 0.9;
+    color: var(--accent-sea);
+    float: left;
+    padding: 6px 10px 0 0;
+    font-weight: 700;
+}
+.dark-mode .book .reader-content > p:first-of-type::first-letter{ color: var(--accent-sand); }
+
+/* Счётчик глав по центру навигации */
+#chapter-indicator{
+    font-weight: 700;
+    color: var(--accent-sea);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+}
+
+/* Ползунок прокрутки не нужен: книгу прокручивает сама страница */

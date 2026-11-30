@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="reader.css">
     <link rel="stylesheet" href="footer.css">
+    <link rel="stylesheet" href="book.css">
     <link rel="stylesheet" href="mobile.css">
 
     <!-- Данные коллекции — отдельный файл, правится без захода в этот -->
@@ -115,14 +116,24 @@
         </button>
     </div>
 
-    <div class="reader-content" id="reader-text"></div>
-
-    <div class="reader-content" id="chapter-footer" style="background: transparent; border: none; box-shadow: none; padding-top: 0;">
-        <div class="chapter-nav">
-            <button id="btn-prev" onclick="changeChapter(-1)">← Предыдущая глава</button>
-            <span id="chapter-indicator" style="font-weight: bold; color: var(--accent-sea);"></span>
-            <button id="btn-next" onclick="changeChapter(1)">Следующая глава →</button>
-        </div>    </div>
+        <!-- Книга (разворот для чтения) -->
+    <div class="book" id="book">
+        <div class="book-page book-left">
+            <h2 class="left-title serif" id="left-title">Альба-Маре</h2>
+            <p class="left-subtitle">Свет, рождённый морем</p>
+            <div class="left-ornament">&#10086;</div>
+            <img src="images/decor/August.png" alt="Август с книгой в руках" class="august-decor">
+        </div>
+        <div class="book-spine"></div>
+        <div class="book-page book-right">
+            <div class="reader-content" id="reader-text"></div>
+            <div class="chapter-nav">
+                <button id="btn-prev" onclick="changeChapter(-1)">&larr; Предыдущая глава</button>
+                <span id="chapter-indicator"></span>
+                <button id="btn-next" onclick="changeChapter(1)">Следующая глава &rarr;</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Модалки -->    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
@@ -610,5 +621,41 @@
 <!-- Подвал единый для всех страниц: разметка в footer.js -->
     <div id="site-footer"></div>
     <script src="footer.js"></script>
+
+    <script>
+    /* ==== ДОПОЛНЕНИЕ: стрелки клавиатуры, память прокрутки, название книги ==== */
+    document.addEventListener('keydown', function(e){
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (document.querySelector('.reader-page.active')) return;
+        var modal = document.getElementById('resume-modal');
+        if (modal && modal.style.display === 'flex') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') changeChapter(1);
+        if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   changeChapter(-1);
+    });
+    var __origRender = renderChapter;
+    window.renderChapter = function(){
+        var p = __origRender();
+        Promise.resolve(p).then(function(){
+            try {
+                var lt = document.getElementById('left-title');
+                if (lt) lt.textContent = BOOKS[currentBook].titleRu;
+                var key = 'alba-mare-scroll-' + currentBook + '-' + currentChapter;
+                var saved = parseInt(localStorage.getItem(key) || '0', 10);
+                if (saved > 200) window.scrollTo(0, saved);
+            } catch(e){}
+        });
+        return p;
+    };
+    var __scrollTimer = null;
+    window.addEventListener('scroll', function(){
+        if (__scrollTimer) clearTimeout(__scrollTimer);
+        __scrollTimer = setTimeout(function(){
+            if (document.querySelector('.reader-page.active')) return;
+            try {
+                localStorage.setItem('alba-mare-scroll-' + currentBook + '-' + currentChapter, String(window.scrollY));
+            } catch(e){}
+        }, 400);
+    });
+    </script>
 </body>
 </html>
