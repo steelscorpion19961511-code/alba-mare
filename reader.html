@@ -83,7 +83,7 @@
                 <nav class="spread-nav">
                     <button data-goto="reading">📖 Читаю</button>
                     <button data-goto="toc">📖 Оглавление</button>
-                    <button data-goto="collection">🏆 Коллекция</button>
+                    <button data-goto="collection" class="active">🏆 Коллекция</button>
                 </nav>
                 <div class="books-shelf" id="books-shelf"></div>
             </div>
@@ -145,307 +145,322 @@
     <script src="footer.js"></script>
 
     <script>
-   (function(){
-'use strict';
+    /* ================= ДАННЫЕ КНИГ =================
+       Список глав: chapters/<книга>/list.json — массив {id, title, file}.
+       Файлы глав: chapters/<книга>/chapterN.html.
+       Английские версии удалены с сайта — записи с _en пропускаются. */
+    var BOOKS = [
+        {id:'book1', title:'Август Фьорд', cover:'images/cover.png', status:'Доступна', chapters:[]},
+        {id:'book2', title:'Восточный ветер', cover:'images/cover2.png', status:'Доступна', chapters:[]},
+        {id:'book3', title:'Там, где рождается холод', cover:'images/cover3.png', status:'Скоро', chapters:[]}
+    ];
+    var FALLBACK_COUNT = { book1: 43, book2: 30 };
 
-/* ============ КНИГИ: список глав из chapters/<книга>/list.json,
-   как в рабочей версии. Файлы глав: chapters/<книга>/chapterN.html.
-   Английские _en-версии удалены — игнорируем их. ============ */
-var BOOKS = [
-    {id:'book1', title:'Август Фьорд', cover:'images/cover.png', status:'Доступна', count:43, chapters:[]},
-    {id:'book2', title:'Восточный ветер', cover:'images/cover2.png', status:'Доступна', count:30, chapters:[]},
-    {id:'book3', title:'Там, где рождается холод', cover:'images/cover3.png', status:'Скоро', count:0, chapters:[]}
-];
-
-var LS = {
-    get: function(k,d){ try{ var v=localStorage.getItem('alba-'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
-    set: function(k,v){ try{ localStorage.setItem('alba-'+k, JSON.stringify(v)); }catch(e){} }
-};
-var state = {
-    book: LS.get('book', 0), chapter: LS.get('chapter', 0),
-    fontSize: LS.get('fontSize', 19), bold: LS.get('bold', false),
-    scroll: LS.get('scroll', {})
-};
-var welcomePending = false;
-
-/* Прогресс со старой читалки */
-(function(){
-    if (LS.get('book', null) !== null) return;
-    try {
-        var cb = parseInt(localStorage.getItem('alba-mare-current-book') || '1', 10);
-        if (cb >= 1 && cb <= BOOKS.length) state.book = cb - 1;
-        var p = null;
-        try { p = JSON.parse(localStorage.getItem('alba-mare-progress-' + (cb || 1)) || 'null'); } catch(e){}
-        if (p !== null && p >= 0){ state.chapter = p; welcomePending = p > 0; }
-    } catch(e){}
-})();
-
-var $ = function(id){ return document.getElementById(id); };
-var pageRight = $('page-right');
-
-function book(){ return BOOKS[state.book]; }
-function chapter(){ var bk = book(); return bk ? bk.chapters[state.chapter] : null; }
-function clampState(){
-    if (state.book < 0 || state.book >= BOOKS.length) state.book = 0;
-    if (!book().chapters.length) state.book = 0;
-    if (state.chapter < 0 || state.chapter >= book().chapters.length) state.chapter = 0;
-}
-
-function fetchText(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
-
-/* Путь к файлу главы: если в JSON указано только имя — добавляем папку */
-function joinPath(bk, f){
-    f = String(f).replace(/^\.\//,'');
-    if (/^https?:/i.test(f) || f.indexOf('/') > -1) return f;
-    return 'chapters/' + bk.id + '/' + f;
-}
-
-/* Разбор list.json — как в старой читалке: bookChapters = data */
-function loadBookList(bk){
-    return fetchText('chapters/' + bk.id + '/list.json').then(function(txt){
-        var data = JSON.parse(txt);
-        var arr = Array.isArray(data) ? data : (data.chapters || data.list || data.items || []);
-        if (!Array.isArray(arr)) throw new Error('неожиданный формат');
-        var out = [];
-        arr.forEach(function(it, i){
-            if (typeof it === 'string'){ out.push({file: it, title: 'Глава ' + (i+1)}); return; }
-            if (!it || typeof it !== 'object') return;
-            var f = it.file || it.fileRu || it.path || it.url || it.id || '';
-            if (!f) return;
-            if (/[_-]en\b/i.test(String(f))) return; /* английских версий больше нет */
-            out.push({file: f, title: it.title || it.titleRu || it.name || ('Глава ' + (i+1))});
-        });
-        if (!out.length) throw new Error('список пуст');
-        bk.chapters = out.map(function(c){ return {file: joinPath(bk, c.file), title: c.title}; });
-        return true;
-    });
-}
-
-/* Если list.json не найден — перебираем имена файлов (chapterN.html первым) */
-var PATTERNS = [
-    'chapters/{b}/chapter{n}.html', 'chapters/{b}/ch{n}.html', 'chapters/{b}/ch{n2}.html',
-    'chapters/{b}/{n}.html', 'chapters/{b}/{n2}.html',
-    'books/{b}/chapter{n}.html', 'books/{b}/ch{n}.html', 'books/{b}/{n}.html'
-];
-function expand(tpl, b, n){
-    return tpl.replace('{n2}', (n < 10 ? '0' : '') + n).replace('{n}', n).replace('{b}', b);
-}
-function probeBook(bk){
-    var chain = Promise.reject(), found = null;
-    PATTERNS.forEach(function(tpl){
-        chain = chain.catch(function(){
-            return fetchText(expand(tpl, bk.id, 1)).then(function(){ found = tpl; });
-        });
-    });
-    return chain.then(function(){
-        bk.chapters = [];
-        for (var i = 1; i <= bk.count; i++) bk.chapters.push({file: expand(found, bk.id, i), title: 'Глава ' + i});
-    }).catch(function(){ /* главы не нашлись — покажем диагностику */ });
-}
-
-/* Загрузка главы: берём файл из списка, при неудаче перебираем варианты */
-function fetchChapter(bk, idx){
-    var n = idx + 1, tried = [];
-    var urls = [];
-    if (bk.chapters[idx]) urls.push(bk.chapters[idx].file);
-    PATTERNS.forEach(function(tpl){
-        var u = expand(tpl, bk.id, n);
-        if (urls.indexOf(u) < 0) urls.push(u);
-    });
-    var chain = Promise.reject();
-    urls.forEach(function(u){
-        chain = chain.catch(function(){ tried.push(u); return fetchText(u); });
-    });
-    return chain.catch(function(){ throw new Error(tried.join(', ')); });
-}
-
-function renderChapter(restoreScroll){
-    clampState();
-    var bk = book(), ch = chapter();
-    if (!bk || !ch) return;
-    $('chapter-title').textContent = ch.title;
-    $('left-title').textContent = bk.title;
-    $('left-subtitle').textContent = 'Свет, рождённый морем';
-    $('chapter-counter').textContent = (state.chapter + 1) + ' / ' + bk.chapters.length;
-    $('prev-chapter').disabled = (state.chapter === 0 && state.book === 0);
-    $('next-chapter').disabled = (state.chapter === bk.chapters.length - 1 && state.book === BOOKS.length - 1);
-    $('chapter-text').innerHTML = '<p style="opacity:.5;font-style:italic;">Загрузка главы…</p>';
-    fetchChapter(bk, state.chapter).then(function(html){
-        $('chapter-text').innerHTML = html;
-        applyTypography();
-        pageRight.scrollTop = restoreScroll ? (state.scroll[bk.id + '-' + state.chapter] || 0) : 0;
-    }).catch(function(err){
-        $('chapter-text').innerHTML =
-            '<p>Не удалось загрузить главу. Проверенные пути:<br><code>' + (err && err.message ? err.message : '—') + '</code></p>';
-    });
-}
-function goChapter(b, c){
-    state.book = b; state.chapter = c;
-    LS.set('book', b); LS.set('chapter', c);
-    renderChapter(false);
-    closeSpreads();
-}
-
-/* Память прокрутки */
-var scrollTimer = null;
-pageRight.addEventListener('scroll', function(){
-    if (scrollTimer) clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(function(){
-        if ($('spread-books').hidden && $('spread-toc').hidden && $('spread-collection').hidden){
-            state.scroll[book().id + '-' + state.chapter] = pageRight.scrollTop;
-            LS.set('scroll', state.scroll);
-        }
-    }, 300);
-});
-
-/* Стрелки клавиатуры */
-document.addEventListener('keydown', function(e){
-    var t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-    if (!$('welcome-modal').hidden) return;
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ stepBack(); }
-    if (e.key === 'ArrowRight' || e.key === 'PageDown'){ stepFwd(); }
-});
-
-/* Шрифт и жирность */
-function applyTypography(){
-    pageRight.style.setProperty('--reader-font-size', state.fontSize + 'px');
-    pageRight.classList.toggle('bold-text', !!state.bold);
-    $('fc-bold').classList.toggle('active-opt', !!state.bold);
-}
-$('fc-font-inc').onclick = function(){ state.fontSize = Math.min(26, state.fontSize + 1); LS.set('fontSize', state.fontSize); applyTypography(); };
-$('fc-font-dec').onclick = function(){ state.fontSize = Math.max(14, state.fontSize - 1); LS.set('fontSize', state.fontSize); applyTypography(); };
-$('fc-bold').onclick = function(){ state.bold = !state.bold; LS.set('bold', state.bold); applyTypography(); };
-
-/* Развороты */
-function closeSpreads(){
-    $('spread-books').hidden = true; $('spread-toc').hidden = true; $('spread-collection').hidden = true;
-    $('book').hidden = false;
-    document.querySelectorAll('.fc-section').forEach(function(b){ b.classList.remove('active'); });
-}
-function openSpread(name){
-    $('book').hidden = name === null;
-    ['books','toc','collection'].forEach(function(s){ $('spread-' + s).hidden = (s !== name); });
-    document.querySelectorAll('.fc-section').forEach(function(b){
-        b.classList.toggle('active', b.dataset.spread === name);
-    });
-    if (name === 'toc') renderToc();
-    if (name === 'collection') renderCollection();
-    if (name === 'books') renderShelf();
-}
-document.querySelectorAll('.fc-section').forEach(function(btn){
-    btn.onclick = function(){
-        var s = btn.dataset.spread;
-        openSpread(!$('spread-' + s).hidden ? null : s);
+    /* ================= СОСТОЯНИЕ ================= */
+    var LS = {
+        get: function(k,d){ try{ var v=localStorage.getItem('alba-'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+        set: function(k,v){ try{ localStorage.setItem('alba-'+k, JSON.stringify(v)); }catch(e){} }
     };
-});
-document.querySelectorAll('.spread-nav button').forEach(function(btn){
-    btn.onclick = function(){
-        var g = btn.dataset.goto;
-        if (g === 'reading') closeSpreads(); else openSpread(g);
+    var state = {
+        book: LS.get('book', 0),
+        chapter: LS.get('chapter', 0),
+        fontSize: LS.get('fontSize', 19),
+        bold: LS.get('bold', false),
+        scroll: LS.get('scroll', {})
     };
-});
+    var welcomePending = false;
 
-/* Оглавление */
-function renderToc(){
-    $('toc-subtitle').textContent = book().title;
-    var cols = ['','',''];
-    book().chapters.forEach(function(ch, i){
-        var a = document.createElement('a');
-        a.className = 'toc-link' + (i === state.chapter ? ' current' : '');
-        a.href = '#'; a.textContent = (i + 1) + '. ' + ch.title;
-        a.onclick = function(ev){ ev.preventDefault(); goChapter(state.book, i); };
-        cols[i % 3].appendChild(a);
-    });
-    var wrap = $('toc-columns'); wrap.innerHTML = '';
-    cols.forEach(function(col){ var d = document.createElement('div'); d.className = 'toc-col'; d.appendChild(col); wrap.appendChild(d); });
-}
-
-/* Полка книг */
-function renderShelf(){
-    var shelf = $('books-shelf'); shelf.innerHTML = '';
-    BOOKS.forEach(function(bk, bi){
-        var card = document.createElement('div');
-        card.className = 'shelf-card' + (bi === state.book ? ' active' : '');
-        card.innerHTML = '<img src="' + bk.cover + '" alt="' + bk.title + '"><span class="shelf-status">' + bk.status + '</span><span class="shelf-title">' + bk.title + '</span>';
-        card.onclick = function(){ if (bk.chapters.length) goChapter(bi, 0); };
-        shelf.appendChild(card);
-    });
-}
-
-/* Коллекция */
-var ARTIFACTS = [
-    {name:'Гитара', desc:'Инструмент, оставленный купцом', img:'images/collect/guitar.jpg'},
-    {name:'Рукопись', desc:'«Я ждал тебя на берегу…»', img:'images/collect/manuscript.jpg'}
-];
-function foundList(){ return LS.get('collection-found', [true, true]); }
-function renderCollection(){
-    var found = foundList();
-    var grid = $('cards-grid'); grid.innerHTML = '';
-    var per = 12, total = Math.max(ARTIFACTS.length, 24);
-    var pages = Math.max(1, Math.ceil(total / per));
-    var page = LS.get('collection-page', 0);
-    if (page >= pages) page = 0;
-    function draw(){
-        grid.innerHTML = '';
-        for (var i = page * per; i < Math.min((page + 1) * per, total); i++){
-            var a = ARTIFACTS[i], cell = document.createElement('div');
-            if (a && found[i]){
-                cell.className = 'card-cell found';
-                cell.innerHTML = '<div class="card-img" style="background-image:url(\'' + a.img + '\')"></div><span class="card-name">' + a.name + '</span><span class="card-desc">' + a.desc + '</span>';
-            } else {
-                cell.className = 'card-cell locked';
-                cell.innerHTML = '<div class="card-img placeholder">?</div><span class="card-name">???</span><span class="card-tag">неизвестно</span><span class="card-desc">Продолжайте читать, чтобы найти этот артефакт.</span>';
+    /* Миграция прогресса со старой читалки — только если новых ключей ещё нет */
+    (function(){
+        if (LS.get('book', null) !== null) return;
+        try {
+            var cb = parseInt(localStorage.getItem('alba-mare-current-book') || '1', 10);
+            if (cb >= 1 && cb <= BOOKS.length) state.book = cb - 1;
+            var raw = localStorage.getItem('alba-mare-progress-' + (cb || 1));
+            var p = raw ? parseInt(raw, 10) : NaN;
+            if (isNaN(p) && raw){
+                try { var o = JSON.parse(raw); p = (o && typeof o.chapter === 'number') ? o.chapter : (o && typeof o.chapterIndex === 'number' ? o.chapterIndex : NaN); } catch(e){}
             }
-            grid.appendChild(cell);
-        }
-        var pag = $('cards-pagination'); pag.innerHTML = '';
-        for (var p = 0; p < pages; p++){
-            (function(p){
-                var b = document.createElement('button');
-                b.textContent = p + 1; b.className = (p === page ? 'active' : '');
-                b.onclick = function(){ page = p; LS.set('collection-page', p); draw(); };
-                pag.appendChild(b);
-            })(p);
-        }
+            if (typeof p === 'number' && p >= 0){ state.chapter = p; welcomePending = p > 0; }
+        } catch(e){}
+    })();
+
+    var $ = function(id){ return document.getElementById(id); };
+    var pageRight = $('page-right');
+
+    function book(){ return BOOKS[state.book]; }
+    function chapter(){ var bk = book(); return bk ? bk.chapters[state.chapter] : null; }
+    function clampState(){
+        if (state.book < 0 || state.book >= BOOKS.length) state.book = 0;
+        if (!book().chapters.length) state.book = 0;
+        if (state.chapter < 0 || state.chapter >= book().chapters.length) state.chapter = 0;
     }
-    draw();
-}
 
-/* Кнопки навигации */
-function stepBack(){ if (state.chapter > 0) goChapter(state.book, state.chapter - 1); else if (state.book > 0){ var b = state.book - 1; goChapter(b, BOOKS[b].chapters.length - 1); } }
-function stepFwd(){ if (state.chapter < book().chapters.length - 1) goChapter(state.book, state.chapter + 1); else if (state.book < BOOKS.length - 1) goChapter(state.book + 1, 0); }
-$('fc-prev').onclick = stepBack;
-$('fc-next').onclick = stepFwd;
-$('prev-chapter').onclick = stepBack;
-$('next-chapter').onclick = stepFwd;
+    /* ================= ЗАГРУЗКА СПИСКОВ ГЛАВ ================= */
+    function fetchText(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }); }
 
-/* «С возвращением!» */
-function maybeWelcome(){
-    var bk = book();
-    if (!bk || !bk.chapters.length) return;
-    var saved = state.scroll[bk.id + '-' + state.chapter];
-    if ((saved && saved > 200) || welcomePending){
-        $('welcome-text').textContent = 'Вы остановились на главе «' + chapter().title + '». Продолжим с того же места?';
-        $('welcome-modal').hidden = false;
+    /* Если в JSON указано только имя файла — добавляем папку chapters/<книга>/ */
+    function joinPath(bk, f){
+        f = String(f).replace(/^\.\//,'');
+        if (/^https?:/i.test(f) || f.indexOf('/') > -1) return f;
+        return 'chapters/' + bk.id + '/' + f;
+    }
+
+    function loadList(bk){
+        return fetchText('chapters/' + bk.id + '/list.json').then(function(txt){
+            var arr = JSON.parse(txt);
+            if (!Array.isArray(arr)) throw new Error('не массив');
+            var out = [];
+            arr.forEach(function(it, i){
+                if (!it || typeof it !== 'object') return;
+                var f = it.file || it.path || it.url || '';
+                if (!f) return;
+                if (/_en\.html$/i.test(f)) return; /* английских версий больше нет */
+                out.push({ file: joinPath(bk, f), title: it.title || ('Глава ' + (i+1)) });
+            });
+            if (!out.length) throw new Error('список пуст');
+            bk.chapters = out;
+            return true;
+        });
+    }
+
+    /* Если list.json не найден — перебираем варианты имён файлов */
+    var PATTERNS = [
+        'chapters/{b}/chapter{n}.html',
+        'chapters/{b}/ch{n}.html',
+        'chapters/{b}/ch{n2}.html',
+        'chapters/{b}/{n}.html'
+    ];
+    function expand(tpl, b, n){
+        return tpl.replace('{n2}', (n < 10 ? '0' : '') + n).replace('{n}', n).replace('{b}', b);
+    }
+    function probeBook(bk){
+        if (!FALLBACK_COUNT[bk.id]) return Promise.resolve();
+        var chain = Promise.reject(), found = null;
+        PATTERNS.forEach(function(tpl){
+            chain = chain.catch(function(){
+                return fetchText(expand(tpl, bk.id, 1)).then(function(){ found = tpl; });
+            });
+        });
+        return chain.then(function(){
+            bk.chapters = [];
+            for (var i = 1; i <= FALLBACK_COUNT[bk.id]; i++)
+                bk.chapters.push({file: expand(found, bk.id, i), title: 'Глава ' + i});
+        }).catch(function(){});
+    }
+
+    /* Загрузка главы: берём файл из списка, при неудаче перебираем варианты */
+    function fetchChapter(bk, idx){
+        var n = idx + 1, tried = [], urls = [];
+        if (bk.chapters[idx]) urls.push(bk.chapters[idx].file);
+        PATTERNS.forEach(function(tpl){
+            var u = expand(tpl, bk.id, n);
+            if (urls.indexOf(u) < 0) urls.push(u);
+        });
+        var chain = Promise.reject();
+        urls.forEach(function(u){
+            chain = chain.catch(function(){ tried.push(u); return fetchText(u); });
+        });
+        return chain.catch(function(){ throw new Error(tried.join(', ')); });
+    }
+
+    function renderChapter(restoreScroll){
+        clampState();
+        var bk = book(), ch = chapter();
+        if (!bk || !ch) return;
+        $('chapter-title').textContent = ch.title;
+        $('left-title').textContent = bk.title;
+        $('left-subtitle').textContent = 'Свет, рождённый морем';
+        $('chapter-counter').textContent = (state.chapter + 1) + ' / ' + bk.chapters.length;
+        $('prev-chapter').disabled = (state.chapter === 0 && state.book === 0);
+        $('next-chapter').disabled = (state.chapter === bk.chapters.length - 1 && state.book === BOOKS.length - 1);
+        $('chapter-text').innerHTML = '<p style="opacity:.5;font-style:italic;">Загрузка главы…</p>';
+        fetchChapter(bk, state.chapter).then(function(html){
+            $('chapter-text').innerHTML = html;
+            applyTypography();
+            if (restoreScroll){
+                var saved = state.scroll[bk.id + '-' + state.chapter];
+                pageRight.scrollTop = saved || 0;
+            } else {
+                pageRight.scrollTop = 0;
+            }
+        }).catch(function(err){
+            $('chapter-text').innerHTML =
+                '<p>Не удалось загрузить главу. Проверенные пути:<br><code>' +
+                (err && err.message ? err.message : '—') + '</code></p>';
+        });
+    }
+
+    function goChapter(b, c){
+        state.book = b; state.chapter = c;
+        LS.set('book', b); LS.set('chapter', c);
+        renderChapter(false);
+        closeSpreads();
+    }
+
+    /* ================= ПАМЯТЬ ПРОКРУТКИ ================= */
+    var scrollTimer = null;
+    pageRight.addEventListener('scroll', function(){
+        if (scrollTimer) clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(function(){
+            if ($('spread-books').hidden && $('spread-toc').hidden && $('spread-collection').hidden){
+                state.scroll[book().id + '-' + state.chapter] = pageRight.scrollTop;
+                LS.set('scroll', state.scroll);
+            }
+        }, 300);
+    });
+
+    /* ================= СТРЕЛКИ КЛАВИАТУРЫ ================= */
+    document.addEventListener('keydown', function(e){
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        if (!$('welcome-modal').hidden) return;
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') stepBack();
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') stepFwd();
+    });
+
+    /* ================= ШРИФТ И ЖИРНОСТЬ ================= */
+    function applyTypography(){
+        pageRight.style.setProperty('--reader-font-size', state.fontSize + 'px');
+        pageRight.classList.toggle('bold-text', !!state.bold);
+        $('fc-bold').classList.toggle('active-opt', !!state.bold);
+    }
+    $('fc-font-inc').onclick = function(){ state.fontSize = Math.min(26, state.fontSize + 1); LS.set('fontSize', state.fontSize); applyTypography(); };
+    $('fc-font-dec').onclick = function(){ state.fontSize = Math.max(14, state.fontSize - 1); LS.set('fontSize', state.fontSize); applyTypography(); };
+    $('fc-bold').onclick = function(){ state.bold = !state.bold; LS.set('bold', state.bold); applyTypography(); };
+
+    /* ================= РАЗВОРОТЫ ================= */
+    function closeSpreads(){
+        $('spread-books').hidden = true;
+        $('spread-toc').hidden = true;
+        $('spread-collection').hidden = true;
+        $('book').hidden = false;
+        document.querySelectorAll('.fc-section').forEach(function(b){ b.classList.remove('active'); });
+    }
+    function openSpread(name){
+        $('book').hidden = name === null;
+        ['books','toc','collection'].forEach(function(s){ $('spread-' + s).hidden = (s !== name); });
+        document.querySelectorAll('.fc-section').forEach(function(b){
+            b.classList.toggle('active', b.dataset.spread === name);
+        });
+        if (name === 'toc') renderToc();
+        if (name === 'collection') renderCollection();
+        if (name === 'books') renderShelf();
+    }
+    document.querySelectorAll('.fc-section').forEach(function(btn){
+        btn.onclick = function(){
+            var s = btn.dataset.spread;
+            var isOpen = !$('spread-' + s).hidden;
+            openSpread(isOpen ? null : s);
+        };
+    });
+    document.querySelectorAll('.spread-nav button').forEach(function(btn){
+        btn.onclick = function(){
+            var g = btn.dataset.goto;
+            if (g === 'reading') closeSpreads(); else openSpread(g);
+        };
+    });
+
+    /* ================= ОГЛАВЛЕНИЕ ================= */
+    function renderToc(){
+        $('toc-subtitle').textContent = book().title;
+        var cols = ['','',''];
+        book().chapters.forEach(function(ch, i){
+            var a = document.createElement('a');
+            a.className = 'toc-link' + (i === state.chapter ? ' current' : '');
+            a.href = '#'; a.textContent = (i + 1) + '. ' + ch.title;
+            a.onclick = function(ev){ ev.preventDefault(); goChapter(state.book, i); };
+            cols[i % 3].appendChild(a);
+        });
+        var wrap = $('toc-columns'); wrap.innerHTML = '';
+        cols.forEach(function(col){ var d = document.createElement('div'); d.className = 'toc-col'; d.appendChild(col); wrap.appendChild(d); });
+    }
+
+    /* ================= ПОЛКА КНИГ ================= */
+    function renderShelf(){
+        var shelf = $('books-shelf'); shelf.innerHTML = '';
+        BOOKS.forEach(function(bk, bi){
+            var card = document.createElement('div');
+            card.className = 'shelf-card' + (bi === state.book ? ' active' : '');
+            card.innerHTML = '<img src="' + bk.cover + '" alt="' + bk.title + '"><span class="shelf-status">' + (bk.chapters.length ? bk.status : 'Скоро') + '</span><span class="shelf-title">' + bk.title + '</span>';
+            card.onclick = function(){ if (bk.chapters.length) goChapter(bi, 0); };
+            shelf.appendChild(card);
+        });
+    }
+
+    /* ================= КОЛЛЕКЦИЯ ================= */
+    var ARTIFACTS = [
+        {name:'Гитара', desc:'Инструмент, оставленный купцом', img:'images/collect/guitar.jpg'},
+        {name:'Рукопись', desc:'«Я ждал тебя на берегу…»', img:'images/collect/manuscript.jpg'}
+    ];
+    function foundList(){ return LS.get('collection-found', [true, true]); }
+    function renderCollection(){
+        var found = foundList();
+        var grid = $('cards-grid');
+        var per = 12, total = Math.max(ARTIFACTS.length, 24);
+        var pages = Math.max(1, Math.ceil(total / per));
+        var page = LS.get('collection-page', 0);
+        if (page >= pages) page = 0;
+        function draw(){
+            grid.innerHTML = '';
+            for (var i = page * per; i < Math.min((page + 1) * per, total); i++){
+                var a = ARTIFACTS[i], cell = document.createElement('div');
+                if (a && found[i]){
+                    cell.className = 'card-cell found';
+                    cell.innerHTML = '<div class="card-img" style="background-image:url(\'' + a.img + '\')"></div><span class="card-name">' + a.name + '</span><span class="card-desc">' + a.desc + '</span>';
+                } else {
+                    cell.className = 'card-cell locked';
+                    cell.innerHTML = '<div class="card-img placeholder">?</div><span class="card-name">???</span><span class="card-tag">неизвестно</span><span class="card-desc">Продолжайте читать, чтобы найти этот артефакт.</span>';
+                }
+                grid.appendChild(cell);
+            }
+            var pag = $('cards-pagination'); pag.innerHTML = '';
+            for (var p = 0; p < pages; p++){
+                (function(p){
+                    var b = document.createElement('button');
+                    b.textContent = p + 1; b.className = (p === page ? 'active' : '');
+                    b.onclick = function(){ page = p; LS.set('collection-page', p); draw(); };
+                    pag.appendChild(b);
+                })(p);
+            }
+        }
+        draw();
+    }
+
+    /* ================= КНОПКИ НАВИГАЦИИ ================= */
+    function stepBack(){ if (state.chapter > 0) goChapter(state.book, state.chapter - 1); else if (state.book > 0){ var b = state.book - 1; goChapter(b, BOOKS[b].chapters.length - 1); } }
+    function stepFwd(){ if (state.chapter < book().chapters.length - 1) goChapter(state.book, state.chapter + 1); else if (state.book < BOOKS.length - 1) goChapter(state.book + 1, 0); }
+    $('fc-prev').onclick = stepBack;
+    $('fc-next').onclick = stepFwd;
+    $('prev-chapter').onclick = stepBack;
+    $('next-chapter').onclick = stepFwd;
+
+    /* ================= «С ВОЗВРАЩЕНИЕМ!» =================
+       Обработчики навешиваются ВСЕГДА — кнопки живут, даже если
+       сохранённой позиции нет. Модалка показывается только
+       когда есть что показать. */
+    function maybeWelcome(){
         $('welcome-continue').onclick = function(){ $('welcome-modal').hidden = true; };
         $('welcome-close').onclick = function(){ $('welcome-modal').hidden = true; };
-        welcomePending = false;
+        var bk = book();
+        if (!bk || !bk.chapters.length) return;
+        var saved = state.scroll[bk.id + '-' + state.chapter];
+        if ((saved && saved > 200) || welcomePending){
+            $('welcome-text').textContent = 'Вы остановились на главе «' + chapter().title + '». Продолжим с того же места?';
+            $('welcome-modal').hidden = false;
+            welcomePending = false;
+        }
     }
-}
 
-/* Старт: грузим list.json всех книг — как в старой читалке */
-Promise.all(BOOKS.map(function(bk){
-    if (!bk.count) return null;
-    return loadBookList(bk).catch(function(){ return probeBook(bk); });
-})).then(function(){
-    clampState();
-    renderChapter(true);
-    applyTypography();
-    maybeWelcome();
-});
-})();
-
+    /* ================= СТАРТ ================= */
+    Promise.all(BOOKS.map(function(bk){
+        return loadList(bk).catch(function(){ return probeBook(bk); });
+    })).then(function(){
+        clampState();
+        renderChapter(true);
+        applyTypography();
+        maybeWelcome();
+    });
     </script>
 </body>
 </html>
