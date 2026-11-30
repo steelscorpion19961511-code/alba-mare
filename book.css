@@ -1,117 +1,92 @@
 /* ============================================================
-   Альба-Маре — book.css
-   ТОЛЬКО книжный разворот для чтения. Все остальные стили читалки
-   (панель, оглавление, коллекция, книги, карточки) живут в reader.css.
-   Файл подключается после reader.css и footer.css, до mobile.css.
+   Альба-Маре — book.css (книжный разворот внутри читалки)
+   Чтение: одна правая страница (без блока с картинкой).
+   Книги / Оглавление / Коллекция: полный разворот с обложкой слева.
+   Подключается после reader.css, поэтому перекрывает его правила.
    ============================================================ */
 
-/* ---------- Книга ---------- */
+/* ---------- Контейнер книги ---------- */
 .book{
-    display: flex;
-    align-items: stretch;
-    width: min(1200px, 96vw);
-    margin: 110px auto 40px;
+    display:flex;
+    width:min(1200px, 96vw);
+    min-height: calc(100vh - 170px);
+    margin: 40px auto 30px;
     border-radius: 8px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+    overflow:hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.18);
+    box-sizing: border-box;
 }
+/* Режим чтения: ширина равна правой странице разворота */
+.book.single{ width: calc(0.73 * min(1200px, 96vw) - 14px); }
+.book.single .book-left{ display:none; }
+.book.single .book-spine{ display:none; }
+
 .book-page{
-    background: var(--bg-paper);
+    background: var(--bg-paper, #f8f4ea);
     color: var(--text-main);
     box-sizing: border-box;
 }
-/* Левая страница: 27%, прилипает при прокрутке — Август всегда перед глазами */
+
+/* ---------- Левая страница-обложка (только в развороте) ---------- */
 .book-left{
-    width: 27%;
-    flex: 0 0 27%;
-    position: sticky;
-    top: 84px;
-    align-self: flex-start;
-    height: calc(100vh - 124px);
-    min-height: 420px;
-    padding: 28px 18px 30px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    background: linear-gradient(160deg, var(--bg-paper) 60%, var(--bg-sand));
-    border-radius: 8px 0 0 8px;
+    width:27%; flex:0 0 27%;
+    padding:28px 18px 30px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    background: linear-gradient(160deg, var(--bg-paper, #f8f4ea) 60%, #f1ead9);
 }
 .book-spine{
-    width: 14px;
-    flex: 0 0 14px;
-    background: linear-gradient(90deg, rgba(0,0,0,0.28), rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.28));
+    width:14px; flex:0 0 14px;
+    background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,.05) 45%, rgba(0,0,0,.18));
 }
-.book-right{
-    flex: 1;
-    padding: 40px 46px 80px;
-    border-radius: 0 8px 8px 0;
-}
-.dark-mode .book-page{ background: #112233; color: #d8e2e8; }
-.dark-mode .book-left{ background: linear-gradient(160deg, #112233 60%, #0e2130); }
-
-.left-title{
-    font-family: 'Cinzel', serif;
-    font-size: clamp(20px, 2.2vw, 30px);
-    color: var(--accent-sea);
-    margin: 0 0 6px;
-}
-.left-subtitle{
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    color: var(--text-muted);
-    font-size: 15px;
-    margin: 0 0 8px;
-}
-.left-ornament{ font-size: 22px; color: var(--accent-sand); margin: 6px 0 14px; }
-
-/* Август с книгой на левой странице */
+.left-title{ font-family:'Cinzel',serif; font-size:clamp(20px,2.2vw,30px); color:var(--accent-sea); margin:0 0 6px; }
+.left-subtitle{ font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--text-muted); font-size:15px; margin:0 0 8px; }
+.left-ornament{ font-size:22px; color:var(--support-gold,#c9a35f); margin:6px 0 14px; }
 .august-decor{
-    display: block;
-    margin: 10px auto 0;
-    max-width: 82%;
-    max-height: 42vh;
-    object-fit: contain;
-    pointer-events: none;
-    user-select: none;
-    opacity: 0.95;
-    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.18));
-}
-.dark-mode .august-decor{ opacity: 0.85; }
-
-/* ---------- Текст главы внутри книги ----------
-   Скрипт кладёт в #reader-text: <h1>Название книги</h1>
-   <h2>Название главы</h2> и текст главы. Стили типографики
-   берём из reader.css (.reader-content h1/h2/p), здесь — только
-   посадка внутрь страницы и буквица. */
-.book .reader-content{
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    margin: 0;
-    padding: 0 0 30px;
-    max-width: 820px;
-}
-.book .reader-content h1{ font-size: 40px; margin-bottom: 6px; }
-.book .reader-content h2{ font-size: 26px; margin-bottom: 26px; }
-
-/* Буквица: первая буква первого абзаца главы */
-.book .reader-content > p:first-of-type::first-letter{
-    font-family: 'Cinzel', serif;
-    font-size: 3.2em;
-    line-height: 0.9;
-    color: var(--accent-sea);
-    float: left;
-    padding: 6px 10px 0 0;
-    font-weight: 700;
-}
-.dark-mode .book .reader-content > p:first-of-type::first-letter{ color: var(--accent-sand); }
-
-/* Счётчик глав по центру навигации */
-#chapter-indicator{
-    font-weight: 700;
-    color: var(--accent-sea);
-    font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
+    display:block; margin:10px auto 0;
+    max-width:82%; max-height:52vh; object-fit:contain;
+    pointer-events:none; user-select:none;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.18));
 }
 
-/* Ползунок прокрутки не нужен: книгу прокручивает сама страница */
+/* ---------- Правая страница ---------- */
+.book-right{ flex:1; min-width:0; padding: 40px 48px 60px; }
+.book-view[hidden]{ display:none !important; }
+
+/* Текст главы прямо на бумаге — без белой карточки */
+.book-right .reader-content{
+    background:transparent; border:none; box-shadow:none;
+    max-width:none; margin:0; padding:0;
+    font-family:'Cormorant Garamond',serif; line-height:1.8; color:var(--text-main);
+}
+.book-right .reader-content h1{ font-family:'Cinzel',serif; font-size:clamp(26px,2.4vw,34px); text-align:center; margin:0 0 6px; color:var(--accent-sea); }
+.book-right .reader-content h2{ font-family:'Cormorant Garamond',serif; font-size:clamp(20px,2vw,26px); text-align:center; font-style:italic; margin:0 0 26px; color:var(--text-main); }
+.book-right .reader-content p{ margin-bottom:1.1em; text-indent:1.6em; }
+.book-right .reader-content > p:first-of-type::first-letter{
+    font-family:'Cinzel',serif; font-size:3.2em; line-height:.9;
+    float:left; padding:6px 10px 0 0; font-weight:700; color:var(--accent-sea);
+}
+.dark-mode .book-right .reader-content > p:first-of-type::first-letter{ color:var(--accent-sand); }
+
+/* Навигация по главам внутри книги */
+.book-right .chapter-nav{ max-width:760px; margin:34px auto 0; }
+
+/* Кнопка «Вернуться к чтению» — только в развороте */
+.book.single .back-to-reading-btn{ display:none; }
+
+/* ---------- Тёмная тема ---------- */
+.dark-mode .book-page{ background:#12222e; }
+.dark-mode .book-left{ background: linear-gradient(160deg, #12222e 60%, #0e2130); }
+.dark-mode .book-spine{ background: linear-gradient(90deg, rgba(0,0,0,.4), rgba(0,0,0,.15) 45%, rgba(0,0,0,.4)); }
+.dark-mode .book{ box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.dark-mode .left-subtitle{ color:#8fa3ae; }
+
+/* ---------- Мобильная вёрстка книги (дублируется в mobile.css) ---------- */
+@media (max-width: 760px){
+    .book{ flex-direction:column; width:94vw; margin:20px auto 24px; min-height:0; }
+    .book.single{ width:94vw; }
+    .book-left{ width:100%; flex:none; padding:20px 16px 10px; }
+    .book-spine{ width:auto; height:10px; flex:none; }
+    .book-right{ padding:24px 16px 70px; }
+    .august-decor{ max-height:26vh; }
+    .book-right .chapter-nav{ flex-direction:column; gap:10px; }
+}

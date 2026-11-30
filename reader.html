@@ -68,74 +68,76 @@
         </div>
     </div>
 
-    <!-- Оглавление -->
-    <div class="reader-page" id="toc-page">
-        <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
-        <div class="toc-list" id="toc-list"></div>
-        <button class="back-to-reading-btn" onclick="hideAllPages()">
-            <span>← Вернуться к чтению</span>
-        </button>
-    </div>
-
-    <!-- Коллекция -->
-    <div class="reader-page" id="collection-page">
-        <div class="page-header"><h2>Коллекция</h2><p>Всё, что вы нашли и встретили в этом мире</p></div>
-        <div class="collection-tabs">
-            <button class="tab-btn active" onclick="switchTab('artifacts', this)">Артефакты</button>
-            <button class="tab-btn" onclick="switchTab('characters', this)">Персонажи</button>
-            <button class="tab-btn" onclick="switchTab('cities', this)">Города</button>
-            <button class="tab-btn" onclick="switchTab('places', this)">Места</button>
-        </div>
-        <div class="tab-content active" id="tab-artifacts"><div class="cards-grid" id="artifacts-grid"></div></div>
-        <div class="tab-content" id="tab-characters"><div class="cards-grid" id="characters-grid"></div></div>
-        <div class="tab-content" id="tab-cities"><div class="cards-grid" id="cities-grid"></div></div>
-        <div class="tab-content" id="tab-places"><div class="cards-grid" id="places-grid"></div></div>
-        <button class="back-to-reading-btn" onclick="hideAllPages()">
-            <span>← Вернуться к чтению</span>
-        </button>
-    </div>
-    <!-- Книги -->
-    <div class="reader-page" id="books-page">
-        <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
-        <div class="books-list">
-            <button class="book-switcher-btn" data-book="1" onclick="switchBook(1)">
-                <span class="book-num">1</span>
-                <span class="book-label">Август Фьорд</span>
-            </button>
-            <button class="book-switcher-btn" data-book="2" onclick="switchBook(2)">
-                <span class="book-num">2</span>
-                <span class="book-label">Восточный ветер</span>
-            </button>
-            <button class="book-switcher-btn" data-book="3" onclick="switchBook(3)">
-                <span class="book-num">3</span>
-                <span class="book-label">Там, где рождается холод</span>
-            </button>
-        </div>
-        <button class="back-to-reading-btn" onclick="hideAllPages()">
-            <span>← Вернуться к чтению</span>
-        </button>
-    </div>
-
-        <!-- Книга (разворот для чтения) -->
-    <div class="book" id="book">
+        <!-- ======== КНИЖНЫЙ РАЗВОРОТ: чтение + разделы ======== -->
+    <div class="book single" id="book">
         <div class="book-page book-left">
-            <h2 class="left-title serif" id="left-title">Альба-Маре</h2>
+            <h2 class="left-title serif" id="left-title">Август Фьорд</h2>
             <p class="left-subtitle">Свет, рождённый морем</p>
             <div class="left-ornament">&#10086;</div>
             <img src="images/decor/August.png" alt="Август с книгой в руках" class="august-decor">
         </div>
-        <div class="book-spine"></div>
-        <div class="book-page book-right">
-            <div class="reader-content" id="reader-text"></div>
-            <div class="chapter-nav">
-                <button id="btn-prev" onclick="changeChapter(-1)">&larr; Предыдущая глава</button>
-                <span id="chapter-indicator"></span>
-                <button id="btn-next" onclick="changeChapter(1)">Следующая глава &rarr;</button>
+        <div class="book-spine" id="book-spine"></div>
+        <div class="book-page book-right" id="page-right">
+
+            <!-- Режим чтения -->
+            <div class="book-view" id="view-reading">
+                <div class="reader-content" id="reader-text"></div>
+                <div id="chapter-footer">
+                    <div class="chapter-nav">
+                        <button id="btn-prev" onclick="changeChapter(-1)">&larr; Предыдущая глава</button>
+                        <span id="chapter-indicator" style="font-weight: bold; color: var(--accent-sea);"></span>
+                        <button id="btn-next" onclick="changeChapter(1)">Следующая глава &rarr;</button>
+                    </div>
+                </div>
             </div>
+
+            <!-- Оглавление -->
+            <div class="book-view" id="view-toc" hidden>
+                <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
+                <div class="toc-list" id="toc-list"></div>
+            </div>
+
+            <!-- Коллекция -->
+            <div class="book-view" id="view-collection" hidden>
+                <div class="page-header"><h2>Коллекция</h2><p>Всё, что вы нашли и встретили в этом мире</p></div>
+                <div class="collection-tabs">
+                    <button class="tab-btn active" onclick="switchTab('artifacts', this)">Артефакты</button>
+                    <button class="tab-btn" onclick="switchTab('characters', this)">Персонажи</button>
+                    <button class="tab-btn" onclick="switchTab('cities', this)">Города</button>
+                    <button class="tab-btn" onclick="switchTab('places', this)">Места</button>
+                </div>
+                <div class="tab-content active" id="tab-artifacts"><div class="cards-grid" id="artifacts-grid"></div></div>
+                <div class="tab-content" id="tab-characters"><div class="cards-grid" id="characters-grid"></div></div>
+                <div class="tab-content" id="tab-cities"><div class="cards-grid" id="cities-grid"></div></div>
+                <div class="tab-content" id="tab-places"><div class="cards-grid" id="places-grid"></div></div>
+            </div>
+
+            <!-- Книги -->
+            <div class="book-view" id="view-books" hidden>
+                <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
+                <div class="books-list">
+                    <button class="book-switcher-btn" data-book="1" onclick="switchBook(1)">
+                        <span class="book-num">1</span>
+                        <span class="book-label">Август Фьорд</span>
+                    </button>
+                    <button class="book-switcher-btn" data-book="2" onclick="switchBook(2)">
+                        <span class="book-num">2</span>
+                        <span class="book-label">Восточный ветер</span>
+                    </button>
+                    <button class="book-switcher-btn" data-book="3" onclick="switchBook(3)">
+                        <span class="book-num">3</span>
+                        <span class="book-label">Там, где рождается холод</span>
+                    </button>
+                </div>
+            </div>
+
+            <button class="back-to-reading-btn" onclick="hideAllPages()">
+                <span>&larr; Вернуться к чтению</span>
+            </button>
         </div>
     </div>
 
-    <!-- Модалки -->    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
+<!-- Модалки -->    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
             <h3>С возвращением!</h3>
@@ -357,7 +359,11 @@
                 document.getElementById('btn-next').disabled = currentChapter === bookChapters.length - 1;
 
                 localStorage.setItem(book.progressKey, currentChapter);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                try {
+                    const scrollMap = JSON.parse(localStorage.getItem('alba-mare-scroll-map') || '{}');
+                    const savedScroll = scrollMap[currentBook + '-' + currentChapter] || 0;
+                    window.scrollTo({ top: savedScroll, behavior: 'auto' });
+                } catch (e) { window.scrollTo({ top: 0, behavior: 'auto' }); }
                 setTimeout(updateProgressBar, 100);
 
             } catch (error) {
@@ -553,11 +559,35 @@
         function updateProgressBar() { const totalHeight = document.documentElement.scrollHeight - window.innerHeight; const progressBar = document.getElementById('progress-bar'); if (totalHeight > 0) { const scrollPercentage = (window.scrollY / totalHeight) * 100; progressBar.style.width = scrollPercentage + '%'; } else { progressBar.style.width = '100%'; } }
         window.addEventListener('scroll', updateProgressBar);
 
-        function showPage(pageId) { document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active')); document.getElementById(pageId).classList.add('active'); if (pageId === 'toc-page') renderTOC(); if (pageId === 'collection-page') renderCollection(); if (pageId === 'books-page') renderBooksPage(); }
-        function hideAllPages() { document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active')); }
+                function showPage(pageId) {
+            const map = { 'toc-page': 'view-toc', 'collection-page': 'view-collection', 'books-page': 'view-books' };
+            openBookView(map[pageId] || 'view-toc');
+        }
+        function hideAllPages() { openBookView(null); }
+        function openBookView(viewId) {
+            document.querySelectorAll('.book-view').forEach(v => { v.hidden = (v.id !== viewId); });
+            const book = document.getElementById('book');
+            const leftPage = document.querySelector('.book-left');
+            const spine = document.getElementById('book-spine');
+            if (!viewId) {
+                book.classList.add('single');
+                leftPage.style.display = 'none';
+                spine.style.display = 'none';
+                return;
+            }
+            book.classList.remove('single');
+            leftPage.style.display = '';
+            spine.style.display = '';
+            const lt = document.getElementById('left-title');
+            if (lt) lt.textContent = BOOKS[currentBook].titleRu;
+            if (viewId === 'view-collection') renderCollection();
+            if (viewId === 'view-toc') renderTOC();
+            if (viewId === 'view-books') renderBooksPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
         function renderBooksPage() {
-            document.querySelectorAll('#books-page .book-switcher-btn').forEach(btn => {
+            document.querySelectorAll('.book-view .book-switcher-btn').forEach(btn => {
                 btn.classList.toggle('active', parseInt(btn.dataset.book) === currentBook);
             });
         }
@@ -616,46 +646,35 @@
                 showResumeModal(startChapter);
             }
         });
+
+        // ==========================================
+        // 11. СТРЕЛКИ И ПАМЯТЬ ПРОКРУТКИ (добавлено)
+        // ==========================================
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('resume-modal');
+            if (modal && modal.style.display !== 'none') return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+            if (e.key === 'ArrowLeft') changeChapter(-1);
+            if (e.key === 'ArrowRight') changeChapter(1);
+        });
+
+        let scrollSaveTimer = null;
+        window.addEventListener('scroll', function() {
+            if (scrollSaveTimer) clearTimeout(scrollSaveTimer);
+            scrollSaveTimer = setTimeout(function() {
+                try {
+                    const m = JSON.parse(localStorage.getItem('alba-mare-scroll-map') || '{}');
+                    m[currentBook + '-' + currentChapter] = window.scrollY;
+                    localStorage.setItem('alba-mare-scroll-map', JSON.stringify(m));
+                } catch (e) {}
+            }, 400);
+        });
+
     </script>
 	
 <!-- Подвал единый для всех страниц: разметка в footer.js -->
     <div id="site-footer"></div>
     <script src="footer.js"></script>
-
-    <script>
-    /* ==== ДОПОЛНЕНИЕ: стрелки клавиатуры, память прокрутки, название книги ==== */
-    document.addEventListener('keydown', function(e){
-        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-        if (document.querySelector('.reader-page.active')) return;
-        var modal = document.getElementById('resume-modal');
-        if (modal && modal.style.display === 'flex') return;
-        if (e.key === 'ArrowRight' || e.key === 'PageDown') changeChapter(1);
-        if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   changeChapter(-1);
-    });
-    var __origRender = renderChapter;
-    window.renderChapter = function(){
-        var p = __origRender();
-        Promise.resolve(p).then(function(){
-            try {
-                var lt = document.getElementById('left-title');
-                if (lt) lt.textContent = BOOKS[currentBook].titleRu;
-                var key = 'alba-mare-scroll-' + currentBook + '-' + currentChapter;
-                var saved = parseInt(localStorage.getItem(key) || '0', 10);
-                if (saved > 200) window.scrollTo(0, saved);
-            } catch(e){}
-        });
-        return p;
-    };
-    var __scrollTimer = null;
-    window.addEventListener('scroll', function(){
-        if (__scrollTimer) clearTimeout(__scrollTimer);
-        __scrollTimer = setTimeout(function(){
-            if (document.querySelector('.reader-page.active')) return;
-            try {
-                localStorage.setItem('alba-mare-scroll-' + currentBook + '-' + currentChapter, String(window.scrollY));
-            } catch(e){}
-        }, 400);
-    });
-    </script>
 </body>
 </html>

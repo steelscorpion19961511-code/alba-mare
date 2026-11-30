@@ -3,14 +3,6 @@
    Подключается ПОСЛЕДНИМ: style.css → reader.css → footer.css → book.css → mobile.css
    ===================================================== */
 
-/* --- ЧИТАЛКА: убираем нижний отступ, подвал во всю ширину --- */
-.reader-page { padding-bottom: 0; }
-.reader-page .site-footer {
-    margin-left: -20px;      /* компенсирует боковой отступ читалки */
-    margin-right: -20px;
-    margin-bottom: 0;        /* нейтрализует -40px из footer.css */
-}
-
 /* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
 @media (max-width: 992px) {
     header { padding: 12px 4%; }
@@ -74,10 +66,6 @@
     html body .fc-fonts button { width: 30px; height: 30px; font-size: 11px; }
     html body .book-progress-label, html body .chapter-progress-label { font-size: 10px; }
 
-    /* Текст книги: последняя строка не прячется под панель */
-    html body .reader-content { padding-bottom: 120px; }
-    html body .book .reader-content { padding-bottom: 0; }
-
     /* Кнопка «Вернуться к чтению»: над панелью, в углу */
     html body .back-to-reading-btn {
         top: auto; bottom: 76px; right: 12px;
@@ -97,15 +85,7 @@
     /* Форма отзыва: поля в столбик */
     .form-row { flex-direction: column; gap: 0; }
 
-    /* Читалка: текст книги (120px снизу — воздух под панелью) */
-    body .reader-content { padding: 30px 20px 120px; margin: 20px auto 40px; font-size: 19px; }
-    body .reader-content h1 { font-size: 32px; }
-    body .reader-content h2 { font-size: 24px; }
-    body .book .reader-content { padding: 0 0 20px; margin: 0; }
-    body .book .reader-content h1 { font-size: 30px; }
-    body .book .reader-content h2 { font-size: 22px; margin-bottom: 20px; }
-    body .chapter-nav { flex-wrap: wrap; gap: 12px; margin-top: 40px; }
-    body .chapter-nav button { font-size: 15px; }
+    /* Инлайн-карточки в тексте главы */
     body .character-inline-card,
     body .artifact-inline-card,
     body .city-inline-card,
@@ -130,22 +110,4 @@
         width: 95px;
         bottom: calc(100% - 32px);
     }
-}
-
-/* ============================================================
-   КНИЖНЫЙ РАЗВОРОТ на телефоне: складывается в столбик,
-   левая страница становится шапкой, читается вся страница целиком
-   ============================================================ */
-@media (max-width: 992px) {
-    .book { margin: 100px auto 30px; width: min(1200px, 96vw); }
-    .book-left { top: 76px; }
-}
-
-@media (max-width: 760px) {
-    .book { flex-direction: column; margin: 110px 8px 30px; width: auto; }
-    .book-left { position: static; width: 100%; flex: none; height: auto; min-height: 0; padding: 20px 16px 10px; border-radius: 8px 8px 0 0; }
-    .book-spine { width: auto; height: 10px; flex: none; }
-    .book-right { padding: 18px 16px 110px; border-radius: 0 0 8px 8px; }
-    .august-decor { max-height: 24vh; }
-    .chapter-nav { margin-top: 30px; }
 }
