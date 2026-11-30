@@ -70,6 +70,11 @@
 
     <!-- Оглавление -->
     <div class="reader-page" id="toc-page">
+        <div class="spread-nav">
+            <button data-nav="books-page" onclick="showPage('books-page')">📚 Книги</button>
+            <button data-nav="toc-page" class="active" onclick="showPage('toc-page')">📖 Оглавление</button>
+            <button data-nav="collection-page" onclick="showPage('collection-page')">🏆 Коллекция</button>
+        </div>
         <div class="book-spread">
             <div class="book-page book-page-left">
                 <div class="page-header"><h2>Оглавление</h2><p>Выберите главу для чтения</p></div>
@@ -86,6 +91,11 @@
 
     <!-- Коллекция -->
     <div class="reader-page" id="collection-page">
+        <div class="spread-nav">
+            <button data-nav="books-page" onclick="showPage('books-page')">📚 Книги</button>
+            <button data-nav="toc-page" onclick="showPage('toc-page')">📖 Оглавление</button>
+            <button data-nav="collection-page" class="active" onclick="showPage('collection-page')">🏆 Коллекция</button>
+        </div>
         <div class="book-spread">
             <div class="book-page book-page-left">
                 <div class="page-header"><h2>Коллекция</h2><p>Всё, что вы нашли и встретили в этом мире</p></div>
@@ -110,6 +120,11 @@
     </div>
     <!-- Книги -->
     <div class="reader-page" id="books-page">
+        <div class="spread-nav">
+            <button data-nav="books-page" class="active" onclick="showPage('books-page')">📚 Книги</button>
+            <button data-nav="toc-page" onclick="showPage('toc-page')">📖 Оглавление</button>
+            <button data-nav="collection-page" onclick="showPage('collection-page')">🏆 Коллекция</button>
+        </div>
         <div class="book-spread">
             <div class="book-page book-page-left">
                 <div class="page-header"><h2>Книги</h2><p>Цикл: свет, рождённый морем</p></div>
@@ -477,8 +492,11 @@
             if (content) content.classList.add('active');
         }
 
+                // ==========================================
+        // 7. КОЛЛЕКЦИЯ (с постраничной прокруткой)
+        // ==========================================
         const CARD_PAGE_SIZE = 12;
-        const cardPageState = { artifacts: 1, characters: 1, cities: 1, places: 1 };
+        const cardPage = { artifacts: 0, characters: 0, cities: 0, places: 0 };
 
         function renderCards(type) {
             const grids = {
@@ -489,17 +507,15 @@
             };
             const cfg = grids[type];
             if (!cfg || !cfg.el) return;
-            const grid = cfg.el;
-            grid.innerHTML = '';
 
-            // --- Пагинация: показываем по CARD_PAGE_SIZE карточек ---
             const ids = Object.keys(cfg.data);
             const totalPages = Math.max(1, Math.ceil(ids.length / CARD_PAGE_SIZE));
-            if (cardPageState[type] > totalPages) cardPageState[type] = totalPages;
-            if (cardPageState[type] < 1) cardPageState[type] = 1;
-            const page = cardPageState[type];
-            const startIdx = (page - 1) * CARD_PAGE_SIZE;
-            const pageIds = ids.slice(startIdx, startIdx + CARD_PAGE_SIZE);
+            if (cardPage[type] >= totalPages) cardPage[type] = 0;
+            const page = cardPage[type];
+            const pageIds = ids.slice(page * CARD_PAGE_SIZE, (page + 1) * CARD_PAGE_SIZE);
+
+            const grid = cfg.el;
+            grid.innerHTML = '';
 
             for (const id of pageIds) {
                 const data = cfg.data[id];
@@ -548,44 +564,28 @@
                 grid.appendChild(item);
             }
 
-            // --- Строки страниц 1 2 3 ... ---
-            const tabContent = grid.closest('.tab-content');
-            let pager = tabContent ? tabContent.querySelector('.cards-pager') : null;
-            if (!pager && tabContent) {
-                pager = document.createElement('div');
-                pager.className = 'cards-pager';
-                tabContent.appendChild(pager);
+            // Строка страниц под сеткой карточек
+            const holder = grid.parentElement;
+            const oldRow = holder.querySelector('.card-pagination');
+            if (oldRow) oldRow.remove();
+            if (totalPages > 1) {
+                const row = document.createElement('div');
+                row.className = 'card-pagination';
+                let html = `<button class="pg-btn pg-arrow" ${page === 0 ? 'disabled' : ''} onclick="switchCardPage('${type}', ${page - 1})">‹</button>`;
+                for (let i = 0; i < totalPages; i++) {
+                    html += `<button class="pg-btn ${i === page ? 'pg-active' : ''}" onclick="switchCardPage('${type}', ${i})">${i + 1}</button>`;
+                }
+                html += `<button class="pg-btn pg-arrow" ${page === totalPages - 1 ? 'disabled' : ''} onclick="switchCardPage('${type}', ${page + 1})">›</button>`;
+                row.innerHTML = html;
+                holder.appendChild(row);
             }
-            if (!pager) return;
-            pager.innerHTML = '';
-            if (totalPages <= 1) return;
-
-            const prevBtn = document.createElement('button');
-            prevBtn.textContent = '\u2039';
-            prevBtn.title = 'Предыдущая страница';
-            prevBtn.disabled = page === 1;
-            prevBtn.onclick = () => goToCardPage(type, page - 1);
-            pager.appendChild(prevBtn);
-
-            for (let i = 1; i <= totalPages; i++) {
-                const b = document.createElement('button');
-                b.textContent = i;
-                if (i === page) b.classList.add('active');
-                b.onclick = () => goToCardPage(type, i);
-                pager.appendChild(b);
-            }
-
-            const nextBtn = document.createElement('button');
-            nextBtn.textContent = '\u203A';
-            nextBtn.title = 'Следующая страница';
-            nextBtn.disabled = page === totalPages;
-            nextBtn.onclick = () => goToCardPage(type, page + 1);
-            pager.appendChild(nextBtn);
         }
 
-        function goToCardPage(type, page) {
-            cardPageState[type] = page;
+        function switchCardPage(type, page) {
+            cardPage[type] = page;
             renderCards(type);
+            const grid = document.getElementById(type + '-grid');
+            if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function openCollectionCard(type, id) {
@@ -641,7 +641,7 @@
             });
         }
 
-        // ==========================================
+    // ==========================================
         // 9. ЖИРНОСТЬ ШРИФТА
         // ==========================================
         let readerBold = localStorage.getItem('alba-mare-bold') === 'true';
@@ -678,6 +678,7 @@
                 showResumeModal(startChapter);
             }
         });
+
     </script>
 	
 <!-- Подвал единый для всех страниц: разметка в footer.js -->
