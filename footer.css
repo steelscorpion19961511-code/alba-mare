@@ -1,26 +1,19 @@
-.site-footer {
-    position: relative;
-    background-color: var(--bg-sand);
-    border-top: 1px solid var(--border-color);   /* ← линия, как в шапке */
-    padding: 20px 30% 50px;
-    text-align: center;
-    margin-top: 30px;
-}
-
 /* --- БАЗА ПОДВАЛА --- */
 .site-footer {
     position: relative;              /* точка отсчёта для Августа */
     background-color: var(--bg-sand);
+    border-top: 1px solid var(--border-color);   /* линия, как в шапке */
     padding: 20px 30% 50px;
     text-align: center;
     margin-top: 30px;                /* бежевая полоса — его «сцена» */
 }
 
-/* В читалке подвал растягивается на всю ширину экрана */
-.reader-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-sand); z-index: 3500; overflow-y: auto; padding: 40px 20px 0; animation: fadeIn 0.3s ease; }
-
-    margin-left: -0px;              /* компенсирует боковой отступ читалки */
-    margin-right: -0px;
+/* В читалке подвал растягивается на всю ширину экрана
+   и закрывает нижний отступ читалки */
+.reader-page .site-footer {
+    margin-left: -20px;              /* компенсирует боковой отступ читалки */
+    margin-right: -20px;
+    margin-bottom: -40px;            /* закрывает нижний отступ читалки — щели снизу не будет */
 }
 
 .footer-copy {
@@ -62,6 +55,7 @@
 /* --- ТЁМНАЯ ТЕМА --- */
 .dark-mode .site-footer {
     background-color: #0e2130;
+    border-top-color: #2a3f4d;       /* тот же цвет линий, что и в тёмной теме */
 }
 .dark-mode .footer-copy { color: #8aa0b5; }
 .dark-mode .footer-nav a { color: #8aa0b5; }
@@ -72,7 +66,7 @@
     .footer-character {
         width: 120px;
         left: 4%;
-        bottom: calc(100% - 40px);   /* та же посадка: примерно треть картинки ниже границы */
+        bottom: calc(100% - 40px);
     }
     .site-footer { margin-top: 60px; padding: 30px 6% 25px; }
 }
