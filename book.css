@@ -1,338 +1,325 @@
-/* =========================================
-   ALBA-MARE — книжный разворот для читалки
-   Подключается ПОСЛЕ reader.css, mobile.css и footer.css
-   ========================================= */
+/* ============================================================
+   Альба-Маре — book.css (читалка и развороты)
+   Все накопленные правки: левая страница 27%, 4 карточки в ряд,
+   ползунок, буквица, воздух снизу, Август, spread-nav, тёмная тема.
+   ============================================================ */
 
-/* ========================================= */
-/* СЦЕНА: тёмный «стол» вокруг книги         */
-/* ========================================= */
-.reader-page {
-    background:
-        radial-gradient(ellipse 70% 55% at 50% 0%,
-            rgba(201, 163, 95, 0.10), transparent 65%),
-        #2b2b28;
-    padding: 14px 20px 0;
+:root{
+    --bg-page: #1a2228;
+    --bg-paper: #f8f4ea;
+    --bg-paper-2: #f1ead9;
+    --text-main: #2b2b2b;
+    --accent-sea: #1f6f78;
+    --accent-sand: #c9a35f;
+    --accent-red: #b8452f;
+    --border-color: #d8cfba;
+    --muted: #8a8375;
+}
+.dark-mode{
+    --bg-page: #0b1a26;
+    --bg-paper: #12222e;
+    --bg-paper-2: #0e2130;
+    --text-main: #d8e2e8;
+    --accent-sea: #6fb3ba;
+    --accent-sand: #c9a35f;
+    --accent-red: #d2624c;
+    --border-color: #2a3f4d;
+    --muted: #8fa3ae;
 }
 
-.dark-mode .reader-page {
-    background:
-        radial-gradient(ellipse 70% 55% at 50% 0%,
-            rgba(201, 163, 95, 0.05), transparent 65%),
-        #0e2130;
-}
-
-/* ========================================= */
-/* РАЗВОРОТ: две страницы + корешок          */
-/* ========================================= */
-.book-spread {
-    display: flex;
-    align-items: stretch;
-    max-width: 1280px;
-    width: 100%;
-    margin: 0 auto;
-    min-height: calc(100vh - 60px);
-    position: relative;
-    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35));
-}
-
-.book-page {
-    background: var(--bg-paper);
-    padding: 34px 38px;
-    box-sizing: border-box;
-    min-width: 0;
-}
-
-/* Левая страница — уже, чтобы справа вмещалось больше */
-.book-page-left {
-    flex: 0 0 27%;
-    max-width: 27%;
-    padding: 34px 26px;
-    border-radius: 8px 0 0 8px;
+/* ---------- Страница читалки ---------- */
+.reader-page{
+    min-height: 100vh;
+    background: var(--bg-page);
     display: flex;
     flex-direction: column;
-    position: relative;
-    /* закреплённое содержимое: заголовок не скачет */
-    align-content: flex-start;
+    align-items: center;
+    padding: 20px 20px 40px;
+    box-sizing: border-box;
 }
 
-/* Правая страница — самостоятельная прокрутка */
-.book-page-right {
-    flex: 1 1 73%;
-    max-width: 73%;
-    border-radius: 0 8px 8px 0;
-    overflow-y: auto;
-    max-height: calc(100vh - 60px);
-}
-
-/* Внутренние блоки растягиваются на всю ширину страницы,
-   перебивая лимиты reader.css (800/900px) */
-.book-page-right .toc-list,
-.book-page-right .collection-tabs,
-.book-page-right .tab-content,
-.book-page-right .books-list {
-    max-width: 100%;
-}
-
-/* Корешок */
-.book-spread::after {
-    content: '';
-    position: absolute;
-    left: 27%;
-    top: 0;
-    bottom: 0;
-    width: 26px;
-    transform: translateX(-13px);
-    background: linear-gradient(90deg,
-        rgba(0,0,0,0.00) 0%,
-        rgba(0,0,0,0.14) 38%,
-        rgba(0,0,0,0.22) 50%,
-        rgba(0,0,0,0.14) 62%,
-        rgba(0,0,0,0.00) 100%);
-    pointer-events: none;
-    z-index: 2;
-}
-
-/* Затемнение краёв страниц у корешка */
-.book-page-left::after,
-.book-page-right::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 18px;
-    pointer-events: none;
-    z-index: 1;
-}
-.book-page-left::after {
-    right: 0;
-    background: linear-gradient(270deg, rgba(0,0,0,0.10), transparent);
-}
-.book-page-right::after {
-    left: 0;
-    background: linear-gradient(90deg, rgba(0,0,0,0.10), transparent);
-}
-
-/* ========================================= */
-/* ЛЕВАЯ СТРАНИЦА: заголовок и орнамент      */
-/* ========================================= */
-.book-page-left .page-header {
-    text-align: left;
-    margin-bottom: 18px;
-}
-.book-page-left .page-header h2 {
-    font-size: 30px;
-    text-align: left;
-}
-.book-page-left .page-header p {
-    font-size: 15px;
-}
-
-.book-ornament {
-    font-size: 34px;
-    color: var(--support-gold);
-    opacity: 0.55;
-    margin-top: auto;
-    margin-bottom: 26px;
-    text-align: center;
-}
-
-/* ========================================= */
-/* ОГЛАВЛЕНИЕ: компактное, в три колонки     */
-/* ========================================= */
-.book-page-right .toc-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(220px, 1fr));
-    gap: 7px;
-}
-.toc-item { padding: 7px 14px; border-radius: 4px; }
-.toc-number { font-size: 18px; min-width: 26px; }
-.toc-title { font-size: 13.5px; }
-.toc-item:hover { transform: none; border-color: var(--accent-sand); }
-
-/* ========================================= */
-/* КОЛЛЕКЦИЯ: ровно 4 карточки в ряд         */
-/* ========================================= */
-.book-page-right .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-}
-
-/* ========================================= */
-/* ПАГИНАЦИЯ КАРТОЧЕК                        */
-/* ========================================= */
-.cards-pagination {
+/* ---------- Плавающая панель ---------- */
+.floating-controls{
+    position: fixed;
+    top: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3000;
     display: flex;
-    justify-content: center;
     align-items: center;
     gap: 8px;
-    padding: 18px 0 6px;
-    margin-top: 6px;
+    background: rgba(20,30,36,.85);
+    backdrop-filter: blur(8px);
+    padding: 8px 14px;
+    border-radius: 30px;
+    box-shadow: 0 4px 18px rgba(0,0,0,.35);
 }
-.page-btn {
-    min-width: 34px;
-    height: 34px;
-    padding: 0 8px;
-    border-radius: 50%;
-    border: 1px solid var(--border-color);
-    background: var(--bg-sand);
-    color: var(--accent-sea);
-    font-family: 'Montserrat', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
+.fc-btn{
+    font-family:'Montserrat',sans-serif;
+    font-size:13px; font-weight:600;
+    color:#e8e2d4; background:transparent;
+    border:none; cursor:pointer;
+    padding:7px 12px; border-radius:18px;
+    transition: background .2s, color .2s;
+    white-space:nowrap;
 }
-.page-btn:hover:not(:disabled):not(.active) {
-    border-color: var(--accent-sea);
-    background: rgba(42, 127, 143, 0.08);
-}
-.page-btn.active {
-    background: var(--accent-sea);
-    border-color: var(--accent-sea);
-    color: #fff;
-    cursor: default;
-}
-.page-btn:disabled { opacity: 0.35; cursor: default; }
-.dark-mode .page-btn { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
-.dark-mode .page-btn.active { background: var(--accent-sand); border-color: var(--accent-sand); color: #0b1a26; }
+.fc-btn:hover{ background:rgba(255,255,255,.12); }
+.fc-btn.active{ background:var(--accent-sea); color:#fff; }
+.fc-btn.active-opt{ background:var(--accent-sand); color:#12222e; }
+.fc-sep{ width:1px; height:20px; background:rgba(255,255,255,.25); }
+.fc-label{ margin-left:4px; }
 
-/* ========================================= */
-/* КНОПКА «ВЕРНУТЬСЯ К ЧТЕНИЮ» → КРЕСТИК     */
-/* ========================================= */
-.reader-page .back-to-reading-btn {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    transform: none;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border-radius: 50%;
+/* ---------- Книга ---------- */
+.book{
+    display:flex;
+    width:min(1200px, 96vw);
+    height: calc(100vh - 190px);
+    min-height: 480px;
+    margin-top: 74px;
+    border-radius: 8px;
+    overflow:hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45);
+}
+.book-page{
     background: var(--bg-paper);
-    border: 1px solid var(--border-color);
-    color: var(--accent-sea);
-    font-size: 0;
-    justify-content: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    color: var(--text-main);
+    box-sizing: border-box;
 }
-.reader-page .back-to-reading-btn span { display: none; }
-.reader-page .back-to-reading-btn::before {
-    content: '\00D7';
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 1;
+/* Левая страница: 27% */
+.book-left{
+    width: 27%;
+    flex: 0 0 27%;
+    padding: 28px 18px 30px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    background: linear-gradient(160deg, var(--bg-paper) 60%, var(--bg-paper-2));
 }
-.reader-page .back-to-reading-btn:hover {
-    background: var(--accent-red);
-    color: #fff;
-    border-color: var(--accent-red);
-    transform: none;
+.book-spine{
+    width: 14px;
+    flex: 0 0 14px;
+    background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28));
 }
-.dark-mode .reader-page .back-to-reading-btn {
-    background: #1a2f3a;
-    border-color: #2a3f4d;
-    color: var(--accent-sand);
-}
-.dark-mode .reader-page .back-to-reading-btn:hover {
-    background: var(--accent-red);
-    color: #fff;
-}
-
-/* ========================================= */
-/* ПОЛЗУНОК ПРОКРУТКИ ПРАВОЙ СТРАНИЦЫ        */
-/* ========================================= */
-.book-page-right {
+.book-right{
+    flex:1;
+    overflow-y:auto;
+    padding: 30px 34px 90px;  /* воздух снизу: книга не прилипает к низу */
     scrollbar-width: thin;
-    scrollbar-color: var(--accent-sea) rgba(0, 0, 0, 0.06);
 }
-.book-page-right::-webkit-scrollbar { width: 10px; }
-.book-page-right::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.06);
-    border-radius: 5px;
+.dark-mode .book-page{ background: var(--bg-paper-2); }
+
+.left-title{
+    font-family:'Cinzel',serif;
+    font-size: clamp(20px, 2.2vw, 30px);
+    color: var(--accent-sea);
+    margin: 0 0 6px;
 }
-.book-page-right::-webkit-scrollbar-thumb {
+.left-subtitle{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    color: var(--muted);
+    font-size:15px;
+    margin:0 0 8px;
+}
+.left-ornament{ font-size:22px; color:var(--accent-sand); margin:6px 0 14px; }
+
+/* Август с книгой на левой странице */
+.august-decor{
+    display:block;
+    margin: 10px auto 0;
+    max-width: 82%;
+    max-height: 42vh;
+    object-fit: contain;
+    pointer-events:none;
+    user-select:none;
+    opacity:.95;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.18));
+}
+.dark-mode .august-decor{ opacity:.85; }
+
+/* ---------- Текст главы ---------- */
+.chapter-content{ max-width: 760px; margin: 0 auto; }
+.chapter-title{
+    font-family:'Cinzel',serif;
+    font-size: clamp(24px, 2.6vw, 34px);
+    color: var(--accent-sea);
+    text-align:center;
+    margin: 0 0 26px;
+}
+.chapter-text{
+    font-family:'Cormorant Garamond',serif;
+    font-size: var(--reader-font-size, 19px);
+    line-height: 1.75;
+}
+.chapter-text p{ margin: 0 0 1em; text-indent: 1.6em; }
+.chapter-text p:first-of-type{ text-indent: 0; }
+.bold-text .chapter-text{ font-weight: 700; }
+
+/* Буквица: первая буква главы */
+.chapter-text > p:first-of-type::first-letter{
+    font-family:'Cinzel',serif;
+    font-size: 3.4em;
+    line-height: .9;
+    color: var(--accent-sea);
+    float: left;
+    padding: 6px 10px 0 0;
+    font-weight: 700;
+}
+.dark-mode .chapter-text > p:first-of-type::first-letter{ color: var(--accent-sand); }
+
+/* ---------- Навигация по главам ---------- */
+.chapter-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; max-width:760px; margin: 34px auto 0;   /* + 90px паддинг страницы */
+}
+.nav-chapter{
+    font-family:'Montserrat',sans-serif;
+    font-size:13px; font-weight:600;
+    padding:10px 20px; border-radius:22px; cursor:pointer;
+    background:transparent; border:1px solid var(--border-color);
+    color: var(--accent-sea); transition: all .25s;
+}
+.nav-chapter:hover:not(:disabled){ background:var(--accent-sea); color:#fff; border-color:var(--accent-sea); }
+.nav-chapter:disabled{ opacity:.35; cursor:default; }
+.chapter-counter{ font-family:'Montserrat',sans-serif; font-size:12px; color:var(--muted); }
+
+/* ---------- Переключатели разделов внутри книги ---------- */
+.spread-nav{
+    display:flex; justify-content:center; flex-wrap:wrap; gap:10px;
+    margin: 0 0 12px;
+}
+.spread-nav button{
+    font-family:'Montserrat',sans-serif;
+    font-size:12px; font-weight:600;
+    padding:8px 18px; border-radius:20px; cursor:pointer;
+    background: var(--bg-paper); border:1px solid var(--border-color);
+    color: var(--accent-sea); transition: all .25s; white-space:nowrap;
+}
+.spread-nav button:hover,
+.spread-nav button.active{ background:var(--accent-sea); color:#fff; border-color:var(--accent-sea); }
+.dark-mode .spread-nav button{ background:#1a2f3a; border-color:#2a3f4d; color:var(--accent-sand); }
+.dark-mode .spread-nav button:hover,
+.dark-mode .spread-nav button.active{ background:var(--accent-sand); color:#0b1a26; border-color:var(--accent-sand); }
+
+/* ---------- Развороты ---------- */
+.spread{ position:relative; }
+.spread-right{ padding-top: 24px; padding-bottom: 70px; }
+
+/* Оглавление: три колонки */
+.toc-columns{ display:flex; gap: 26px; }
+.toc-col{ flex:1; display:flex; flex-direction:column; gap:4px; }
+.toc-link{
+    font-family:'Cormorant Garamond',serif;
+    font-size:16px; color:var(--text-main);
+    text-decoration:none; padding:5px 8px; border-radius:6px;
+    border-bottom:1px dashed var(--border-color);
+    transition: background .2s, color .2s;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.toc-link:hover{ background:rgba(31,111,120,.08); color:var(--accent-sea); }
+.toc-link.current{ color:var(--accent-red); font-weight:600; }
+.dark-mode .toc-link:hover{ background:rgba(111,179,186,.1); }
+
+/* Полка книг */
+.books-shelf{ display:flex; gap:26px; justify-content:center; flex-wrap:wrap; padding-top:10px; }
+.shelf-card{
+    width:190px; cursor:pointer; text-align:center;
+    border:1px solid var(--border-color); border-radius:10px;
+    padding:12px; background:var(--bg-paper-2); transition: transform .25s, box-shadow .25s;
+    position:relative;
+}
+.shelf-card:hover{ transform: translateY(-4px); box-shadow:0 10px 24px rgba(0,0,0,.2); }
+.shelf-card img{ width:100%; border-radius:6px; display:block; }
+.shelf-card.active{ outline:2px solid var(--accent-sand); }
+.shelf-status{
+    position:absolute; top:18px; right:18px;
+    font-family:'Montserrat',sans-serif; font-size:10px; font-weight:600;
+    background:var(--accent-sea); color:#fff; padding:3px 8px; border-radius:10px;
+}
+.shelf-title{ display:block; margin-top:10px; font-family:'Cinzel',serif; font-size:14px; color:var(--text-main); }
+
+/* ---------- Карточки коллекции: ровно 4 в ряд ---------- */
+.cards-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);   /* фиксированно 4 колонки */
+    gap: 22px;
+    padding-top: 8px;
+}
+.card-cell{ text-align:center; }
+.card-img{
+    aspect-ratio: 3/4;
+    width:100%;
+    border-radius:8px;
+    background-size:cover; background-position:center;
+    box-shadow: 0 6px 16px rgba(0,0,0,.15);
+}
+.card-img.placeholder{
+    background: #e7e2d6; color:#b9b2a2;
+    display:flex; align-items:center; justify-content:center;
+    font-size:40px; font-family:'Cinzel',serif;
+}
+.dark-mode .card-img.placeholder{ background:#1a2f3a; color:#4a5a64; }
+.card-cell.found .card-img{ outline:2px solid var(--accent-sand); outline-offset:3px; }
+.card-name{ display:block; margin-top:10px; font-family:'Cinzel',serif; font-size:15px; color:var(--accent-sea); }
+.card-tag{ display:block; font-family:'Montserrat',sans-serif; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+.card-desc{ display:block; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:13.5px; color:var(--muted); margin-top:6px; }
+.cards-pagination{ display:flex; gap:8px; justify-content:center; margin-top:20px; }
+.cards-pagination button{
+    font-family:'Montserrat',sans-serif; font-size:12px;
+    width:32px; height:32px; border-radius:50%;
+    border:1px solid var(--border-color); background:transparent; color:var(--text-main); cursor:pointer;
+    transition: all .2s;
+}
+.cards-pagination button.active{ background:var(--accent-sea); color:#fff; border-color:var(--accent-sea); }
+
+/* ---------- Ползунок прокрутки правой страницы ---------- */
+.book-right::-webkit-scrollbar{ width:10px; }
+.book-right::-webkit-scrollbar-track{ background:transparent; }
+.book-right::-webkit-scrollbar-thumb{
     background: var(--accent-sea);
-    opacity: 0.7;
-    border-radius: 5px;
+    opacity:.55;
+    border-radius: 8px;
     border: 2px solid transparent;
     background-clip: padding-box;
 }
-.book-page-right::-webkit-scrollbar-thumb:hover { background-color: var(--accent-red); }
-.dark-mode .book-page-right { scrollbar-color: var(--accent-sand) rgba(255, 255, 255, 0.05); }
-.dark-mode .book-page-right::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
-.dark-mode .book-page-right::-webkit-scrollbar-thumb { background-color: var(--accent-sand); }
-.dark-mode .book-page-right::-webkit-scrollbar-thumb:hover { background-color: var(--accent-red); }
+.book-right::-webkit-scrollbar-thumb:hover{ background: var(--accent-red); width:12px; }
+.dark-mode .book-right::-webkit-scrollbar-thumb{ background: var(--accent-sand); background-clip: padding-box; }
 
-/* ========================================= */
-/* ТЁМНАЯ ТЕМА: страницы и корешок           */
-/* ========================================= */
-.dark-mode .book-page { background: #13293b; }
-.dark-mode .book-spread::after {
-    background: linear-gradient(90deg,
-        rgba(0,0,0,0.00) 0%,
-        rgba(0,0,0,0.30) 38%,
-        rgba(0,0,0,0.45) 50%,
-        rgba(0,0,0,0.30) 62%,
-        rgba(0,0,0,0.00) 100%);
+/* ---------- Модалка «С возвращением!» ---------- */
+.welcome-overlay{
+    position:fixed; inset:0; z-index:4000;
+    background: rgba(8,14,20,.55);
+    backdrop-filter: blur(4px);
+    display:flex; align-items:center; justify-content:center;
 }
+.welcome-content{
+    background: var(--bg-paper); color:var(--text-main);
+    border-radius:14px; padding:34px 40px; max-width:420px; width:92%;
+    text-align:center; position:relative;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+    border:1px solid var(--border-color);
+}
+.welcome-icon{ font-size:40px; }
+.welcome-content h3{ margin:10px 0 8px; color:var(--accent-sea); }
+.welcome-content p{ font-family:'Cormorant Garamond',serif; font-size:17px; }
+.welcome-close{
+    position:absolute; top:10px; right:12px;
+    background:none; border:none; font-size:18px; cursor:pointer; color:var(--muted);
+}
+.welcome-close:hover{ color:var(--accent-red); }
 
-/* ========================================= */
-/* МОБИЛЬНАЯ ВЕРСИЯ: один лист без корешка   */
-/* ========================================= */
-@media (max-width: 900px) {
-    .book-spread {
-        flex-direction: column;
-        min-height: auto;
-        filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.25));
-    }
-    .book-page-left,
-    .book-page-right {
-        flex: 1 1 auto;
-        max-width: 100%;
-        width: 100%;
-        padding: 22px 18px;
-        border-radius: 0;
-        max-height: none;
-        overflow: visible;
-    }
-    .book-spread::after,
-    .book-page-left::after,
-    .book-page-right::after { display: none; }
-    .book-ornament { margin-top: 0; margin-bottom: 0; }
-    .book-page-right .toc-list {
-        grid-template-columns: 1fr;
-    }
-    .book-page-right .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
+/* ---------- Мобильная версия ---------- */
+@media (max-width: 760px){
+    .reader-page{ padding: 14px 8px 30px; }
+    .floating-controls{ top:70px; padding:6px 10px; gap:4px; flex-wrap:wrap; justify-content:center; max-width:96vw; }
+    .fc-label{ display:none; }
+    .book{ flex-direction:column; height:auto; min-height:0; margin-top:110px; }
+    .book-spine{ width:auto; height:10px; flex:none; }
+    .book-left{ width:100%; flex:none; padding:20px 16px 6px; }
+    .book-right{ overflow:visible; padding: 18px 14px 70px; }
+    .toc-columns{ flex-direction:column; }
+    .cards-grid{ grid-template-columns: repeat(2, 1fr); gap:14px; }
+    .august-decor{ max-height: 24vh; }
+    .chapter-nav{ flex-direction:column; gap:10px; }
 }
-
-/* Переключатели разделов внутри книги */
-.spread-nav {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 0 0 12px;
-}
-.spread-nav button {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 8px 18px;
-    border-radius: 20px;
-    cursor: pointer;
-    background: var(--bg-paper);
-    border: 1px solid var(--border-color);
-    color: var(--accent-sea);
-    transition: all 0.25s;
-    white-space: nowrap;
-}
-.spread-nav button:hover,
-.spread-nav button.active { background: var(--accent-sea); color: #fff; border-color: var(--accent-sea); }
-.dark-mode .spread-nav button { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
-.dark-mode .spread-nav button:hover,
-.dark-mode .spread-nav button.active { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
