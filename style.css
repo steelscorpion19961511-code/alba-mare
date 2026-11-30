@@ -10,8 +10,8 @@
     --border-color: #dcd3c0;
     --support-gold: #d4af37;
     --shop-green: #27ae60;
-}
 
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 
@@ -21,8 +21,8 @@ body {
     color: var(--text-main);
     line-height: 1.7;
     overflow-x: hidden;
-}
 
+}
 h1, h2, h3, h4, .serif { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
 .cinzel { font-family: 'Cinzel', serif; }
 
@@ -72,8 +72,8 @@ nav a.support-link:hover::after { width: 100%; }
     gap: 50px;
     overflow: hidden;
     isolation: isolate;
-}
 
+}
 .hero::before {
     content: '';
     position: absolute;
@@ -83,11 +83,9 @@ nav a.support-link:hover::after { width: 100%; }
     transform: scale(1.05);
     opacity: 0.35;
     z-index: 0;
-}
 
+}
 .hero::after {
-    content: '';
-    position: absolute;
     inset: 0;
     background: linear-gradient(
         to right,
@@ -96,10 +94,9 @@ nav a.support-link:hover::after { width: 100%; }
         rgba(245, 240, 230, 0.7) 100%
     );
     z-index: 1;
-}
 
+}
 .hero > * {
-    position: relative;
     z-index: 2;
 }
 .hero-text { flex: 1; max-width: 600px; }
@@ -213,8 +210,8 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 @media (min-width: 993px) {
     .support-card-inner { grid-template-columns: 1.2fr 0.8fr; }
     .qr-hint { display: none; }
-}
 
+}
 /* --- ПОДВАЛ --- */
 footer { background-color: #e8e2d5; padding: 40px 20px; text-align: center; border-top: 1px solid var(--border-color); }
 footer p { color: var(--text-muted); font-size: 14px; margin-bottom: 10px; }
@@ -222,7 +219,6 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 
 /* ========================================= */
 /* --- МОДАЛЬНОЕ ОКНО "СПАСИБО" И ИСКРЫ --- */
-/* ========================================= */
 .thanks-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 26, 38, 0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 5000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
 .thanks-modal-overlay.active { opacity: 1; visibility: visible; }
 .thanks-modal-content { background: var(--bg-paper); padding: 40px 30px; border-radius: 12px; text-align: center; max-width: 400px; width: 90%; border: 2px solid var(--accent-sand); box-shadow: 0 20px 50px rgba(0,0,0,0.3); transform: translateY(20px) scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
@@ -235,9 +231,7 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .dark-mode .thanks-modal-content h3 { color: var(--accent-sand); }
 .spark { position: fixed; width: 10px; height: 10px; background-color: var(--support-gold); border-radius: 50%; pointer-events: none; z-index: 5001; box-shadow: 0 0 10px var(--support-gold), 0 0 20px var(--support-gold); }
 
-/* ========================================= */
 /* --- КАРУСЕЛЬ ОТЗЫВОВ --- */
-/* ========================================= */
 .reviews-carousel-wrapper { position: relative; display: flex; align-items: center; gap: 15px; flex: 1.2; min-width: 0; }
 .reviews-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 20px 0; width: 100%; -ms-overflow-style: none; scrollbar-width: none; }
 .reviews-track::-webkit-scrollbar { display: none; }
@@ -256,9 +250,7 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .dark-mode .carousel-nav-btn { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
 .dark-mode .carousel-nav-btn:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
 
-/* ========================================= */
 /* --- ТЁМНАЯ ТЕМА --- */
-/* ========================================= */
 .dark-mode { --bg-sand: #0b1a26; --bg-paper: #112233; --text-main: #e0e0e0; --text-muted: #8899a6; --border-color: #2a3f4d; background-image: none; }
 .dark-mode header { background: rgba(17, 34, 51, 0.95); }
 .dark-mode .logo { color: var(--accent-sand); }
@@ -286,16 +278,12 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 /* REMOVED: .dark-mode .universe-section.paper — класс не используется */
 /* REMOVED: .dark-mode .universe-hero — класс не используется */
 
-/* ========================================= */
 /* --- АДАПТИВНОСТЬ --- */
-/* ========================================= */
 
-@media (min-width: 993px) {
     .reviews-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; overflow-x: visible; scroll-snap-type: none; padding: 20px 0; align-content: start; }
     .review-card { flex: none; width: 100%; scroll-snap-align: none; }
     .carousel-nav-btn { display: none; }
     .reviews-carousel-wrapper { flex: 1.2; width: 100%; }
-}
 
 /* Счётчик символов */
 .char-counter { text-align: right; font-family: 'Montserrat', sans-serif; font-size: 12px; color: var(--text-muted); margin-top: 5px; transition: color 0.3s; }
@@ -306,15 +294,12 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .header-read-btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 20px; background-color: var(--accent-red); color: white; text-decoration: none; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; border: 2px solid var(--accent-red); transition: all 0.3s ease; white-space: nowrap; }
 .header-read-btn:hover { background-color: transparent; color: var(--accent-red); }
 
-/* ========================================= */
 /* --- КАРТОЧКИ В ТЕКСТЕ (ГЛАВЫ) --- */
-/* ========================================= */
 .character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card {
     float: left; width: 220px; margin: 0 25px 15px 0;
     background: var(--bg-paper); border: 2px solid var(--accent-sand);
     border-radius: 8px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
     text-align: center; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; position: relative;
-    display: flex;
     flex-direction: column;
 }
 .artifact-inline-card { border-color: var(--accent-sea); }
@@ -328,8 +313,8 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     object-fit: contain;
     background: var(--bg-sand);
     display: block;
-}
 
+}
 .artifact-inline-card .card-icon { font-size: 80px; display: flex; align-items: center; justify-content: center; height: 220px; background: var(--bg-sand); filter: grayscale(100%); transition: filter 0.3s; }
 .artifact-inline-card:hover .card-icon { filter: grayscale(0%); }
 
@@ -338,51 +323,40 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .character-inline-card .card-hint span, .artifact-inline-card .card-hint span, .city-inline-card .card-hint span, .place-inline-card .card-hint span { animation: pulse-icon 2s infinite; display: inline-block; }
 @keyframes pulse-icon { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
 
-/* ========================================= */
 /* --- ROADMAP: ТАЙМЛАЙН «ЧТО УЖЕ ЕСТЬ И ВПЕРЕДИ» --- */
-/* ========================================= */
 .roadmap-timeline {
     --rm-accent: var(--accent-sand);
-    position: relative;
     max-width: 720px;
     margin: 40px auto 0;
     padding-left: 52px;
-    display: flex;
-    flex-direction: column;
     gap: 26px;
-}
 
+}
 .roadmap-timeline::before {
     content: "";
-    position: absolute;
     left: 18px;
     top: 12px;
     bottom: 12px;
     width: 2px;
     border-radius: 2px;
     background: linear-gradient(to bottom, var(--rm-accent) 0%, var(--border-color) 45%, var(--border-color) 100%);
-}
 
+}
 .roadmap-step { position: relative; }
 
 .step-marker {
-    position: absolute;
     left: -52px;
     top: 4px;
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
     justify-content: center;
     font-size: 15px;
     color: var(--text-muted);
-    background: var(--bg-sand);
     border: 2px solid var(--border-color);
-    z-index: 1;
     transition: color 0.3s, border-color 0.3s, background 0.3s;
-}
 
+}
 .roadmap-step.done .step-marker { color: var(--shop-green); border-color: var(--shop-green); background: rgba(39, 174, 96, 0.1); }
 
 .roadmap-step.progress .step-marker {
@@ -390,14 +364,14 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
     border-color: var(--accent-sea);
     background: rgba(42, 127, 143, 0.08);
     animation: rm-pulse 2.4s ease-out infinite;
-}
 
+}
 @keyframes rm-pulse {
     0%   { box-shadow: 0 0 0 0 rgba(42, 127, 143, 0.35); }
     70%  { box-shadow: 0 0 0 12px rgba(42, 127, 143, 0); }
     100% { box-shadow: 0 0 0 0 rgba(42, 127, 143, 0); }
-}
 
+}
 .roadmap-step.planned .step-marker { border-style: dashed; }
 
 .step-card {
@@ -413,7 +387,6 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .step-card p { color: var(--text-muted); font-size: 15px; margin: 0; }
 
 .status-badge {
-    font-family: 'Montserrat', sans-serif;
     font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -440,22 +413,21 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 
 /* --- СТРОКИ МЕТА-ИНФОРМАЦИИ НА ГЛАВНОМ ЭКРАНЕ --- */
 .hero-meta-line {
-    display: block;
-}
 
+}
 .hero-meta-line:first-child {
     margin-bottom: 10px;
-}
 
+}
 /* --- Кораблик в логотипе (общий) --- */
 .deco-ship { display: inline-block; width: 72px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)); }
 .deco-ship svg { display: block; width: 60%; height: auto; animation: deco-ship-bob 5s ease-in-out infinite; }
 @keyframes deco-ship-bob {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
   50%      { transform: translateY(-6px) rotate(2deg); }
-}
 
 /* --- ПОДДЕРЖКА: СБП, ТЕЛЕФОН, QR --- */
+}
 .sbp-btn { display: inline-block; margin: 12px 0 4px; padding: 16px 36px;
     background: var(--shop-green); color: #fff; text-decoration: none;
     font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
@@ -465,7 +437,6 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .qr-link { display: inline-block; line-height: 0; transition: transform .3s; }
 .qr-link:hover { transform: scale(1.02); }
 
-/* --- ТЁМНАЯ ТЕМА --- */
 .dark-mode .support-sep { color: #9fb3bd; }
 /* QR остаётся на белой плашке — так его читает любая камера */
 
@@ -492,9 +463,10 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .nav-toggle.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
 
 /* --- ТЁМНАЯ ТЕМА: ВСЕЛЕННАЯ --- */
-.dark-mode .universe-hero { background-color: #0b1a26; }
-.dark-mode .universe-hero::before { filter: blur(24px) brightness(.35) saturate(.8); }
-.dark-mode .universe-hero::after { background: linear-gradient(to bottom, rgba(11,26,38,.55), rgba(11,26,38,.92)); }
+.dark-mode .universe-hero {
+    background: linear-gradient(to bottom, rgba(11, 26, 38, 0.92), rgba(11, 26, 38, 0.85)),
+                url('https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1920&q=80') center/cover;
+}
 .dark-mode .universe-hero h1 { color: #f5f0e6; }
 .dark-mode .universe-hero h2, .dark-mode .universe-hero p { color: #c0c8d0; }
 .dark-mode .universe-section { background: #0e2130; color: #c0c8d0; }
@@ -541,9 +513,7 @@ footer a { color: var(--accent-sea); text-decoration: none; font-weight: 600; }
 .sbp-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 12px; font-style: italic; }
 
 /* Отступ секции книг под фиксированную шапку — только на широких экранах */
-@media (min-width: 993px) {
     #library { padding-top: 150px; }
-}
 
 /* --- Заголовок формы + звёзды в одну строку --- */
 .form-title-row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
