@@ -1,6 +1,11 @@
+/* ==========================================================
+   Альба-Маре — единый подвал сайта (footer.js)
+   Перед релизом замените две заглушки ниже: VK_URL и PRIVACY_URL
+   ========================================================== */
+
 (function () {
     var VK_URL = 'https://vk.com/ваш_адрес';   // ← замените на адрес сообщества
-    var PRIVACY_URL = 'privacy.html';           // ← замените, если страница лежит в другом месте
+    var PRIVACY_URL = 'privacy.html';           // ← замените, если страница в другом месте
     var FORMSPREE = 'https://formspree.io/f/xzerdyby';
 
     var container = document.getElementById('site-footer');
@@ -74,7 +79,7 @@
         modal.hidden = false;
         document.body.style.overflow = 'hidden';
         errorBox.hidden = true;
-        setTimeout(function () { modal.querySelector('input[name="name"]').focus(); }, 50);
+        setTimeout(function () { form.elements['name'].focus(); }, 50);
     }
     function closeModal() {
         modal.hidden = true;
@@ -94,9 +99,12 @@
         e.preventDefault();
         errorBox.hidden = true;
 
-        var name = form.name.value.trim();
-        var email = form.email.value.trim();
-        var message = form.message.value.trim();
+        // ВАЖНО: обращаемся к полям через form.elements,
+        // потому что form.name — это свойство самой формы, а не поле ввода
+        var name = form.elements['name'].value.trim();
+        var email = form.elements['email'].value.trim();
+        var message = form.elements['message'].value.trim();
+
         if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 10) {
             errorBox.textContent = 'Проверьте поля: имя от 2 символов, корректный email, сообщение от 10 символов.';
             errorBox.hidden = false;
