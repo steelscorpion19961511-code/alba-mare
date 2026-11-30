@@ -99,10 +99,10 @@
     .book-tabs { flex-wrap: wrap; gap: 6px; }
     .book-tab { padding: 8px 14px 10px; font-size: 12px; margin-top: 8px; }
     .book-tab.active { margin-top: 0; padding-top: 10px; }
-    .book-overlay-book { flex-direction: column; height: auto; max-height: none; width: 100%; }
+    .book-overlay-book { flex-direction: column; height: auto; max-height: none; width: 100%; overflow: visible; }
     .book-left { width: 100%; flex: none; padding: 20px 16px 14px; }
     .book-spine { width: auto; height: 10px; flex: none; }
-    .book-overlay-right { padding: 20px 14px 40px; }
+    .book-overlay-right { padding: 20px 14px 40px; overflow-y: visible; }
 
     /* компактное оглавление: одна колонка */
     .book-overlay-right .toc-list { grid-template-columns: 1fr; }

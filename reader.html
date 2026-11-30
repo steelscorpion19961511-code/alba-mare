@@ -26,7 +26,7 @@
     <meta name="twitter:title" content="Читать «Август Фьорд» — Альба-Маре">
     <meta name="twitter:description" content="Первая книга цикла «Свет, рождённый морем». Бесплатно и без регистрации.">
     <meta name="twitter:image" content="https://alba-mare.ru/images/og-cover.png">
-	
+
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
@@ -46,8 +46,8 @@
 
     <!-- Шапка -->
     <header id="site-header"></header>
-<script src="header.js"></script>
-	
+    <script src="header.js"></script>
+
     <!-- Панель инструментов -->
     <div class="floating-controls">
         <div class="fc-top">
@@ -81,8 +81,7 @@
     </div>
 
     <!-- Подвал -->
-    <footer id="site-footer"></footer>
-    <script src="footer.js"></script>
+    <div id="site-footer"></div>
 
     <!-- Книжный оверлей: Книги / Главы / Коллекция -->
     <div class="book-overlay" id="book-overlay" hidden>
@@ -129,7 +128,8 @@
         </div>
     </div>
 
-    <!-- Модалки -->    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
+    <!-- Модалки -->
+    <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
             <h3>С возвращением!</h3>
@@ -140,6 +140,10 @@
             </div>
         </div>
     </div>
+
+    <!-- Основной скрипт: подвал подключается один раз, отдельно -->
+    <script src="footer.js"></script>
+    <script src="header.js" defer></script>
 
     <script>
         // ==========================================
@@ -152,7 +156,7 @@
         };
 
         let currentBook = parseInt(localStorage.getItem('alba-mare-current-book') || '1');
-        if (!(currentBook in BOOKS)) currentBook = 1; // защита от устаревшего сохранения
+        if (!(currentBook in BOOKS)) currentBook = 1;
 
         // ==========================================
         // 2. СОСТОЯНИЕ
@@ -160,6 +164,7 @@
         let bookChapters = [];
         let currentChapter = 0;
         let readerFontSize = parseInt(localStorage.getItem('alba-mare-font-size') || '22');
+        let readerBold = localStorage.getItem('alba-mare-bold') === 'true';
 
         function loadSet(key) {
             try {
@@ -197,6 +202,12 @@
             currentChapter = 0;
             readChapters = loadSet('alba-mare-read-chapters-' + currentBook);
 
+            // Коллекции глобальны для цикла — перезагружаем на случай смены вкладки
+            foundArtifacts = loadSet('alba-mare-artifacts');
+            unlockedCharacters = loadSet('alba-mare-characters');
+            unlockedCities = loadSet('alba-mare-cities');
+            unlockedPlaces = loadSet('alba-mare-places');
+
             const savedChapter = localStorage.getItem(BOOKS[currentBook].progressKey);
             const startChapter = (savedChapter !== null && parseInt(savedChapter) > 0) ? parseInt(savedChapter) : 0;
 
@@ -228,7 +239,7 @@
                 document.getElementById('reader-text').innerHTML = `
                     <h1>${book.titleRu}</h1>
                     <p style="text-align:center; padding: 40px 0; font-family: 'Montserrat', sans-serif; font-size: 16px; color: var(--text-muted);">
-                        ${'Эта книга ещё в работе. Скоро здесь появятся главы.'}
+                        Эта книга ещё в работе. Скоро здесь появятся главы.
                     </p>
                     <div style="text-align: center; margin-top: 30px;">
                         <a href="index.html#support" class="btn btn-red">Поддержать проект</a>
@@ -253,9 +264,9 @@
             const bookTitle = book.titleRu;
             const chapterTitle = chapterInfo.title;
             const chapterFile = chapterInfo.file;
-            
+
             const chapterPath = `chapters/book${currentBook}/${chapterFile}`;
-            
+
             document.getElementById('reader-text').innerHTML = `
                 <h1>${bookTitle}</h1>
                 <h2>${chapterTitle}</h2>
@@ -273,19 +284,18 @@
                 `;
                 applyFontSettings();
 
-                // НОВОЕ: Автоматически скрываем старые карточки в главах и готовим их к клику
+                // Скрываем старые карточки в главах и готовим их к клику
                 document.querySelectorAll('.character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card').forEach(el => {
                     const isAlreadyOpened = el.classList.contains('opened');
                     if (!isAlreadyOpened) {
                         const img = el.querySelector('img');
                         if (img) {
                             el.dataset.image = img.getAttribute('src');
-                            img.style.display = 'none'; // Прячем старую картинку
+                            img.style.display = 'none';
                         }
                         const overlay = el.querySelector('.card-overlay');
-                        if (overlay) overlay.style.display = 'none'; // Прячем старые подписи
-                        
-                        // Добавляем текст "Нажмите, чтобы открыть"
+                        if (overlay) overlay.style.display = 'none';
+
                         if (!el.querySelector('.inline-card-closed-text')) {
                             const textDiv = document.createElement('div');
                             textDiv.className = 'inline-card-closed-text';
@@ -300,7 +310,6 @@
                     let type = el.dataset.type;
                     let id = el.dataset.id;
 
-                    // Для старых глав: достаем тип и id из onclick
                     if (!type || !id) {
                         const onclickAttr = el.getAttribute('onclick') || '';
                         const match = onclickAttr.match(/(?:unlockCharacter|collectArtifact|unlockCity|unlockPlace)\('([^']+)'/);
@@ -314,11 +323,10 @@
                             el.dataset.id = id;
                         }
                     }
-                    // Убираем onclick, чтобы не срабатывал старый код
                     if (el.hasAttribute('onclick')) {
                         el.removeAttribute('onclick');
-                        el.onclick = function() { openInlineCard(this); };
                     }
+                    el.onclick = function() { openInlineCard(this); };
 
                     if (!type || !id) return;
                     const sets = {
@@ -342,9 +350,9 @@
                     if (foundArtifacts.has(id)) el.classList.add('found');
                 });
 
-                const bookLabel = `${'Книга'} ${currentBook}`;
+                const bookLabel = `Книга ${currentBook}`;
                 document.getElementById('book-progress-top').innerText = bookLabel;
-                const chapterLabel = `${'Глава'} ${currentChapter + 1} / ${bookChapters.length}`;
+                const chapterLabel = `Глава ${currentChapter + 1} / ${bookChapters.length}`;
                 document.getElementById('chapter-indicator').innerText = chapterLabel;
                 document.getElementById('chapter-progress-top').innerText = chapterLabel;
                 document.getElementById('btn-prev').disabled = currentChapter === 0;
@@ -432,7 +440,7 @@
             const name = config.data[config.names[0]];
             const toast = document.createElement('div');
             toast.style.cssText = `position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg-paper); border: 2px solid var(--accent-sea); padding: 15px 25px; border-radius: 8px; z-index: 4000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; animation: fadeIn 0.3s ease; max-width: 90vw;`;
-            toast.innerHTML = `<div style="font-size: 24px; margin-bottom: 5px;">${config.icon}</div><div style="font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: bold; color: var(--accent-sea);">${config.labelRu}</div><div style="font-size: 15px; color: var(--text-main);">${name} ${'добавлен в Коллекцию'}</div>`;
+            toast.innerHTML = `<div style="font-size: 24px; margin-bottom: 5px;">${config.icon}</div><div style="font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: bold; color: var(--accent-sea);">${config.labelRu}</div><div style="font-size: 15px; color: var(--text-main);">${name} добавлен в Коллекцию</div>`;
             document.body.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.5s'; setTimeout(() => toast.remove(), 500); }, 3000);
         }
@@ -442,9 +450,8 @@
         // ==========================================
         function renderCollection() {
             const activeTab = document.querySelector('.tab-btn.active');
-            const tabName = activeTab
-                ? (activeTab.getAttribute('onclick').match(/'([^']+)'/) || [])[1] || 'artifacts'
-                : 'artifacts';
+            const onclickAttr = activeTab?.getAttribute('onclick') || '';
+            const tabName = (onclickAttr.match(/'([^']+)'/) || [])[1] || 'artifacts';
             switchTab(tabName, activeTab || document.querySelector('.tab-btn'));
             renderCards('artifacts');
             renderCards('characters');
@@ -463,9 +470,9 @@
         function renderCards(type) {
             const grids = {
                 artifacts:  { el: document.getElementById('artifacts-grid'),  data: artifactsData,  set: foundArtifacts,      roleRu: 'Артефакт', emptyRu: 'Продолжайте читать, чтобы найти этот артефакт.' },
-                characters: { el: document.getElementById('characters-grid'), data: charactersData, set: unlockedCharacters, roleRu: '', emptyRu: 'Продолжайте читать, чтобы встретить этого персонажа.' },
-                cities:     { el: document.getElementById('cities-grid'),     data: citiesData,     set: unlockedCities,     roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть этот город.' },
-                places:     { el: document.getElementById('places-grid'),     data: placesData,     set: unlockedPlaces,     roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть это место.' }
+                characters: { el: document.getElementById('characters-grid'), data: charactersData, set: unlockedCharacters,  roleRu: '', emptyRu: 'Продолжайте читать, чтобы встретить этого персонажа.' },
+                cities:     { el: document.getElementById('cities-grid'),     data: citiesData,     set: unlockedCities,      roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть этот город.' },
+                places:     { el: document.getElementById('places-grid'),     data: placesData,     set: unlockedPlaces,      roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть это место.' }
             };
             const cfg = grids[type];
             if (!cfg || !cfg.el) return;
@@ -499,14 +506,13 @@
                         </div>
                     `;
                 } else {
-                    // Возвращаем старое отображение закрытой карточки (с вопросом и текстом)
                     item.innerHTML = `
                         <div class="card-frame">
                             <div class="card-image"></div>
                         </div>
                         <div class="card-caption">
                             <div class="card-name">???</div>
-                            <span class="card-role">${'Неизвестно'}</span>
+                            <span class="card-role">Неизвестно</span>
                             <div class="card-quote">${emptyText}</div>
                         </div>
                     `;
@@ -540,44 +546,49 @@
                 document.getElementById('resume-modal').style.display = 'none';
             }
         }
-        function resumeReading() { const modal = document.getElementById('resume-modal'); currentChapter = parseInt(modal.dataset.chapter); modal.style.display = 'none'; renderChapter(); }
-        function startFromBeginning() { const modal = document.getElementById('resume-modal'); modal.style.display = 'none'; currentChapter = 0; renderChapter(); }
-        function changeChapter(dir) { if (currentChapter + dir >= 0 && currentChapter + dir < bookChapters.length) { currentChapter += dir; renderChapter(); hideAllPages(); } }
-        function changeFontSize(step) { readerFontSize += step; if (readerFontSize < 16) readerFontSize = 16; if (readerFontSize > 32) readerFontSize = 32; localStorage.setItem('alba-mare-font-size', readerFontSize); document.getElementById('reader-text').style.fontSize = readerFontSize + 'px'; setTimeout(updateProgressBar, 100); }
-        function updateProgressBar() { const totalHeight = document.documentElement.scrollHeight - window.innerHeight; const progressBar = document.getElementById('progress-bar'); if (totalHeight > 0) { const scrollPercentage = (window.scrollY / totalHeight) * 100; progressBar.style.width = scrollPercentage + '%'; } else { progressBar.style.width = '100%'; } }
+        function resumeReading() {
+            const modal = document.getElementById('resume-modal');
+            currentChapter = parseInt(modal.dataset.chapter);
+            modal.style.display = 'none';
+            renderChapter();
+        }
+        function startFromBeginning() {
+            const modal = document.getElementById('resume-modal');
+            modal.style.display = 'none';
+            currentChapter = 0;
+            renderChapter();
+        }
+        function changeChapter(dir) {
+            if (currentChapter + dir >= 0 && currentChapter + dir < bookChapters.length) {
+                currentChapter += dir;
+                renderChapter();
+                hideAllPages();
+            }
+        }
+        function changeFontSize(step) {
+            readerFontSize += step;
+            if (readerFontSize < 16) readerFontSize = 16;
+            if (readerFontSize > 32) readerFontSize = 32;
+            localStorage.setItem('alba-mare-font-size', readerFontSize);
+            applyFontSettings();
+            setTimeout(updateProgressBar, 100);
+        }
+        function updateProgressBar() {
+            const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progressBar = document.getElementById('progress-bar');
+            if (!progressBar) return;
+            if (totalHeight > 0) {
+                const scrollPercentage = (window.scrollY / totalHeight) * 100;
+                progressBar.style.width = scrollPercentage + '%';
+            } else {
+                progressBar.style.width = '100%';
+            }
+        }
         window.addEventListener('scroll', updateProgressBar);
-
-        function showPage(pageId) { document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active')); document.getElementById(pageId).classList.add('active'); if (pageId === 'toc-page') renderTOC(); if (pageId === 'collection-page') renderCollection(); if (pageId === 'books-page') renderBooksPage(); }
-        function hideAllPages() { document.querySelectorAll('.reader-page').forEach(page => page.classList.remove('active')); }
-
-        function renderBooksPage() {
-            document.querySelectorAll('#books-page .book-switcher-btn').forEach(btn => {
-                btn.classList.toggle('active', parseInt(btn.dataset.book) === currentBook);
-            });
-        }
-
-        function renderTOC() {
-            const list = document.getElementById('toc-list'); list.innerHTML = '';
-            bookChapters.forEach((chapter, index) => {
-                const isCurrent = index === currentChapter;
-                const isRead = readChapters.has(index);
-                const book = BOOKS[currentBook];
-                const savedChapter = localStorage.getItem(book.progressKey);
-                const isCheckpoint = (savedChapter !== null && parseInt(savedChapter) === index) || isCurrent;
-                const item = document.createElement('div'); item.className = `toc-item ${isCurrent ? 'active' : ''} ${isRead ? 'read' : ''}`;
-                item.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
-                const rawTitle = chapter.title;
-                const cleanTitle = rawTitle.replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
-                item.innerHTML = `<div class="toc-item-left"><span class="toc-number">${index + 1}.</span><span class="toc-title">${cleanTitle}</span></div><div class="toc-item-right">${isCheckpoint ? '<span class="toc-icon" title="Вы остановились здесь">⭐</span>' : ''}<span class="toc-check">✓</span></div>`;
-                list.appendChild(item);
-            });
-        }
 
         // ==========================================
         // 9. ЖИРНОСТЬ ШРИФТА
         // ==========================================
-        let readerBold = localStorage.getItem('alba-mare-bold') === 'true';
-
         function applyFontSettings() {
             const reader = document.getElementById('reader-text');
             if (!reader) return;
@@ -596,26 +607,9 @@
             applyFontSettings();
         }
 
-    // ==========================================
-        // 10. ИНИЦИАЛИЗАЦИЯ
         // ==========================================
-        window.addEventListener('load', async function() {
-
-            applyFontSettings();
-
-            const savedChapter = localStorage.getItem(BOOKS[currentBook].progressKey);
-            const startChapter = (savedChapter !== null && parseInt(savedChapter) > 0) ? parseInt(savedChapter) : 0;
-            const loaded = await loadChapterList(startChapter);
-            if (loaded && startChapter > 0) {
-                showResumeModal(startChapter);
-            }
-        });
-    </script>
-	
-<!-- Подвал единый для всех страниц: разметка в footer.js -->
-    <div id="site-footer"></div>
-    <script src="footer.js">
-        // ===== КНИЖНЫЙ ОВЕРЛЕЙ (переопределение showPage/hideAllPages) =====
+        // 10. ОВЕРЛЕЙ: ОТКРЫТИЕ / ЗАКРЫТИЕ / ВКЛАДКИ
+        // ==========================================
         const bookOverlay = document.getElementById('book-overlay');
 
         function showPage(pageId) {
@@ -635,9 +629,49 @@
         }
 
         function hideAllPages() {
+            if (!bookOverlay) return;
             bookOverlay.hidden = true;
             document.body.style.overflow = '';
         }
-</script>
+
+        function renderBooksPage() {
+            document.querySelectorAll('#books-page .book-switcher-btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.book) === currentBook);
+            });
+        }
+
+        function renderTOC() {
+            const list = document.getElementById('toc-list');
+            if (!list) return;
+            list.innerHTML = '';
+            bookChapters.forEach((chapter, index) => {
+                const isCurrent = index === currentChapter;
+                const isRead = readChapters.has(index);
+                const book = BOOKS[currentBook];
+                const savedChapter = localStorage.getItem(book.progressKey);
+                const isCheckpoint = (savedChapter !== null && parseInt(savedChapter) === index) || isCurrent;
+                const item = document.createElement('div');
+                item.className = `toc-item ${isCurrent ? 'active' : ''} ${isRead ? 'read' : ''}`;
+                item.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
+                const rawTitle = chapter.title;
+                const cleanTitle = rawTitle.replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
+                item.innerHTML = `<div class="toc-item-left"><span class="toc-number">${index + 1}.</span><span class="toc-title">${cleanTitle}</span></div><div class="toc-item-right">${isCheckpoint ? '<span class="toc-icon" title="Вы остановились здесь">⭐</span>' : ''}<span class="toc-check">✓</span></div>`;
+                list.appendChild(item);
+            });
+        }
+
+        // ==========================================
+        // 11. ИНИЦИАЛИЗАЦИЯ
+        // ==========================================
+        window.addEventListener('load', async function() {
+            applyFontSettings();
+            const savedChapter = localStorage.getItem(BOOKS[currentBook].progressKey);
+            const startChapter = (savedChapter !== null && parseInt(savedChapter) > 0) ? parseInt(savedChapter) : 0;
+            const loaded = await loadChapterList(startChapter);
+            if (loaded && startChapter > 0) {
+                showResumeModal(startChapter);
+            }
+        });
+    </script>
 </body>
 </html>
