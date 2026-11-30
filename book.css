@@ -166,3 +166,46 @@
     }
 }
 .dark-mode .book-page-left { border-bottom-color: rgba(255, 255, 255, 0.06); }
+
+/* ========================================= */
+/* КНОПКА «ВЕРНУТЬСЯ К ЧТЕНИЮ» → КРЕСТИК     */
+/* ========================================= */
+.reader-page .back-to-reading-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    transform: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-color);
+    color: var(--accent-sea);
+    font-size: 0;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+.reader-page .back-to-reading-btn span { display: none; }
+.reader-page .back-to-reading-btn::before {
+    content: '\00D7';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+.reader-page .back-to-reading-btn:hover {
+    background: var(--accent-red);
+    color: #fff;
+    border-color: var(--accent-red);
+    transform: none;
+}
+.dark-mode .reader-page .back-to-reading-btn {
+    background: #1a2f3a;
+    border-color: #2a3f4d;
+    color: var(--accent-sand);
+}
+.dark-mode .reader-page .back-to-reading-btn:hover {
+    background: var(--accent-red);
+    color: #fff;
+}
