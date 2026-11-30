@@ -100,9 +100,15 @@
     .book-tab { padding: 8px 14px 10px; font-size: 12px; margin-top: 8px; }
     .book-tab.active { margin-top: 0; padding-top: 10px; }
     .book-overlay-book { flex-direction: column; height: auto; max-height: none; width: 100%; overflow: visible; }
-    .book-left { width: 100%; flex: none; padding: 20px 16px 14px; }
+    .book-left { width: 100%; flex: none; padding: 20px 16px 14px; border-radius: 8px 8px 0 0; }
     .book-spine { width: auto; height: 10px; flex: none; }
-    .book-overlay-right { padding: 20px 14px 40px; overflow-y: visible; }
+    .book-overlay-right { padding: 20px 14px 40px; overflow-y: visible; border-radius: 0 0 8px 8px; }
+
+    /* Август на обложке: компактно на телефоне */
+    .book-left-august { max-height: 26vh; max-width: 60%; width: auto; margin-top: 12px; }
+
+    /* крестик подтягиваем к углу, чтобы не отрезался краем экрана */
+    .book-close { top: -6px; right: -4px; }
 
     /* компактное оглавление: одна колонка */
     .book-overlay-right .toc-list { grid-template-columns: 1fr; }

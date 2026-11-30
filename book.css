@@ -74,7 +74,8 @@
 .dark-mode .book-tab{ background: rgba(23,42,58,.85); color:#8fa3ae; border-color:#2a3f4d; }
 .dark-mode .book-tab.active{ background:#12222e; color: var(--accent-sand); }
 
-/* Сама книга: плотный фон, ничего не просвечивает */
+/* Сама книга: плотный фон, ничего не просвечивает.
+   overflow не ставим, чтобы крестик мог выйти за пределы книги */
 .book-overlay-book{
     position: relative;
     width: min(1240px, 96vw);
@@ -82,15 +83,14 @@
     min-height: 420px;
     display: flex;
     border-radius: 8px;
-    overflow: hidden;
     background: var(--bg-paper);
     box-shadow: 0 30px 90px rgba(0,0,0,.55);
 }
 .dark-mode .book-overlay-book{ background: #112233; }
 
-/* Красный крестик закрытия */
+/* Красный крестик закрытия: наполовину за краем книги */
 .book-close{
-    position: absolute; top: 12px; right: 12px; z-index: 6;
+    position: absolute; top: -14px; right: -14px; z-index: 6;
     width: 38px; height: 38px; border-radius: 50%;
     background: var(--accent-red); color: #fff;
     border: 2px solid rgba(255,255,255,.85);
@@ -105,6 +105,8 @@
 .book-left{
     width: 30%; flex: 0 0 30%;
     padding: 48px 24px;
+    border-radius: 8px 0 0 8px;
+    overflow: hidden;
     display:flex; flex-direction:column; align-items:center; text-align:center;
     background: linear-gradient(160deg, var(--bg-paper) 60%, var(--bg-sand));
     color: var(--text-main); box-sizing: border-box;
@@ -119,7 +121,7 @@
 .left-ornament{ font-size: 22px; color: var(--accent-sand); margin-top: 14px; }
 
 /* Правая страница оверлея */
-.book-overlay-right{ padding: 40px 44px 60px; background: var(--bg-paper); overflow-y: auto; }
+.book-overlay-right{ padding: 40px 44px 60px; background: var(--bg-paper); overflow-y: auto; border-radius: 0 8px 8px 0; }
 .dark-mode .book-overlay-right{ background: #112233; }
 .ov-section{ display: none; }
 .ov-section.active{ display: block; animation: fadeIn .3s ease; }
@@ -144,5 +146,22 @@
 /* Коллекция и книги внутри книги — без лишних отступов */
 .book-overlay-right .page-header p{ font-size: 15px; }
 .book-overlay-right .books-list{ max-width: 380px; margin-bottom: 10px; }
-.book-overlay-right .cards-grid{ gap: 14px; }
-.book-overlay-right .card-image{ min-height: 170px; }
+.book-overlay-right .cards-grid{
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+.book-overlay-right .card-image{ min-height: 150px; }
+
+/* Август на левой странице-обложке */
+.book-left-august{
+    display: block;
+    margin-top: auto;
+    max-width: 80%;
+    max-height: 38vh;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    opacity: .95;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.18));
+}
+.dark-mode .book-left-august{ opacity: .85; }
