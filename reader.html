@@ -95,6 +95,7 @@
                 <h3 class="left-title" id="overlay-book-title">Август Фьорд</h3>
                 <p class="left-subtitle">Цикл: свет, рождённый морем</p>
                 <div class="left-ornament">⚓</div>
+                <img src="images/decor/August.png" alt="Август" class="book-left-august">
             </div>
             <div class="book-spine"></div>
             <div class="book-right book-overlay-right">
@@ -228,7 +229,16 @@
                 const response = await fetch(book.listFile);
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 const data = await response.json();
-                bookChapters = data;
+
+                // Английские дубли (_en) не нужны нигде — отфильтровываем сразу при загрузке.
+                // Нумерация, оглавление и счётчик «Глава N / M» дальше работают только по русским главам.
+                const rawList = Array.isArray(data) ? data : [];
+                bookChapters = rawList.filter(ch => {
+                    const file = String(ch.file || '').toLowerCase();
+                    const cid = String(ch.id || '').toLowerCase();
+                    return !file.includes('_en') && !cid.includes('_en');
+                });
+
                 currentChapter = Math.min(startChapter, bookChapters.length - 1);
                 if (currentChapter < 0) currentChapter = 0;
                 renderChapter();
