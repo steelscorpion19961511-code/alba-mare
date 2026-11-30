@@ -477,6 +477,9 @@
             if (content) content.classList.add('active');
         }
 
+        const CARD_PAGE_SIZE = 12;
+        const cardPageState = { artifacts: 1, characters: 1, cities: 1, places: 1 };
+
         function renderCards(type) {
             const grids = {
                 artifacts:  { el: document.getElementById('artifacts-grid'),  data: artifactsData,  set: foundArtifacts,      roleRu: 'Артефакт', emptyRu: 'Продолжайте читать, чтобы найти этот артефакт.' },
@@ -489,7 +492,16 @@
             const grid = cfg.el;
             grid.innerHTML = '';
 
-            for (const id in cfg.data) {
+            // --- Пагинация: показываем по CARD_PAGE_SIZE карточек ---
+            const ids = Object.keys(cfg.data);
+            const totalPages = Math.max(1, Math.ceil(ids.length / CARD_PAGE_SIZE));
+            if (cardPageState[type] > totalPages) cardPageState[type] = totalPages;
+            if (cardPageState[type] < 1) cardPageState[type] = 1;
+            const page = cardPageState[type];
+            const startIdx = (page - 1) * CARD_PAGE_SIZE;
+            const pageIds = ids.slice(startIdx, startIdx + CARD_PAGE_SIZE);
+
+            for (const id of pageIds) {
                 const data = cfg.data[id];
                 const isOpen = cfg.set.has(id);
 
@@ -535,6 +547,45 @@
 
                 grid.appendChild(item);
             }
+
+            // --- Строки страниц 1 2 3 ... ---
+            const tabContent = grid.closest('.tab-content');
+            let pager = tabContent ? tabContent.querySelector('.cards-pager') : null;
+            if (!pager && tabContent) {
+                pager = document.createElement('div');
+                pager.className = 'cards-pager';
+                tabContent.appendChild(pager);
+            }
+            if (!pager) return;
+            pager.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '\u2039';
+            prevBtn.title = 'Предыдущая страница';
+            prevBtn.disabled = page === 1;
+            prevBtn.onclick = () => goToCardPage(type, page - 1);
+            pager.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const b = document.createElement('button');
+                b.textContent = i;
+                if (i === page) b.classList.add('active');
+                b.onclick = () => goToCardPage(type, i);
+                pager.appendChild(b);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '\u203A';
+            nextBtn.title = 'Следующая страница';
+            nextBtn.disabled = page === totalPages;
+            nextBtn.onclick = () => goToCardPage(type, page + 1);
+            pager.appendChild(nextBtn);
+        }
+
+        function goToCardPage(type, page) {
+            cardPageState[type] = page;
+            renderCards(type);
         }
 
         function openCollectionCard(type, id) {
