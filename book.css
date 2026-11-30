@@ -309,3 +309,30 @@
         gap: 12px;
     }
 }
+
+/* Переключатели разделов внутри книги */
+.spread-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 12px;
+}
+.spread-nav button {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-color);
+    color: var(--accent-sea);
+    transition: all 0.25s;
+    white-space: nowrap;
+}
+.spread-nav button:hover,
+.spread-nav button.active { background: var(--accent-sea); color: #fff; border-color: var(--accent-sea); }
+.dark-mode .spread-nav button { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
+.dark-mode .spread-nav button:hover,
+.dark-mode .spread-nav button.active { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
