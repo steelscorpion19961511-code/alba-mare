@@ -245,3 +245,36 @@
     } else fallback();
   }
 })();
+
+  // 10. КНОПКА «ПРОДОЛЖИТЬ ЧТЕНИЕ» на главной
+  (function () {
+      var btn = document.getElementById('resume-reading-btn');
+      if (!btn) return;
+      var BOOKS = {
+          1: { listFile: 'chapters/book1/list.json', progressKey: 'alba-mare-progress-1' },
+          2: { listFile: 'chapters/book2/list.json', progressKey: 'alba-mare-progress-2' },
+          3: { listFile: 'chapters/book3/list.json', progressKey: 'alba-mare-progress-3' }
+      };
+      var bookNum = parseInt(localStorage.getItem('alba-mare-current-book') || '1');
+      if (!(bookNum in BOOKS)) bookNum = 1;
+      var saved = parseInt(localStorage.getItem(BOOKS[bookNum].progressKey) || '0');
+      if (!(saved > 0)) return;   // новичок — оставляем «Читать первую книгу»
+
+      fetch(BOOKS[bookNum].listFile)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+              if (!Array.isArray(data)) return;
+              var chapters = data.filter(function (ch) {
+                  var f = String(ch.file || '').toLowerCase();
+                  var id = String(ch.id || '').toLowerCase();
+                  return f.indexOf('_en') === -1 && id.indexOf('_en') === -1;
+              });
+              if (saved >= chapters.length) saved = chapters.length - 1;
+              var ch = chapters[saved];
+              if (!ch) return;
+              var title = String(ch.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
+              btn.textContent = 'Продолжить: глава ' + (saved + 1) + ' — «' + title + '»';
+              btn.href = 'reader.html?chapter=' + saved;
+          })
+          .catch(function () { /* без сети остаётся обычная кнопка */ });
+  })();
