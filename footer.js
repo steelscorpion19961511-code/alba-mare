@@ -17,7 +17,7 @@
 
                 <!-- Одна строка: копирайт и политика по центру -->
                 <div class="footer-bottom">
-                    <span class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю. Все права на тексты и иллюстрации защищены.</span>
+                    <span class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю.</span>
                     <span class="footer-sep">·</span>
                     <a href="#" id="open-policy-btn" class="footer-policy-link">Политика конфиденциальности</a>
                 </div>
