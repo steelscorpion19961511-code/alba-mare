@@ -274,13 +274,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .hero::before { filter: blur(24px) brightness(0.35) saturate(0.8); }
 .dark-mode .hero::after { background: linear-gradient(to right, rgba(11, 26, 38, 0.92) 0%, rgba(11, 26, 38, 0.78) 50%, rgba(11, 26, 38, 0.92) 100%); }
 
-/* --- АДАПТИВНОСТЬ: КАРУСЕЛЬ ОТЗЫВОВ → GRID (до 992px) --- */
-@media (max-width: 992px) {
-    .reviews-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; overflow-x: visible; scroll-snap-type: none; padding: 20px 0; align-content: start; }
-    .review-card { flex: none; width: 100%; scroll-snap-align: none; }
-    .carousel-nav-btn { display: none; }
-    .reviews-carousel-wrapper { flex: 1.2; width: 100%; }
-}
+/* FIX: медиа-блок карусели отзывов перенесён в mobile.css */
 
 /* Счётчик символов */
 .char-counter { text-align: right; font-family: 'Montserrat', sans-serif; font-size: 12px; color: var(--text-muted); margin-top: 5px; transition: color 0.3s; }
@@ -470,9 +464,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .cycle-card { background: #1a2f3a; border-color: #2a3f4d; color: #c0c8d0; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
 .dark-mode .cycle-card h3 { color: #f5f0e6; }
 .dark-mode .cycle-card p { color: #a0b2c6; }
-.dark-mode .book-card { background: #1a2f3a; border-color: #2a3f4d; }
-.dark-mode .book-card h3 { color: #f5f0e6; }
-.dark-mode .book-card p { color: #a0b2c6; }
+/* FIX: дублирующий .dark-mode .book-card удалён — он уже описан выше в общем тёмном блоке */
 
 /* --- ЗВЁЗДОЧКИ: ФОРМА --- */
 .star-rating { display: flex; gap: 6px; align-items: center; }
@@ -495,10 +487,8 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .form-row { display: flex; gap: 20px; }
 .form-row .form-group { flex: 1; }
 
-/* --- ПАНЕЛЬ СМАЙЛИКОВ --- */
-.emoji-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.emoji-btn { background: none; border: 1px solid var(--border-color); border-radius: 8px; font-size: 20px; padding: 3px 8px; cursor: pointer; transition: transform 0.15s, border-color 0.15s; line-height: 1; }
-.emoji-btn:hover { transform: scale(1.25); border-color: var(--accent-sand); }
+/* FIX: первый дублирующий блок .emoji-bar/.emoji-btn удалён —
+   ниже оставлен только актуальный (панель-попап .emoji-popup + .emoji-btn) */
 
 .sbp-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 12px; font-style: italic; }
 
