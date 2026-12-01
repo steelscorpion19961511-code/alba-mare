@@ -13,14 +13,15 @@
         <img src="images/decor/August1.png" alt="" class="footer-character" aria-hidden="true">
 
         <div class="footer-inner">
-
             <div class="footer-grid">
-                <!-- Автор: по центру -->
-                <div class="footer-author">
-                    <div class="footer-author-name cinzel"> © 2026 Иванов&nbsp;Д.&nbsp;Ю. Все права на тексты и иллюстрации защищены. </div>
-                    <div class="footer-author-note">   <div class="footer-legal">
-                    <a href="#">Политика конфиденциальности</a>
-                    <span>Сайт не собирает персональные данные</span> </div>
+
+                <!-- Копирайт и политика: по центру -->
+                <div class="footer-bottom">
+                    <div class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю. Все права на тексты и иллюстрации защищены.</div>
+                    <div class="footer-legal">
+                        <a href="#">Политика конфиденциальности</a>
+                        <span>Сайт не собирает персональные данные</span>
+                    </div>
                 </div>
 
                 <!-- Кнопки: справа -->
@@ -33,8 +34,8 @@
                     </a>
                     <a class="author-link mail" href="#" id="open-contact-btn">Написать автору</a>
                 </div>
-            </div>
 
+            </div>
         </div>
     </footer>
 
@@ -103,10 +104,34 @@
         });
     }
 
+    // --- Отправка без редиректа: AJAX через fetch ---
     var contactForm = contactOverlay ? contactOverlay.querySelector('.contact-form') : null;
     if (contactForm) {
-        contactForm.addEventListener('submit', function () {
-            setTimeout(window.closeContactModal, 100);
+        contactForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var btn = contactForm.querySelector('button[type="submit"]');
+            var oldText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Отправляю...';
+
+            fetch(contactForm.action, {
+                method: 'POST',
+                body: new FormData(contactForm),
+                headers: { 'Accept': 'application/json' }
+            }).then(function (r) {
+                if (!r.ok) throw new Error('send error');
+                btn.textContent = 'Отправлено ✓';
+                contactForm.reset();
+                setTimeout(function () {
+                    window.closeContactModal();
+                    btn.disabled = false;
+                    btn.textContent = oldText;
+                }, 1200);
+            }).catch(function () {
+                btn.disabled = false;
+                btn.textContent = oldText;
+                alert('Не получилось отправить. Проверьте связь и попробуйте ещё раз.');
+            });
         });
     }
 })();
