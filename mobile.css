@@ -121,16 +121,21 @@
     .book-overlay-right .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
 
-/* --- ПОДВАЛ И АВГУСТ (перенесено из footer.css) --- */
+/* --- ПОДВАЛ --- */
+@media (max-width: 720px) {
+    .site-footer { padding: 40px 6% 24px; }
+    .footer-author-links {
+        align-self: center;   /* на телефонах кнопки по центру, справа тесно */
+        justify-content: center;
+    }
+}
 @media (max-width: 600px) {
     .footer-character {
         width: 120px;
         left: 4%;
         bottom: calc(100% - 40px);
     }
-    .site-footer { margin-top: 60px; padding: 30px 6% 25px; }
 }
-
 @media (max-width: 380px) {
     .footer-character {
         width: 95px;
