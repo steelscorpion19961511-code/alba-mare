@@ -20,10 +20,6 @@
     .hero { flex-direction: column; padding: 130px 6% 70px; }
     section { padding: 60px 6%; }
 
-    .support-card-inner { grid-template-columns: 1fr; }
-    .qr-side { flex-direction: column; gap: 10px; }
-    .support-qr { width: 170px !important; height: 170px !important; display: block; margin: 0 auto; }
-
     /* Отзывы: карусель → сетка (основные правила — в style.css) */
     .reviews-track { gap: 16px; }
 
@@ -64,8 +60,6 @@
 /* --- ТЕЛЕФОНЫ (до 768px) --- */
 @media (max-width: 768px) {
     section { padding: 50px 5%; }
-    .support-main { text-align: center; }
-    .sbp-btn { display: block; width: 100%; }
     .form-row { flex-direction: column; gap: 0; }
     body .character-inline-card,
     body .artifact-inline-card,
@@ -111,6 +105,23 @@
     /* компактное оглавление: одна колонка */
     .book-overlay-right .toc-list { grid-template-columns: 1fr; }
     .book-overlay-right .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
+/* --- ПОДДЕРЖКА: в столбик на телефоне --- */
+@media (max-width: 720px) {
+    .support-min {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        justify-items: center;
+    }
+    .support-qr { width: 160px; }
+    .support-info {
+        align-items: center;
+        text-align: center;
+        width: 100%;
+    }
+    .copy-box { max-width: calc(100% - 20px); }
+    .sbp-btn { display: inline-block; }
 }
 
 /* --- ПОДВАЛ --- */
