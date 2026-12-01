@@ -238,7 +238,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .reviews-carousel-wrapper { position: relative; display: flex; align-items: center; gap: 15px; flex: 1.2; min-width: 0; }
 .reviews-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 20px 0; width: 100%; -ms-overflow-style: none; scrollbar-width: none; }
 .reviews-track::-webkit-scrollbar { display: none; }
-.review-card { flex: 1 0 calc((100% - 40px) / 3); scroll-snap-align: start; background: var(--bg-paper); border: 1px solid var(--border-color); border-top: 4px solid var(--accent-sand); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.03); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.review-card { flex: 0 0 calc((100% - 40px) / 3); scroll-snap-align: start; background: var(--bg-paper); border: 1px solid var(--border-color); border-top: 4px solid var(--accent-sand); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.03); transition: transform 0.3s ease, box-shadow 0.3s ease; }
 .review-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
 .review-icon { font-size: 24px; margin-bottom: 15px; background: var(--bg-sand); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: 0 3px 8px rgba(0,0,0,0.05); }
 .review-text { font-size: 15px; font-style: italic; color: var(--text-main); flex-grow: 1; margin-bottom: 20px; line-height: 1.6; }
