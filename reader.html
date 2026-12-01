@@ -683,5 +683,24 @@
             }
         });
     </script>
+
+    <script>
+    // Панель инструментов: прячется при прокрутке вниз, возвращается при прокрутке вверх
+    (function () {
+        var fc = document.querySelector('.floating-controls');
+        if (!fc) return;
+        var lastY = window.scrollY;
+        window.addEventListener('scroll', function () {
+            var y = window.scrollY;
+            if (y > lastY + 40 && y > 200) {
+                fc.classList.add('hidden-down');
+            } else if (y < lastY - 10) {
+                fc.classList.remove('hidden-down');
+            }
+            lastY = y;
+        }, { passive: true });
+    })();
+</script>
+
 </body>
 </html>
