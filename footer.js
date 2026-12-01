@@ -17,8 +17,8 @@
             <div class="footer-grid">
                 <!-- Автор: по центру -->
                 <div class="footer-author">
-                    <div class="footer-author-name cinzel">Дмитрий Иванов</div>
-                    <div class="footer-author-note">Автор цикла «Свет, рождённый морем»</div>
+                    <div class="footer-author-name cinzel">  </div>
+                    <div class="footer-author-note">  </div>
                 </div>
 
                 <!-- Кнопки: справа -->
