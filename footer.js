@@ -23,10 +23,6 @@
 
                 <!-- Автор -->
                 <div class="footer-author">
-                    <h4>Автор</h4>
-                    <p>Вопросы о книге, иллюстрациях или найденная опечатка —
-                    пишите, я читаю всё.</p>
-
                     <div class="footer-author-links">
                         <a class="author-link vk" href="https://vk.com/" target="_blank" rel="noopener">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -34,7 +30,7 @@
                             </svg>
                             ВКонтакте
                         </a>
-                        <a class="author-link mail" href="mailto:avtor@alba-mare.ru">avtor@alba-mare.ru</a>
+                        <a class="author-link mail" href="здесб будет форма обратной связи"> здесь будет форма обратной связи</a>
                     </div>
 
                     <a class="author-page-link" href="author.html">Подробнее об авторе →</a>
