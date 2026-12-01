@@ -38,7 +38,7 @@
         <a href="universe.html">Вселенная</a>
         <a href="index.html#reviews">Отзывы</a>
         <a href="index.html#author">Автор</a>
-        <a href="index.html#support" class="support-link">Поддержать проект</a>
+        <a href="index.html#support" class="support-link">Поддержать</a>
       </nav>
       <button class="theme-toggle" id="theme-switch" onclick="toggleTheme()" role="switch" aria-checked="false" aria-label="Переключить тему" title="Переключить тему">
         <span class="theme-track">
