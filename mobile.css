@@ -126,24 +126,14 @@
 /* --- ПОДВАЛ --- */
 @media (max-width: 720px) {
     .site-footer { padding: 18px 6% 14px; }
-    /* Кнопки возвращаются из абсолютного позиционирования в поток, под строку по центру */
-    .footer-author-links {
-        position: static;
-        transform: none;
+    .footer-grid {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .footer-bottom {
         justify-content: center;
-        margin-top: 12px;
     }
-}
-@media (max-width: 600px) {
-    .footer-character {
-        width: 120px;
-        left: 4%;
-        bottom: calc(100% - 40px);
-    }
-}
-@media (max-width: 380px) {
-    .footer-character {
-        width: 95px;
-        bottom: calc(100% - 32px);
+    .footer-author-links {
+        justify-content: center;
     }
 }
