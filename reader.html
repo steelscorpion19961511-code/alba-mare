@@ -670,18 +670,23 @@
             });
         }
 
-        // ==========================================
+         // ==========================================
         // 11. ИНИЦИАЛИЗАЦИЯ
         // ==========================================
         window.addEventListener('load', async function() {
             applyFontSettings();
+            const params = new URLSearchParams(window.location.search);
+            const urlChapter = parseInt(params.get('chapter') || '-1');
             const savedChapter = localStorage.getItem(BOOKS[currentBook].progressKey);
-            const startChapter = (savedChapter !== null && parseInt(savedChapter) > 0) ? parseInt(savedChapter) : 0;
+            let startChapter = (savedChapter !== null && parseInt(savedChapter) > 0) ? parseInt(savedChapter) : 0;
+            // Явная ссылка «Продолжить чтение» с главной: открываем главу без лишнего вопроса
+            if (urlChapter > 0) startChapter = urlChapter;
             const loaded = await loadChapterList(startChapter);
-            if (loaded && startChapter > 0) {
+            if (loaded && startChapter > 0 && !(urlChapter > 0)) {
                 showResumeModal(startChapter);
             }
         });
+
     </script>
 
     <script>
