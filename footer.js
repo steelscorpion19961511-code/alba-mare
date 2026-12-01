@@ -15,13 +15,11 @@
         <div class="footer-inner">
             <div class="footer-grid">
 
-                <!-- Копирайт и политика: по центру -->
+                <!-- Одна строка: копирайт и политика по центру -->
                 <div class="footer-bottom">
-                    <div class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю. Все права на тексты и иллюстрации защищены.</div>
-                    <div class="footer-legal">
-                        <a href="#">Политика конфиденциальности</a>
-                        <span>Сайт не собирает персональные данные</span>
-                    </div>
+                    <span class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю. Все права на тексты и иллюстрации защищены.</span>
+                    <span class="footer-sep">·</span>
+                    <a href="#" id="open-policy-btn" class="footer-policy-link">Политика конфиденциальности</a>
                 </div>
 
                 <!-- Кнопки: справа -->
@@ -69,9 +67,25 @@
                 </form>
             </div>
         </div>
+    </div>
+
+    <!-- Модалка политики конфиденциальности -->
+    <div class="review-modal-overlay" id="policy-modal-overlay" hidden>
+        <div class="review-modal" style="width: min(620px, calc(100% - 40px));">
+            <button class="review-modal-close" type="button" data-close-policy title="Закрыть">✕</button>
+            <h3 class="serif" style="font-size: 26px; color: var(--accent-sea); margin-bottom: 16px;">Политика конфиденциальности</h3>
+            <div style="font-size: 15px; color: var(--text-muted); line-height: 1.7;">
+                <p style="margin-bottom: 14px;">Сайт «Альба-Маре» — личный проект автора и работает без регистрации, аккаунтов и рекламных трекеров.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Что собирается:</strong> если вы отправляете отзыв или письмо через формы сайта, я получаю указанные вами имя, email и текст сообщения. Они используются только для ответа вам и не передаются третьим лицам, не публикуются и не рассылаются.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Что не собирается:</strong> сайт не собирает персональные данные автоматически — ни историю посещений, ни данные устройств, ни местоположение. Формы обслуживает сервис Formspree, который выступает техническим посредником доставки писем.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Файлы cookie:</strong> единственные данные, которые сайт хранит в вашем браузере, — выбранная тема оформления (светлая или тёмная). Они не покидают ваш браузер.</p>
+                <p style="margin-bottom: 0;">Если хотите, чтобы ваши имя или email были удалены из переписки, напишите через форму обратной связи — сделаю это в течение нескольких дней.</p>
+            </div>
+            <button type="button" class="btn btn-red" style="width: 100%; margin-top: 22px;" data-close-policy>Понятно</button>
+        </div>
     </div>`;
 
-    // --- Логика модалки обратной связи ---
+    // --- Модалка обратной связи ---
     var contactOverlay = document.getElementById('contact-modal-overlay');
 
     window.openContactModal = function () {
@@ -101,6 +115,38 @@
         });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !contactOverlay.hidden) window.closeContactModal();
+        });
+    }
+
+    // --- Модалка политики конфиденциальности ---
+    var policyOverlay = document.getElementById('policy-modal-overlay');
+    var policyOpenBtn = document.getElementById('open-policy-btn');
+
+    function openPolicyModal() {
+        if (!policyOverlay) return;
+        policyOverlay.hidden = false;
+        document.body.style.overflow = 'hidden';
+    }
+    function closePolicyModal() {
+        if (!policyOverlay) return;
+        policyOverlay.hidden = true;
+        document.body.style.overflow = '';
+    }
+    if (policyOpenBtn) {
+        policyOpenBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            openPolicyModal();
+        });
+    }
+    if (policyOverlay) {
+        policyOverlay.addEventListener('click', function (e) {
+            if (e.target === policyOverlay) closePolicyModal();
+        });
+        policyOverlay.querySelectorAll('[data-close-policy]').forEach(function (btn) {
+            btn.addEventListener('click', closePolicyModal);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !policyOverlay.hidden) closePolicyModal();
         });
     }
 
