@@ -186,23 +186,24 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .author-text p { font-size: 17px; color: var(--text-muted); margin-bottom: 20px; }
 .quote { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-style: italic; color: var(--text-main); border-left: 3px solid var(--accent-sand); padding-left: 20px; margin: 30px 0; }
 
-/* --- ПОДДЕРЖАТЬ: минимализм без рамок --- */
+/* --- ПОДДЕРЖАТЬ: QR слева, данные справа одним столбиком --- */
 .support-section { background-color: #1a2f3a; color: #f5f0e6; text-align: center; border-top: 5px solid var(--support-gold); }
 .support-section .section-header h2 { color: var(--support-gold); }
 .support-section .section-header p { color: #a0b2c6; }
 .support-min {
-    max-width: 720px;
+    max-width: 640px;
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 56px;
+    display: flex;
     align-items: center;
+    justify-content: center;
+    gap: 48px;
 }
 .support-qr-col {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
+    flex: 0 0 auto;
 }
 .support-qr {
     width: 190px;
@@ -215,30 +216,58 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .support-info {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    text-align: left;
+    gap: 12px;
+    width: 320px;          /* фиксированная ширина столбика */
+    flex: 0 0 auto;
 }
 .support-who {
     color: #a0b2c6;
     font-size: 14px;
     letter-spacing: 0.5px;
+    text-align: left;
 }
-.copy-box { display: flex; align-items: center; justify-content: space-between; background: #06121a; padding: 10px 15px; border-radius: 4px; border: 1px dashed rgba(255,255,255,0.2); cursor: pointer; transition: background 0.3s; position: relative; max-width: 340px; }
+.copy-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 320px;          /* совпадает с шириной кнопки СБП */
+    background: #06121a;
+    padding: 10px 14px;
+    border-radius: 4px;
+    border: 1px dashed rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: background 0.3s;
+    position: relative;
+    box-sizing: border-box;
+}
 .copy-box:hover { background: #0e2130; }
-.copy-box span { font-family: monospace; font-size: 15px; color: #fff; letter-spacing: 1px; }
-.copy-box button { background: var(--support-gold); color: #000; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; transition: background 0.3s; }
+.copy-box span { font-family: monospace; font-size: 14px; color: #fff; letter-spacing: 1px; white-space: nowrap; }
+.copy-box button { background: var(--support-gold); color: #000; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; transition: background 0.3s; flex-shrink: 0; margin-left: 10px; }
 .copy-box button:hover { background: #fff; }
 .copy-tooltip { position: absolute; top: -25px; right: 0; background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .copy-tooltip.show { opacity: 1; }
+.sbp-btn {
+    display: block;
+    width: 320px;          /* совпадает с шириной копи-бокса */
+    box-sizing: border-box;
+    margin: 0;
+    padding: 14px 20px;
+    background: var(--shop-green);
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    border-radius: 6px;
+    border: 2px solid var(--shop-green);
+    transition: all .3s;
+}
+.sbp-btn:hover { background: transparent; color: var(--shop-green); }
+.sbp-note { font-size: 12px; color: #7d8f9e; line-height: 1.5; margin: 2px 0 0; font-style: italic; text-align: left; }
 .qr-link { display: inline-block; line-height: 0; transition: transform .3s; }
 .qr-link:hover { transform: scale(1.02); }
-.sbp-btn { display: inline-block; margin: 0; padding: 12px 30px;
-    background: var(--shop-green); color: #fff; text-decoration: none;
-    font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-    border-radius: 6px; border: 2px solid var(--shop-green); transition: all .3s; }
-.sbp-btn:hover { background: transparent; color: var(--shop-green); }
-.sbp-note { font-size: 12px; color: #7d8f9e; line-height: 1.5; margin-top: 4px; font-style: italic; }
 /* QR остаётся на белой плашке — так его читает любая камера */
 
 /* --- МОДАЛЬНОЕ ОКНО "СПАСИБО" И ИСКРЫ --- */
