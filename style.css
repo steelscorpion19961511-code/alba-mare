@@ -186,41 +186,61 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .author-text p { font-size: 17px; color: var(--text-muted); margin-bottom: 20px; }
 .quote { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-style: italic; color: var(--text-main); border-left: 3px solid var(--accent-sand); padding-left: 20px; margin: 30px 0; }
 
-/* --- ПОДДЕРЖАТЬ --- */
+/* --- ПОДДЕРЖАТЬ: минимализм без рамок --- */
 .support-section { background-color: #1a2f3a; color: #f5f0e6; text-align: center; border-top: 5px solid var(--support-gold); }
 .support-section .section-header h2 { color: var(--support-gold); }
 .support-section .section-header p { color: #a0b2c6; }
-.support-container { max-width: 800px; margin: 0 auto; background: rgba(255,255,255,0.05); padding: 40px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-.support-container h3 { font-size: 28px; color: var(--support-gold); margin-bottom: 15px; font-family: 'Cormorant Garamond', serif; }
-.support-container > p { font-size: 16px; color: #c0c8d0; margin-bottom: 30px; line-height: 1.6; }
-.support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 800px; margin: 0 auto; }
-.support-card { background: rgba(0,0,0,0.2); padding: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); text-align: left; transition: transform 0.3s, border-color 0.3s; width: 100%; display: flex; flex-direction: column; }
-.support-card:hover { transform: translateY(-5px); border-color: var(--support-gold); }
-.support-card h4 { color: var(--support-gold); font-size: 18px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
-.support-card p { font-size: 14px; color: #a0b2c6; margin-bottom: 15px; flex-grow: 1; }
-.copy-box { display: flex; align-items: center; justify-content: space-between; background: #06121a; padding: 10px 15px; border-radius: 4px; border: 1px dashed rgba(255,255,255,0.2); cursor: pointer; transition: background 0.3s; position: relative; }
+.support-min {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 56px;
+    align-items: center;
+}
+.support-qr-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.support-qr {
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+}
+.qr-hint { font-size: 12px; color: #7d8f9e; font-style: italic; }
+.support-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    text-align: left;
+}
+.support-who {
+    color: #a0b2c6;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+.copy-box { display: flex; align-items: center; justify-content: space-between; background: #06121a; padding: 10px 15px; border-radius: 4px; border: 1px dashed rgba(255,255,255,0.2); cursor: pointer; transition: background 0.3s; position: relative; max-width: 340px; }
 .copy-box:hover { background: #0e2130; }
 .copy-box span { font-family: monospace; font-size: 15px; color: #fff; letter-spacing: 1px; }
 .copy-box button { background: var(--support-gold); color: #000; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; transition: background 0.3s; }
 .copy-box button:hover { background: #fff; }
 .copy-tooltip { position: absolute; top: -25px; right: 0; background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .copy-tooltip.show { opacity: 1; }
-.support-card-inner { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center; }
-.support-main { display: flex; flex-direction: column; gap: 15px; }
-.bank-app-btn { background: var(--support-gold); color: #06121a; border: none; padding: 12px 18px; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; transition: background 0.3s, transform 0.3s; }
-.bank-app-btn:hover { background: #fff; transform: translateY(-2px); }
-.bank-fallback { font-size: 13px; color: #a0b2c6; line-height: 1.6; background: rgba(39, 174, 96, 0.12); border-left: 3px solid #27ae60; padding: 10px 14px; border-radius: 4px; opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.4s ease, max-height 0.4s ease; }
-.bank-fallback.show { opacity: 1; max-height: 120px; }
-.qr-hint { font-size: 12px; color: #7d8f9e; font-style: italic; }
-.qr-side { display: flex; justify-content: center; align-items: center; }
-.support-qr { width: 180px; max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
-@media (min-width: 993px) {
-    .support-card-inner { grid-template-columns: 1.2fr 0.8fr; }
-    .qr-hint { display: none; }
-}
-/* --- ПОДВАЛ: вынесен в footer.css (разметка в footer.js) --- */
+.qr-link { display: inline-block; line-height: 0; transition: transform .3s; }
+.qr-link:hover { transform: scale(1.02); }
+.sbp-btn { display: inline-block; margin: 0; padding: 12px 30px;
+    background: var(--shop-green); color: #fff; text-decoration: none;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    border-radius: 6px; border: 2px solid var(--shop-green); transition: all .3s; }
+.sbp-btn:hover { background: transparent; color: var(--shop-green); }
+.sbp-note { font-size: 12px; color: #7d8f9e; line-height: 1.5; margin-top: 4px; font-style: italic; }
+/* QR остаётся на белой плашке — так его читает любая камера */
 
-/* ========================================= */
 /* --- МОДАЛЬНОЕ ОКНО "СПАСИБО" И ИСКРЫ --- */
 .thanks-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 26, 38, 0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 5000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
 .thanks-modal-overlay.active { opacity: 1; visibility: visible; }
@@ -273,8 +293,6 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .books-section { background-color: #0e2130; box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.4), inset 0 -20px 30px -30px rgba(0,0,0,0.4); }
 .dark-mode .hero::before { filter: blur(24px) brightness(0.35) saturate(0.8); }
 .dark-mode .hero::after { background: linear-gradient(to right, rgba(11, 26, 38, 0.92) 0%, rgba(11, 26, 38, 0.78) 50%, rgba(11, 26, 38, 0.92) 100%); }
-
-/* FIX: медиа-блок карусели отзывов перенесён в mobile.css */
 
 /* Счётчик символов */
 .char-counter { text-align: right; font-family: 'Montserrat', sans-serif; font-size: 12px; color: var(--text-muted); margin-top: 5px; transition: color 0.3s; }
@@ -425,19 +443,6 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
   50%      { transform: translateY(-6px) rotate(2deg); }
 }
 
-/* --- ПОДДЕРЖКА: СБП, ТЕЛЕФОН, QR --- */
-.sbp-btn { display: inline-block; margin: 12px 0 4px; padding: 16px 36px;
-    background: var(--shop-green); color: #fff; text-decoration: none;
-    font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-    border-radius: 6px; border: 2px solid var(--shop-green); transition: all .3s; }
-.sbp-btn:hover { background: transparent; color: var(--shop-green); }
-.support-sep { margin: 18px 0 8px; color: var(--text-muted); font-size: 14px; }
-.qr-link { display: inline-block; line-height: 0; transition: transform .3s; }
-.qr-link:hover { transform: scale(1.02); }
-
-.dark-mode .support-sep { color: #9fb3bd; }
-/* QR остаётся на белой плашке — так его читает любая камера */
-
 /* --- БУРГЕР-МЕНЮ --- */
 .nav-toggle { display: none; background: transparent; border: none; cursor: pointer; padding: 6px; flex-direction: column; gap: 5px; }
 .nav-toggle span { display: block; width: 24px; height: 2.5px; background: var(--accent-sea); border-radius: 2px; transition: transform .3s, opacity .3s; }
@@ -464,7 +469,6 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .cycle-card { background: #1a2f3a; border-color: #2a3f4d; color: #c0c8d0; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
 .dark-mode .cycle-card h3 { color: #f5f0e6; }
 .dark-mode .cycle-card p { color: #a0b2c6; }
-/* FIX: дублирующий .dark-mode .book-card удалён — он уже описан выше в общем тёмном блоке */
 
 /* --- ЗВЁЗДОЧКИ: ФОРМА --- */
 .star-rating { display: flex; gap: 6px; align-items: center; }
@@ -481,16 +485,9 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 /* --- АВАРИЙНОЕ ПРЕОБНАЖЕНИЕ КОНТЕНТА: контент виден всегда, даже без скриптов --- */
 [data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
 
-/* =========================================
-   ФОРМА: ИМЯ + EMAIL В ОДНУ СТРОКУ
-   ========================================= */
+/* --- ФОРМА: ИМЯ + EMAIL В ОДНУ СТРОКУ --- */
 .form-row { display: flex; gap: 20px; }
 .form-row .form-group { flex: 1; }
-
-/* FIX: первый дублирующий блок .emoji-bar/.emoji-btn удалён —
-   ниже оставлен только актуальный (панель-попап .emoji-popup + .emoji-btn) */
-
-.sbp-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 12px; font-style: italic; }
 
 /* Отступ секции книг под фиксированную шапку — только на широких экранах */
 @media (min-width: 993px) {
@@ -541,4 +538,3 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .review-modal .form-row { gap: 16px; }
 .review-modal .form-group input,
 .review-modal .form-group textarea { width: 100%; max-width: 100%; }
-
