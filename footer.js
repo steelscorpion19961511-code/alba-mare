@@ -17,8 +17,10 @@
             <div class="footer-grid">
                 <!-- Автор: по центру -->
                 <div class="footer-author">
-                    <div class="footer-author-name cinzel">  </div>
-                    <div class="footer-author-note">  </div>
+                    <div class="footer-author-name cinzel"> © 2026 Иванов&nbsp;Д.&nbsp;Ю. Все права на тексты и иллюстрации защищены. </div>
+                    <div class="footer-author-note">   <div class="footer-legal">
+                    <a href="#">Политика конфиденциальности</a>
+                    <span>Сайт не собирает персональные данные</span> </div>
                 </div>
 
                 <!-- Кнопки: справа -->
@@ -30,15 +32,6 @@
                         ВКонтакте
                     </a>
                     <a class="author-link mail" href="#" id="open-contact-btn">Написать автору</a>
-                </div>
-            </div>
-
-            <!-- Нижняя строка: по центру -->
-            <div class="footer-bottom">
-                <div class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю. Все права на тексты и иллюстрации защищены.</div>
-                <div class="footer-legal">
-                    <a href="#">Политика конфиденциальности</a>
-                    <span>Сайт не собирает персональные данные</span>
                 </div>
             </div>
 
