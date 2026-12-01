@@ -24,7 +24,7 @@
 
                 <!-- Кнопки: справа -->
                 <div class="footer-author-links">
-                    <a class="author-link vk" href="https://vk.com/" target="_blank" rel="noopener">
+                    <a class="author-link vk" href="https://vk.com/jukero" target="_blank" rel="noopener">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M13.1 18.5c-5.3 0-8.4-3.7-8.5-9.9h2.7c.1 4.6 2.1 6.5 3.7 6.9V8.6h2.5v3.9c1.6-.2 3.2-2 3.8-3.9h2.5c-.4 2.4-2.1 4.2-3.3 4.9 1.2.6 3.1 2.2 3.8 5h-2.8c-.6-1.8-2-3.3-4-3.5v3.5h-.4z"/>
                         </svg>
