@@ -110,18 +110,17 @@
 /* --- ПОДДЕРЖКА: в столбик на телефоне --- */
 @media (max-width: 720px) {
     .support-min {
-        grid-template-columns: 1fr;
-        gap: 28px;
-        justify-items: center;
+        flex-direction: column;
+        gap: 24px;
     }
     .support-qr { width: 160px; }
     .support-info {
-        align-items: center;
-        text-align: center;
         width: 100%;
+        max-width: 320px;
+        align-items: stretch;
     }
-    .copy-box { max-width: calc(100% - 20px); }
-    .sbp-btn { display: inline-block; }
+    .copy-box, .sbp-btn { width: 100%; }
+    .support-who, .sbp-note { text-align: center; }
 }
 
 /* --- ПОДВАЛ --- */
