@@ -17,15 +17,7 @@
 
                 <!-- Бренд -->
                 <div class="footer-brand">
-                    <h3><span class="footer-anchor">⚓</span> Альба-Маре</h3>
-                    <p>«Свет, рождённый морем» — история, которую можно читать бесплатно,
-                    без регистрации и рекламы. Новые главы — по мере написания.</p>
-
                     <nav class="footer-nav" aria-label="Навигация в подвале">
-                        <a href="index.html">Главная</a>
-                        <a href="reader.html">Читалка</a>
-                        <a href="universe.html">Вселенная</a>
-                        <a href="author.html">Автор</a>
                     </nav>
                 </div>
 
