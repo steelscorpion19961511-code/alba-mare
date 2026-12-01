@@ -525,3 +525,20 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .review-modal .review-form-wrapper { position: static; padding: 0; background: transparent; border: none; box-shadow: none; }
 .dark-mode .review-modal { background: #1a2f3a; border-color: #2a3f4d; }
 .dark-mode .review-modal .review-form-wrapper { background: transparent; border: none; }
+
+/* ========= ФИНАЛЬНАЯ ПОДГОНКА МОДАЛКИ: без ползунков ========= */
+.review-modal-overlay {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.review-modal {
+    box-sizing: border-box;
+    width: min(560px, calc(100% - 40px));
+    max-width: calc(100% - 40px);
+    padding: 28px 30px;
+    overflow: visible;      /* внутреннего скролла нет — скроллится фон */
+}
+.review-modal .form-row { gap: 16px; }
+.review-modal .form-group input,
+.review-modal .form-group textarea { width: 100%; max-width: 100%; }
+
