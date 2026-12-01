@@ -178,3 +178,18 @@
         margin-bottom: 10px;
     }
 }
+
+/* ========= ПРАВКИ: ПРАВАЯ СТРАНИЦА БЕЗ ПОЛЗУНКА ========= */
+.book-overlay .book-right {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    padding-right: 28px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.book-overlay .book-right::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
