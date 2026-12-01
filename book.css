@@ -165,3 +165,16 @@
     filter: drop-shadow(0 6px 14px rgba(0,0,0,.18));
 }
 .dark-mode .book-left-august{ opacity: .85; }
+
+
+/* ========= ПРАВКИ: ОГЛАВЛЕНИЕ В 3 СТОЛБИКА (десктоп) ========= */
+@media (min-width: 993px) {
+    .toc-list {
+        columns: 3;
+        column-gap: 16px;
+    }
+    .toc-item {
+        break-inside: avoid;
+        margin-bottom: 10px;
+    }
+}
