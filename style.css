@@ -586,13 +586,13 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 }
 .next-book-teaser .btn { margin: 6px; }
 
-/* --- НЕБО: солнце днём, звёзды ночью --- */
-#sky-layer {
-    position: fixed;
+/* --- НЕБО: живёт внутри hero, под текстом, поверх вуали --- */
+.sky-layer {
+    position: absolute;
     inset: 0;
-    z-index: -1;
-    pointer-events: none;
     overflow: hidden;
+    pointer-events: none;
+    z-index: 1;              /* поверх ::after героя, под контентом (z-index: 2) */
 }
 .sky-star {
     position: absolute;
@@ -602,8 +602,8 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.7);
     animation: star-twinkle 3s ease-in-out infinite;
 }
-#sky-layer.night .sky-star { display: block; }
-#sky-layer.day .sky-star { display: none; }
+.sky-layer.night .sky-star { display: block; }
+.sky-layer.day .sky-star { display: none; }
 
 @keyframes star-twinkle {
     0%, 100% { opacity: 0.1; transform: scale(0.8); }
@@ -612,7 +612,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 
 .sky-sun {
     position: absolute;
-    top: 130px;              /* ниже шапки */
+    top: 60px;
     right: 8%;
     width: 90px;
     height: 90px;
@@ -621,16 +621,17 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     box-shadow: 0 0 60px 30px rgba(247, 208, 112, 0.25);
     animation: sun-pulse 6s ease-in-out infinite;
 }
-#sky-layer.day .sky-sun { display: block; }
-#sky-layer.night .sky-sun { display: none; }
+.sky-layer.day .sky-sun { display: block; }
+.sky-layer.night .sky-sun { display: none; }
 
 @keyframes sun-pulse {
     0%, 100% { box-shadow: 0 0 60px 30px rgba(247, 208, 112, 0.22); }
     50%      { box-shadow: 0 0 80px 44px rgba(247, 208, 112, 0.34); }
 }
 
-/* уважение к тем, кому движение мешает */
 @media (prefers-reduced-motion: reduce) {
     .sky-star, .sky-sun { animation: none; }
-    .sky-star { opacity: 0.6; }
+    .sky-layer.day .sky-star { opacity: 0; }
+    .sky-layer.night .sky-star { opacity: 0.6; }
 }
+
