@@ -40,6 +40,12 @@
     body .cycle-card { padding: 28px 22px; }
     body .cycle-card h3 { font-size: 24px; }
     body .universe-quote p { font-size: 20px; }
+
+    /* FIX: карусель отзывов → grid (перенесено из style.css) */
+    .reviews-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; overflow-x: visible; scroll-snap-type: none; padding: 20px 0; align-content: start; }
+    .review-card { flex: none; width: 100%; scroll-snap-align: none; }
+    .carousel-nav-btn { display: none; }
+    .reviews-carousel-wrapper { flex: 1.2; width: 100%; }
 }
 
 /* --- ПАНЕЛЬ ЧИТАЛКИ: вниз экрана (до 992px) --- */
