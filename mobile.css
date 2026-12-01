@@ -24,10 +24,8 @@
     .qr-side { flex-direction: column; gap: 10px; }
     .support-qr { width: 170px !important; height: 170px !important; display: block; margin: 0 auto; }
 
-    .reviews-container { flex-direction: column; gap: 40px; }
-    .reviews-carousel-wrapper { width: 100%; flex: none; }
+    /* Отзывы: карусель → сетка (основные правила — в style.css) */
     .reviews-track { gap: 16px; }
-    .review-card { flex: 0 0 85%; }
 
     .author-container { flex-direction: column; gap: 30px; text-align: center; }
     .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
@@ -40,12 +38,6 @@
     body .cycle-card { padding: 28px 22px; }
     body .cycle-card h3 { font-size: 24px; }
     body .universe-quote p { font-size: 20px; }
-
-    /* FIX: карусель отзывов → grid (перенесено из style.css) */
-    .reviews-track { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; overflow-x: visible; scroll-snap-type: none; padding: 20px 0; align-content: start; }
-    .review-card { flex: none; width: 100%; scroll-snap-align: none; }
-    .carousel-nav-btn { display: none; }
-    .reviews-carousel-wrapper { flex: 1.2; width: 100%; }
 }
 
 /* --- ПАНЕЛЬ ЧИТАЛКИ: вниз экрана (до 992px) --- */
@@ -123,10 +115,13 @@
 
 /* --- ПОДВАЛ --- */
 @media (max-width: 720px) {
-    .site-footer { padding: 40px 6% 24px; }
+    .site-footer { padding: 18px 6% 14px; }
+    /* Кнопки возвращаются из абсолютного позиционирования в поток, под строку по центру */
     .footer-author-links {
-        align-self: center;   /* на телефонах кнопки по центру, справа тесно */
+        position: static;
+        transform: none;
         justify-content: center;
+        margin-top: 12px;
     }
 }
 @media (max-width: 600px) {
