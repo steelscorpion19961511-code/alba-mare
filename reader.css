@@ -291,3 +291,13 @@
 html { background-color: var(--bg-sand); }
 body { background-color: var(--bg-sand); padding-bottom: 0; }
 .dark-mode, html.dark-mode { background-color: #0e2130; }
+
+/* ========= ПАНЕЛЬ ИНСТРУМЕНТОВ: прячется при чтении вниз ========= */
+.floating-controls {
+    transition: transform .35s ease, opacity .35s ease;
+}
+.floating-controls.hidden-down {
+    transform: translateY(-16px);
+    opacity: 0;
+    pointer-events: none;
+}
