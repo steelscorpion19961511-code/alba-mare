@@ -270,8 +270,9 @@
     <script src="js/sky.js"></script>
     <script src="js/particles.js"></script>
 
+   
     <script>
-    // --- Карусель отзывов: один отзыв за раз, листаем стрелками и свайпом ---
+    // --- Карусель отзывов: фиксированная зона + «Читать дальше…» ---
     (function () {
         var track = document.getElementById('reviews-track');
         var counter = document.getElementById('reviews-counter');
@@ -296,48 +297,40 @@
         function go(dir) {
             track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
         }
+
+        // Коротким отзывам кнопка не нужна — добавляем только там, где текст подрезан
+        function enhance() {
+            var cards = track.querySelectorAll('.review-card');
+            for (var i = 0; i < cards.length; i++) {
+                (function (card) {
+                    var text = card.querySelector('.review-text');
+                    if (!text || card.querySelector('.review-more')) return;
+                    requestAnimationFrame(function () {
+                        if (text.scrollHeight <= text.clientHeight + 2) return;
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'review-more';
+                        btn.textContent = 'Читать дальше…';
+                        btn.addEventListener('click', function () {
+                            card.classList.toggle('review-expanded');
+                            btn.textContent = card.classList.contains('review-expanded') ? 'Свернуть' : 'Читать дальше…';
+                        });
+                        var author = card.querySelector('.review-author');
+                        card.insertBefore(btn, author || null);
+                    });
+                })(cards[i]);
+            }
+        }
+
         if (prev) prev.addEventListener('click', function () { go(-1); });
         if (next) next.addEventListener('click', function () { go(1); });
         track.addEventListener('scroll', update, { passive: true });
-        window.addEventListener('resize', update);
-        new MutationObserver(update).observe(track, { childList: true });
+        window.addEventListener('resize', function () { update(); enhance(); });
+        new MutationObserver(function () { update(); enhance(); }).observe(track, { childList: true });
         update();
+        enhance();
     })();
-    </script>
-
-    <script>
-        // --- Модалка отзыва: открытие и закрытие ---
-        var reviewModalOverlay = document.getElementById('review-modal-overlay');
-        var openReviewBtn = document.getElementById('open-review-btn');
-
-        function openReviewModal() {
-            if (!reviewModalOverlay) return;
-            reviewModalOverlay.hidden = false;
-            document.body.style.overflow = 'hidden';
-        }
-        function closeReviewModal() {
-            if (!reviewModalOverlay) return;
-            reviewModalOverlay.hidden = true;
-            document.body.style.overflow = '';
-        }
-        if (openReviewBtn) openReviewBtn.addEventListener('click', openReviewModal);
-        if (reviewModalOverlay) {
-            reviewModalOverlay.addEventListener('click', function (e) {
-                if (e.target === reviewModalOverlay) closeReviewModal();
-            });
-        }
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && reviewModalOverlay && !reviewModalOverlay.hidden) closeReviewModal();
-        });
-
-        // После отправки формы модалка отзыва закрывается сама
-        var reviewForm = document.querySelector('.review-form');
-        if (reviewForm) {
-            reviewForm.addEventListener('submit', function () {
-                setTimeout(closeReviewModal, 100);
-            });
-        }
-    </script>
+</script>
 
 </body>
 </html>
