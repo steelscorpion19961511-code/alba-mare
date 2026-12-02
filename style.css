@@ -798,3 +798,76 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     background: linear-gradient(180deg, transparent, #112233 55%);
 }
 
+/* ============================================================
+   ЕДИНЫЙ КНОПОЧНЫЙ СТИЛЬ: кожаная обложка с золотым тиснением
+   ============================================================ */
+
+.btn,
+.header-read-btn,
+.sbp-btn,
+.author-link.vk {
+    position: relative;
+    color: #fff;
+    background: linear-gradient(160deg, #2f8a99, #206474);
+    border: 2px solid var(--support-gold);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .18),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 10px 24px rgba(20, 60, 70, .3);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+    overflow: visible;
+}
+.btn-red,
+.header-read-btn {
+    background: linear-gradient(160deg, #a63a3a, #8f2f2f);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .18),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 10px 24px rgba(120, 30, 30, .3);
+}
+.btn-green {
+    background: linear-gradient(160deg, #2aa564, #1e7a47);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .18),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 10px 24px rgba(20, 80, 45, .3);
+}
+/* золотой внутренний контур — как на кнопке «Написать отзыв» */
+.btn::before,
+.btn-red::before,
+.btn-green::before,
+.header-read-btn::before,
+.sbp-btn::before,
+.author-link.vk::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(212, 175, 55, .5);
+    border-radius: 2px;
+    pointer-events: none;
+}
+/* hover: приподнимаемся и подсвечиваем золотом, цвет кожи сохраняем */
+.btn:hover,
+.btn-red:hover,
+.btn-green:hover,
+.header-read-btn:hover,
+.sbp-btn:hover,
+.author-link.vk:hover {
+    color: #fff;
+    background-color: transparent; /* гасим старое «обесцвечивание» */
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .25),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 14px 30px rgba(0, 0, 0, .3),
+        0 0 22px rgba(212, 175, 55, .28);
+}
+
+/* --- Тёмная тема: кожа чуть глубже, тиснение то же --- */
+.dark-mode .btn          { background: linear-gradient(160deg, #256d7a, #1b525e); }
+.dark-mode .btn-red,
+.dark-mode .header-read-btn { background: linear-gradient(160deg, #8a2f2f, #6e2424); }
+.dark-mode .btn-green    { background: linear-gradient(160deg, #23854f, #175e36); }
+.dark-mode .author-link.vk { background: linear-gradient(160deg, #2f8a99, #206474); color: #fff; }
+.dark-mode .author-link.vk:hover { background: linear-gradient(160deg, #3396a6, #2a7f8f); color: #fff; }
