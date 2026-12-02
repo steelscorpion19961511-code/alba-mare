@@ -263,7 +263,36 @@
     <script src="footer.js"></script>
     <script src="sky.js"></script>
     <script src="particles.js"></script>
-    
+    <script>
+    // --- Счётчик «Отзыв N из N» ---
+    (function () {
+        var right = document.querySelector('.reviews-right');
+        var track = document.getElementById('reviews-track');
+        var counter = document.getElementById('reviews-counter');
+        if (!right || !track || !counter) return;
+
+        var cards = [];
+        function refresh() {
+            cards = Array.prototype.slice.call(track.querySelectorAll('.review-card'));
+            update();
+        }
+        function update() {
+            if (!cards.length) { counter.textContent = ''; return; }
+            // эталон: точка на треть высоты видимой области
+            var ref = right.getBoundingClientRect().top + right.clientHeight * 0.3;
+            var idx = 1;
+            for (var i = 0; i < cards.length; i++) {
+                if (cards[i].getBoundingClientRect().top <= ref) idx = i + 1;
+            }
+            counter.textContent = 'Отзыв ' + idx + ' из ' + cards.length;
+        }
+        right.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        refresh();
+        new MutationObserver(refresh).observe(track, { childList: true });
+    })();
+</script>
+
     <script>
         // --- Модалка отзыва: открытие и закрытие ---
         var reviewModalOverlay = document.getElementById('review-modal-overlay');
