@@ -125,7 +125,7 @@
         </div>
     </section>
 
-    <!-- Секция отзывов: книжный разворот. Слева — Август и кнопка, справа — отзывы -->
+    <!-- Секция отзывов: книжный разворот. Слева — Август и кнопка, справа — карусель отзывов -->
     <section id="reviews" class="reviews-section">
         <div class="section-header" data-aos="fade-up">
             <h2 class="serif">Отзывы читателей</h2>
@@ -141,7 +141,11 @@
             <div class="reviews-spine"></div>
             <div class="reviews-right">
                 <div class="reviews-track" id="reviews-track"></div>
-                <div class="reviews-counter" id="reviews-counter"></div>
+                <div class="reviews-nav">
+                    <button class="carousel-nav-btn" id="reviews-prev" type="button" aria-label="Предыдущий отзыв">←</button>
+                    <div class="reviews-counter" id="reviews-counter"></div>
+                    <button class="carousel-nav-btn" id="reviews-next" type="button" aria-label="Следующий отзыв">→</button>
+                </div>
             </div>
         </div>
     </section>
@@ -262,32 +266,37 @@
     <script src="js/particles.js"></script>
 
     <script>
-    // --- Счётчик «Отзыв N из N» ---
+    // --- Карусель отзывов: один отзыв за раз, листаем стрелками и свайпом ---
     (function () {
-        var right = document.querySelector('.reviews-right');
         var track = document.getElementById('reviews-track');
         var counter = document.getElementById('reviews-counter');
-        if (!right || !track || !counter) return;
+        var prev = document.getElementById('reviews-prev');
+        var next = document.getElementById('reviews-next');
+        if (!track) return;
 
-        var cards = [];
-        function refresh() {
-            cards = Array.prototype.slice.call(track.querySelectorAll('.review-card'));
-            update();
+        function cardsCount() {
+            return track.querySelectorAll('.review-card').length;
+        }
+        function currentIndex() {
+            var n = cardsCount();
+            if (!n) return 0;
+            return Math.min(n, Math.round(track.scrollLeft / track.clientWidth) + 1);
         }
         function update() {
-            if (!cards.length) { counter.textContent = ''; return; }
-            // эталон: точка на трети высоты видимой области
-            var ref = right.getBoundingClientRect().top + right.clientHeight * 0.3;
-            var idx = 1;
-            for (var i = 0; i < cards.length; i++) {
-                if (cards[i].getBoundingClientRect().top <= ref) idx = i + 1;
-            }
-            counter.textContent = 'Отзыв ' + idx + ' из ' + cards.length;
+            var n = cardsCount();
+            if (counter) counter.textContent = n ? 'Отзыв ' + currentIndex() + ' из ' + n : '';
+            if (prev) prev.disabled = currentIndex() <= 1;
+            if (next) next.disabled = currentIndex() >= n;
         }
-        right.addEventListener('scroll', update, { passive: true });
+        function go(dir) {
+            track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
+        }
+        if (prev) prev.addEventListener('click', function () { go(-1); });
+        if (next) next.addEventListener('click', function () { go(1); });
+        track.addEventListener('scroll', update, { passive: true });
         window.addEventListener('resize', update);
-        refresh();
-        new MutationObserver(refresh).observe(track, { childList: true });
+        new MutationObserver(update).observe(track, { childList: true });
+        update();
     })();
     </script>
 
