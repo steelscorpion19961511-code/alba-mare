@@ -137,3 +137,14 @@
         justify-content: center;
     }
 }
+
+/* --- АВГУСТ В ФУТЕРЕ: уменьшаем на телефоне --- */
+@media (max-width: 768px) {
+    .footer-august,
+    .august-figure,
+    .site-footer img[src*="august"] {
+        width: 120px !important;
+        height: auto !important;
+        max-width: 40vw !important;
+    }
+}
