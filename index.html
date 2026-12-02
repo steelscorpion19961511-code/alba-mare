@@ -215,7 +215,7 @@
     <!-- Модалка отзыва -->
     <div class="review-modal-overlay" id="review-modal-overlay" hidden>
         <div class="review-modal">
-            <button class="review-modal-close" type="button" onclick="closeReviewModal()" title="Закрыть">✕</button>
+            <button class="review-modal-close" type="button" title="Закрыть">✕</button>
             <div class="review-form-wrapper">
                 <form action="https://formspree.io/f/xzerdyby" method="POST" class="review-form">
                     <div class="form-title-row">
@@ -241,11 +241,12 @@
                     </div>
                     <div class="form-group">
                         <label>Ваш отзыв:</label>
-                        <div class="emoji-picker">
+                        <!-- Заглушки, чтобы старый код эмодзи в main.js не падал; визуально эмодзи убраны -->
+                        <div class="emoji-picker" hidden style="display:none;">
                             <div class="emoji-popup" id="emoji-popup"></div>
                         </div>
                         <textarea name="message" required rows="6" placeholder="Поделитесь впечатлениями о книге. Ваше мнение очень важно!" minlength="15" maxlength="1000" id="review-message"></textarea>
-                        <button type="button" class="emoji-toggle" id="emoji-toggle" title="Добавить смайлик">😊</button>
+                        <button type="button" class="emoji-toggle" id="emoji-toggle" hidden style="display:none;">😊</button>
                         <div class="char-counter" id="char-counter">0 / 1000</div>
                     </div>
                     <button type="submit" class="btn btn-red" style="width: 100%;">Отправить отзыв</button>
@@ -253,7 +254,6 @@
             </div>
         </div>
     </div>
-
 
     <!-- Модалка «Спасибо» -->
     <div class="thanks-modal-overlay" id="thanks-modal">
@@ -271,19 +271,110 @@
     <script src="js/sky.js"></script>
     <script src="js/particles.js"></script>
 
-   
     <script>
-    // --- Карусель отзывов: фиксированная зона + «Читать дальше…» ---
     (function () {
+        // ---------- МОДАЛКА ОТЗЫВА ----------
+        var overlay = document.getElementById('review-modal-overlay');
+        var thanksModal = document.getElementById('thanks-modal');
+        var form = overlay ? overlay.querySelector('.review-form') : null;
+        var counter = document.getElementById('char-counter');
+        var message = document.getElementById('review-message');
+
+        function openReview() {
+            if (!overlay) return;
+            overlay.hidden = false;
+            document.body.style.overflow = 'hidden';
+        }
+        function closeReview() {
+            if (!overlay) return;
+            overlay.hidden = true;
+            document.body.style.overflow = '';
+        }
+        function showThanks() {
+            if (!thanksModal) return;
+            thanksModal.style.display = 'flex';
+        }
+        // кнопка «Отлично» в модалке «Спасибо»
+        window.closeThanksModal = window.closeThanksModal || function () {
+            if (thanksModal) thanksModal.style.display = 'none';
+        };
+
+        // открытие/закрытие через делегирование — перерисовки не страшны
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('#open-review-btn')) { openReview(); return; }
+            if (e.target.closest('.review-modal-close')) { closeReview(); return; }
+            if (overlay && !overlay.hidden && e.target === overlay) closeReview();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeReview();
+        });
+
+        // ---------- ЗВЁЗДЫ ----------
+        var starBox = document.getElementById('star-rating');
+        if (starBox) {
+            var stars = starBox.querySelectorAll('.star');
+            stars.forEach(function (s) {
+                s.addEventListener('click', function () {
+                    var v = s.getAttribute('data-value');
+                    var hidden = document.getElementById('rating-value');
+                    if (hidden) hidden.value = v;
+                    stars.forEach(function (x) {
+                        x.style.color = (parseInt(x.getAttribute('data-value'), 10) <= parseInt(v, 10)) ? '#d4af37' : '';
+                    });
+                });
+            });
+        }
+
+        // ---------- СЧЁТЧИК СИМВОЛОВ ----------
+        if (message && counter) {
+            message.addEventListener('input', function () {
+                counter.textContent = message.value.length + ' / 1000';
+            });
+        }
+
+        // ---------- ОТПРАВКА ФОРМЫ ----------
+        // Захват на документе: перехватываем ДО main.js, чтобы не было двойной отправки
+        document.addEventListener('submit', function (e) {
+            if (!e.target.closest || !e.target.closest('.review-form')) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var btn = e.target.querySelector('button[type="submit"]');
+            if (btn) { btn.disabled = true; btn.textContent = 'Отправляем…'; }
+
+            fetch(e.target.action, {
+                method: 'POST',
+                body: new FormData(e.target),
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(function (resp) {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                closeReview();
+                showThanks();
+                if (form) form.reset();
+                if (counter) counter.textContent = '0 / 1000';
+                if (starBox) {
+                    var hidden = document.getElementById('rating-value');
+                    if (hidden) hidden.value = '';
+                    starBox.querySelectorAll('.star').forEach(function (x) { x.style.color = ''; });
+                }
+            })
+            .catch(function () {
+                alert('Не удалось отправить отзыв. Проверьте интернет и попробуйте ещё раз.');
+            })
+            .finally(function () {
+                if (btn) { btn.disabled = false; btn.textContent = 'Отправить отзыв'; }
+            });
+        }, true);
+
+        // ---------- КАРУСЕЛЬ ОТЗЫВОВ ----------
         var track = document.getElementById('reviews-track');
-        var counter = document.getElementById('reviews-counter');
+        var counterEl = document.getElementById('reviews-counter');
         var prev = document.getElementById('reviews-prev');
         var next = document.getElementById('reviews-next');
         if (!track) return;
 
-        function cardsCount() {
-            return track.querySelectorAll('.review-card').length;
-        }
+        function cardsCount() { return track.querySelectorAll('.review-card').length; }
         function currentIndex() {
             var n = cardsCount();
             if (!n) return 0;
@@ -291,15 +382,12 @@
         }
         function update() {
             var n = cardsCount();
-            if (counter) counter.textContent = n ? 'Отзыв ' + currentIndex() + ' из ' + n : '';
+            if (counterEl) counterEl.textContent = n ? 'Отзыв ' + currentIndex() + ' из ' + n : '';
             if (prev) prev.disabled = currentIndex() <= 1;
             if (next) next.disabled = currentIndex() >= n;
         }
-        function go(dir) {
-            track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
-        }
+        function go(dir) { track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' }); }
 
-        // Коротким отзывам кнопка не нужна — добавляем только там, где текст подрезан
         function enhance() {
             var cards = track.querySelectorAll('.review-card');
             for (var i = 0; i < cards.length; i++) {
@@ -308,16 +396,16 @@
                     if (!text || card.querySelector('.review-more')) return;
                     requestAnimationFrame(function () {
                         if (text.scrollHeight <= text.clientHeight + 2) return;
-                        var btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.className = 'review-more';
-                        btn.textContent = 'Читать дальше…';
-                        btn.addEventListener('click', function () {
+                        var btn2 = document.createElement('button');
+                        btn2.type = 'button';
+                        btn2.className = 'review-more';
+                        btn2.textContent = 'Читать дальше…';
+                        btn2.addEventListener('click', function () {
                             card.classList.toggle('review-expanded');
-                            btn.textContent = card.classList.contains('review-expanded') ? 'Свернуть' : 'Читать дальше…';
+                            btn2.textContent = card.classList.contains('review-expanded') ? 'Свернуть' : 'Читать дальше…';
                         });
                         var author = card.querySelector('.review-author');
-                        card.insertBefore(btn, author || null);
+                        card.insertBefore(btn2, author || null);
                     });
                 })(cards[i]);
             }
@@ -331,7 +419,7 @@
         update();
         enhance();
     })();
-</script>
+    </script>
 
 </body>
 </html>
