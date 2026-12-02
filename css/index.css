@@ -55,7 +55,7 @@
 .hero-grid-img { width: 100%; height: 360px; object-fit: cover; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 6px solid var(--bg-paper); transition: transform 0.3s ease, box-shadow 0.3s ease; }
 .hero-grid-img:hover { transform: scale(1.03); box-shadow: 0 15px 35px rgba(0,0,0,0.35); }
 
-/* --- КНИГИ: книжная полка --- */
+/* --- КНИГИ: спокойный фон --- */
 .books-section {
     border: none;
     background-color: #eee9df;
@@ -222,17 +222,10 @@
 .dark-mode .hero-free-note { background: rgba(42, 127, 143, 0.15); color: #c0c8d0; }
 .dark-mode .hero-grid-img { border-color: #112233; }
 
-/* --- ТЁМНАЯ ТЕМА: книжная полка и карточки --- */
+/* --- ТЁМНАЯ ТЕМА: секция книг и карточки --- */
 .dark-mode .books-section {
-    background:
-        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.30) 0 2px, rgba(0, 0, 0, 0) 2px 9px),
-        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.40) 0 2px, rgba(0, 0, 0, 0) 2px 72px),
-        linear-gradient(180deg, #13242f, #0b1a26);
+    background-color: #0e2130;
     box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.4), inset 0 -20px 30px -30px rgba(0,0,0,0.4);
-}
-.dark-mode .books-container::after {
-    background: linear-gradient(180deg, #5a4327, #3f2f1b 55%, #2c2013);
-    box-shadow: 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 .dark-mode .book-card {
     background: linear-gradient(160deg, #12222e 55%, #0e2130);
