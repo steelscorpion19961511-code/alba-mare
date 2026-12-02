@@ -3,6 +3,20 @@
    Подключается ПОСЛЕДНИМ: style.css → reader.css → footer.css → book.css → mobile.css
    ===================================================== */
 
+/* --- ТЁМНАЯ ТЕМА: фон секций отзывов и автора (ПК + телефон) --- */
+.dark-mode .reviews-section,
+.dark-mode .author-section {
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)) !important;
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.dark-mode .review-card,
+.dark-mode .reviews-track > div {
+    background: rgba(18, 40, 55, .8) !important;
+    border: 1px solid rgba(255,255,255,.08);
+}
+
 /* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
 @media (max-width: 992px) {
     header { padding: 12px 4%; }
@@ -170,7 +184,7 @@
         gap: 14px;
         -webkit-overflow-scrolling: touch;
         padding: 0 4% 12px;
-        scroll-padding: 0 4%;
+        scroll-padding-left: 4%;
     }
 
     .hero-image-grid .hero-grid-img {
@@ -179,7 +193,7 @@
         height: auto !important;
         object-fit: contain !important;
         border-radius: 10px;
-        scroll-snap-align: center;
+        scroll-snap-align: start;
     }
 }
 
@@ -192,14 +206,14 @@
         gap: 14px !important;
         -webkit-overflow-scrolling: touch;
         padding: 4px 5% 12px;
-        scroll-padding: 0 5%;
+        scroll-padding-left: 5%;
     }
 
     /* width задан инлайново в HTML — перебиваем с !important */
     .books-container .book-card {
         flex: 0 0 82% !important;
         width: 82% !important;
-        scroll-snap-align: center;
+        scroll-snap-align: start;
     }
 
     .books-container .book-cover {
@@ -216,11 +230,11 @@
         gap: 14px !important;
         -webkit-overflow-scrolling: touch;
         padding: 4px 5% 12px;
-        scroll-padding: 0 5%;
+        scroll-padding-left: 5%;
     }
 
     .cycle-grid .cycle-card {
         flex: 0 0 85%;
-        scroll-snap-align: center;
+        scroll-snap-align: start;
     }
 }
