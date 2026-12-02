@@ -117,16 +117,6 @@
 .books-note { text-align: center; margin-top: 60px; padding: 0 20px; }
 .books-quote { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: var(--text-muted); max-width: 720px; margin: 0 auto 30px; line-height: 1.7; }
 
-/* Отступ секции книг под фиксированную шапку — только на широких экранах.
-   Полка-брус на телефоне не нужна: там карточки едут каруселью */
-@media (min-width: 993px) {
-    #library { padding-top: 150px; }
-}
-@media (max-width: 768px) {
-    .books-container { padding-bottom: 0; }
-    .books-container::after { display: none; }
-}
-
 /* --- ОТЗЫВЫ: базовые элементы карточек --- */
 .reviews-track { display: flex; width: 100%; -ms-overflow-style: none; scrollbar-width: none; }
 .reviews-track::-webkit-scrollbar { display: none; }
