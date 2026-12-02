@@ -151,16 +151,16 @@
     }
 }
 
-/* --- АВГУСТ В ФУТЕРЕ: уменьшаем на телефоне --- */
+/* --- АВГУСТ В ФУТЕРЕ: на телефоне компактно, справа --- */
 @media (max-width: 768px) {
-    .footer-august,
-    .august-figure,
-    .site-footer img[src*="august"] {
-        width: 120px !important;
-        height: auto !important;
-        max-width: 40vw !important;
+    .footer-character {
+        width: 120px;
+        left: auto;
+        right: 5%;
+        bottom: calc(100% - 55px);
     }
 }
+
 
 /* --- МОДАЛКА ПОЛИТИКИ: на телефоне скроллится внутри --- */
 @media (max-width: 768px) {
