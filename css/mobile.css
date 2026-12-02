@@ -34,8 +34,13 @@
     .hero { flex-direction: column; padding: 130px 6% 70px; }
     section { padding: 60px 6%; }
 
-    .author-container { flex-direction: column; gap: 30px; text-align: center; }
-    .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
+    /* «Об авторе»: разворот в столбик, внутри листа — компактнее */
+    .author-container { flex-direction: column; gap: 30px; text-align: center; padding: 44px 32px; }
+    .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; width: min(260px, 80%); }
+    .author-image { height: auto; aspect-ratio: 3 / 4; }
+    .author-text h2 { font-size: 30px; }
+    .quote { font-size: 20px; text-align: left; }
+    .quote::before { font-size: 52px; top: -10px; }
 
     body .universe-hero { padding: 130px 5% 60px; }
     body .universe-hero h1 { font-size: 42px; }
@@ -75,7 +80,7 @@
     body .artifact-inline-card,
     body .city-inline-card,
     body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
-    body .author-text h2 { font-size: 32px; }
+    body .author-text h2 { font-size: 26px; }
 }
 
 /* --- КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ --- */
@@ -117,16 +122,17 @@
     .book-overlay-right .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
 
-/* --- ПОДДЕРЖКА: в столбик на телефоне --- */
+/* --- ПОДДЕРЖКА: в столбик на телефоне, лист компактнее --- */
 @media (max-width: 720px) {
     .support-min {
         flex-direction: column;
-        gap: 24px;
+        gap: 22px;
+        padding: 22px 18px;
     }
-    .support-qr { width: 160px; }
+    .support-qr { width: 140px; }
     .support-info {
         width: 100%;
-        max-width: 320px;
+        max-width: 300px;
         align-items: stretch;
     }
     .copy-box, .sbp-btn { width: 100%; }
@@ -280,4 +286,12 @@
         width: 44px;
         height: 44px; /* чуть крупнее — удобнее попадать пальцем */
     }
+}
+
+/* --- АВТОР: на узких экранах лист ещё теснее --- */
+@media (max-width: 768px) {
+    .author-container { padding: 30px 18px; gap: 22px; }
+    .author-image-wrapper { width: min(220px, 75%); }
+    .author-text p { font-size: 17px; line-height: 1.7; }
+    .quote { font-size: 18px; }
 }
