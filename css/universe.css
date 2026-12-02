@@ -40,6 +40,40 @@
 .universe-section.alt { background-color: #eee9df; }
 .universe-section.paper { background-color: var(--bg-paper); }
 
+/* --- БИБЛИОТЕКА: книжная полка --- */
+#library {
+    padding: 100px 10%;
+    background:
+        repeating-linear-gradient(90deg, rgba(107, 74, 48, 0.10) 0 2px, rgba(107, 74, 48, 0) 2px 9px),
+        repeating-linear-gradient(180deg, rgba(93, 64, 38, 0.14) 0 2px, rgba(93, 64, 38, 0) 2px 72px),
+        linear-gradient(180deg, #ecdfc6, #e0cfae);
+    box-shadow: inset 0 24px 40px -34px rgba(0,0,0,0.35), inset 0 -24px 40px -34px rgba(0,0,0,0.35);
+}
+@media (min-width: 769px) {
+    #library .books-container { position: relative; padding-bottom: 46px; }
+    #library .books-container::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 14px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #b98d55, #9a6f42 55%, #7c5633);
+        box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+}
+.dark-mode #library {
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.30) 0 2px, rgba(0, 0, 0, 0) 2px 9px),
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.40) 0 2px, rgba(0, 0, 0, 0) 2px 72px),
+        linear-gradient(180deg, #13242f, #0b1a26);
+}
+.dark-mode #library .books-container::after {
+    background: linear-gradient(180deg, #5a4327, #3f2f1b 55%, #2c2013);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
 /* --- ТРИ ЦИКЛА --- */
 .cycle-grid {
     max-width: 1100px;
