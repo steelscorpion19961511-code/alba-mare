@@ -141,3 +141,45 @@
 }
 .dark-mode .footer-policy-link { color: #8aa0b5; border-bottom-color: #2a3f4d; }
 .dark-mode .footer-policy-link:hover { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
+
+/* --- «Написать автору»: единый кожаный стиль --- */
+.author-link.mail {
+    position: relative;
+    color: #fff;
+    background: linear-gradient(160deg, #2f8a99, #206474);
+    border: 2px solid var(--support-gold);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .18),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 10px 24px rgba(20, 60, 70, .3);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+}
+.author-link.mail::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(212, 175, 55, .5);
+    border-radius: 2px;
+    pointer-events: none;
+}
+.author-link.mail:hover {
+    color: #fff;
+    border-color: var(--support-gold);
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .25),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 14px 30px rgba(0, 0, 0, .3),
+        0 0 22px rgba(212, 175, 55, .28);
+}
+
+/* --- Тёмная тема: кожа чуть глубже --- */
+.dark-mode .author-link.mail {
+    background: linear-gradient(160deg, #256d7a, #1b525e);
+    border-color: var(--support-gold);
+}
+.dark-mode .author-link.mail:hover {
+    color: #fff;
+}
+
