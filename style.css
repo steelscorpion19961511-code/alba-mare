@@ -585,3 +585,18 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     margin-bottom: 18px;
 }
 .next-book-teaser .btn { margin: 6px; }
+
+/* --- ТЁМНАЯ ТЕМА: фон секций отзывов и автора --- */
+.dark-mode .reviews-section,
+.dark-mode .author-section {
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)) !important;
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.dark-mode .review-card,
+.dark-mode .reviews-track > div {
+    background: rgba(18, 40, 55, .8) !important;
+    border: 1px solid rgba(255,255,255,.08);
+}
+
