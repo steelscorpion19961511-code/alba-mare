@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вселенная Альба-Маре</title>
+    <meta name="description" content="«Альба-Маре» — это не трилогия, а мир. Приквелы о других героях, новый цикл «Наследие Фьорда» и карта вселенной.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Вселенная Альба-Маре — не трилогия, а мир">
+    <meta property="og:description" content="Приквелы о других героях, новый цикл «Наследие Фьорда» и карта мира. «Альба-Маре» — это не три книги, это вселенная.">
+    <meta property="og:image" content="https://alba-mare.ru/images/og-universe.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://alba-mare.ru/universe.html">
+    <meta property="og:site_name" content="Альба-Маре">
+    <meta property="og:locale" content="ru_RU">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Вселенная Альба-Маре">
+    <meta name="twitter:description" content="Приквелы, новые циклы и карта мира. «Альба-Маре» — это не трилогия, это мир.">
+    <meta name="twitter:image" content="https://alba-mare.ru/images/og-cover.png">
+
+    <!-- Шрифты и анимации -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Стили: база → компоненты → страница → подвал/мобилка -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/universe.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/mobile.css">
+
+    <!-- Тема до отрисовки (без мигания) -->
+    <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){var d=document.documentElement;d.classList.add('dark-mode');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark-mode');});}}catch(e){}})();</script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="images/favicon/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon/web-app-manifest-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/favicon/web-app-manifest-512x512.png">
+    <link rel="shortcut icon" href="images/favicon/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/favicon/apple-touch-icon.png">
+</head>
+<body>
+
+    <!-- Кнопка "Наверх" -->
+    <button id="scrollToTopBtn" class="scroll-to-top" title="Вернуться наверх" aria-label="Вернуться наверх">
+        <svg viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
+    </button>
+
+    <!-- Шапка -->
+    <header id="site-header"></header>
+    <script src="js/header.js"></script>
+
+    <!-- Заголовок страницы -->
+    <div class="universe-hero">
+        <div class="hero-subtitle">Мир, который растёт</div>
+        <h1 class="cinzel">Вселенная Альба-Маре</h1>
+        <p class="subtitle">Не трилогия. Мир.</p>
+        <p>
+            «Альба-Маре» — это не три книги с точкой в конце. Это вселенная с прошлым, настоящим и будущим. У каждого героя — своя дорога, у каждой дороги — своя песня. Здесь есть место и для истории Августа, и для тех, кто шёл рядом, и для тех, кто придёт после.
+        </p>
+    </div>
+
+    <!-- Циклы -->
+    <section class="universe-section paper">
+        <div class="section-header" data-aos="fade-up">
+            <h2 class="serif">Три ветки одной вселенной</h2>
+            <p>Каждая — самостоятельная история. Вместе — единый мир.</p>
+        </div>
+
+        <div class="cycle-grid">
+            <!-- Основной цикл -->
+            <div class="cycle-card main" data-aos="fade-up">
+                <div class="cycle-badge">Основной цикл</div>
+                <span class="cycle-icon"></span>
+                <h3>Август Фьорд</h3>
+                <span class="cycle-status">2 из 3 книг уже доступны</span>
+                <p>
+                    История юного стражника, потерявшего дом и нашедшего себя в музыке. От Альба-Маре до северных фьордов — путь, который начинается с потери и ведёт к обретению.
+                </p>
+                <a href="reader.html" class="btn-small">Читать первую книгу →</a>
+            </div>
+
+            <!-- Приквелы -->
+            <div class="cycle-card prequel" data-aos="fade-up" data-aos-delay="100">
+                <div class="cycle-badge">Приквелы</div>
+                <span class="cycle-icon"></span>
+                <h3>Другие герои</h3>
+                <span class="cycle-status">Отдельные книги · в планах</span>
+                <p>
+                    Истории тех, кто шёл рядом с Августом: торговец Маттео, странница Мира, северный охотник Эйнар. Каждый — полноценная книга в том же мире, пересекающаяся с судьбой Августа и открывающая новые грани вселенной.
+                </p>
+            </div>
+
+            <!-- Новый цикл -->
+            <div class="cycle-card newcycle" data-aos="fade-up" data-aos-delay="200">
+                <div class="cycle-badge">Новый цикл</div>
+                <span class="cycle-icon"></span>
+                <h3>Наследие Фьорда</h3>
+                <span class="cycle-status">Новая история · в разработке</span>
+                <p>
+                    Дочь Августа выросла на его песнях и рассказах о дальних берегах. Она отправляется в путь не потому, что потеряла дом — а потому, что хочет увидеть мир, о котором пел отец. Не поиск себя. Исследование мира. Новый цикл, новая героиня, новая дорога — в том же мире.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Библиотека -->
+    <section id="library">
+        <div class="section-header" data-aos="fade-up">
+            <h2 class="serif">Библиотека</h2>
+            <p>Все истории вселенной Альба-Маре в одном месте</p>
+        </div>
+
+        <div class="books-container" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 30px; justify-content: center;">
+            <!-- Книга 1 -->
+            <div class="book-card" data-aos="fade-up" data-aos-delay="100" style="width: min(320px, 100%);">
+                <img src="images/cover.png" alt="August Fjord" class="book-cover">
+                <span class="book-status">Доступна</span>
+                <h3>Август Фьорд</h3>
+                <p>Первая книга цикла. История о музыке, потере и обретении дома.</p>
+            </div>
+
+            <!-- Книга 2 -->
+            <div class="book-card" data-aos="fade-up" data-aos-delay="200" style="width: min(320px, 100%);">
+                <img src="images/cover2.png" alt="East Wind" class="book-cover">
+                <span class="book-status">Доступна</span>
+                <h3>Восточный ветер</h3>
+                <p>Вторая книга цикла. Продолжение истории Августа.</p>
+            </div>
+
+            <!-- Книга 3 -->
+            <div class="book-card" data-aos="fade-up" data-aos-delay="300" style="width: min(320px, 100%);">
+                <img src="images/cover3.png" alt="Where the Cold is Born" class="book-cover">
+                <span class="book-status coming">Скоро</span>
+                <h3>Там, где рождается холод</h3>
+                <p>Третья книга цикла. Завершение истории.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Цитата -->
+    <section class="universe-section paper">
+        <div class="universe-quote" data-aos="zoom-in">
+            <p>
+                «Альба-Маре» — это не трилогия. Это мир. У него есть прошлое, настоящее и будущее — и в каждом времени есть те, чьи истории стоит рассказать.
+            </p>
+        </div>
+    </section>
+
+    <!-- Подвал единый для всех страниц: разметка в footer.js -->
+    <div id="site-footer"></div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="js/sky.js"></script>
+    <script src="js/particles.js"></script>
+</body>
+</html>
