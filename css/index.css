@@ -55,23 +55,91 @@
 .hero-grid-img { width: 100%; height: 360px; object-fit: cover; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 6px solid var(--bg-paper); transition: transform 0.3s ease, box-shadow 0.3s ease; }
 .hero-grid-img:hover { transform: scale(1.03); box-shadow: 0 15px 35px rgba(0,0,0,0.35); }
 
-/* --- КНИГИ --- */
-.books-section { border: none; background-color: #eee9df; box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.1), inset 0 -20px 30px -30px rgba(0,0,0,0.1); }
-.books-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; max-width: 1100px; margin: 0 auto; }
-.book-card { background: var(--bg-paper); border: 1px solid var(--border-color); border-radius: 4px; padding: 30px 20px; text-align: center; transition: box-shadow 0.3s; width: 300px; display: flex; flex-direction: column; }
-.book-card:hover { box-shadow: 0 15px 30px rgba(43, 50, 56, 0.1); }
-.book-cover { width: 100%; max-width: 220px; height: auto; border-radius: 2px; box-shadow: 5px 5px 15px rgba(0,0,0,0.1); margin-bottom: 25px; align-self: center; }
-.book-card h3 { font-size: 26px; color: var(--text-main); margin-bottom: 10px; }
-.book-status { display: inline-block; padding: 3px 10px; background-color: rgba(179, 57, 57, 0.1); color: var(--accent-red); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; margin-bottom: 15px; font-weight: 600; align-self: center; }
+/* --- КНИГИ: книжная полка --- */
+.books-section {
+    border: none;
+    background:
+        repeating-linear-gradient(90deg, rgba(107, 74, 48, 0.10) 0 2px, rgba(107, 74, 48, 0) 2px 9px),
+        repeating-linear-gradient(180deg, rgba(93, 64, 38, 0.14) 0 2px, rgba(93, 64, 38, 0) 2px 72px),
+        linear-gradient(180deg, #ecdfc6, #e0cfae);
+    box-shadow: inset 0 24px 40px -34px rgba(0,0,0,0.35), inset 0 -24px 40px -34px rgba(0,0,0,0.35);
+}
+.books-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; max-width: 1100px; margin: 0 auto; position: relative; padding-bottom: 46px; }
+.books-container::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #b98d55, #9a6f42 55%, #7c5633);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+/* --- Карточка книги: «страница из книги», как у отзывов --- */
+.book-card {
+    background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 44px 28px 30px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    width: 300px;
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .25),
+        inset 0 0 40px rgba(194, 154, 91, .06),
+        0 18px 50px rgba(0, 0, 0, .18);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+.book-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .35),
+        inset 0 0 40px rgba(194, 154, 91, .09),
+        0 24px 55px rgba(0, 0, 0, .25);
+}
+/* красная закладка-флажок — как у отзывов */
+.book-card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: 26px;
+    width: 16px;
+    height: 34px;
+    background: var(--accent-red);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    opacity: .85;
+}
+.book-cover { width: 100%; max-width: 220px; height: auto; display: block; border-radius: 2px; box-shadow: 5px 6px 18px rgba(0,0,0,.28); margin: 0 auto 22px; align-self: center; }
+.book-status { display: inline-block; padding: 3px 12px; background-color: rgba(179, 57, 57, 0.1); color: var(--accent-red); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; margin-bottom: 16px; font-weight: 600; align-self: center; font-family: 'Montserrat', sans-serif; }
 .book-status.coming { background-color: rgba(42, 127, 143, 0.1); color: var(--accent-sea); }
-.book-card p { color: var(--text-muted); font-size: 15px; margin-bottom: 25px; flex-grow: 1; }
+.book-card h3 { font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 1px; color: var(--accent-sea); margin-bottom: 10px; }
+.book-card p { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; flex-grow: 1; }
+/* тонкий разделитель внизу карточки, как под отзывом */
+.book-card::after {
+    content: '';
+    display: block;
+    align-self: center;
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(194, 154, 91, .6), transparent);
+}
 .placeholder-cover { width: 100%; max-width: 220px; height: 330px; background: var(--bg-sand); border: 2px dashed var(--border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; border-radius: 2px; color: var(--text-muted); font-style: italic; }
 .books-note { text-align: center; margin-top: 60px; padding: 0 20px; }
 .books-quote { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: var(--text-muted); max-width: 720px; margin: 0 auto 30px; line-height: 1.7; }
 
-/* Отступ секции книг под фиксированную шапку — только на широких экранах */
+/* Отступ секции книг под фиксированную шапку — только на широких экранах.
+   Полка-брус на телефоне не нужна: там карточки едут каруселью */
 @media (min-width: 993px) {
     #library { padding-top: 150px; }
+}
+@media (max-width: 768px) {
+    .books-container { padding-bottom: 0; }
+    .books-container::after { display: none; }
 }
 
 /* --- ОТЗЫВЫ: базовые элементы карточек --- */
@@ -179,10 +247,39 @@
 .dark-mode .hero-free-note { background: rgba(42, 127, 143, 0.15); color: #c0c8d0; }
 .dark-mode .hero-grid-img { border-color: #112233; }
 
-/* --- ТЁМНАЯ ТЕМА: секция книг --- */
+/* --- ТЁМНАЯ ТЕМА: книжная полка и карточки --- */
 .dark-mode .books-section {
-    background-color: #0e2130;
+    background:
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.30) 0 2px, rgba(0, 0, 0, 0) 2px 9px),
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.40) 0 2px, rgba(0, 0, 0, 0) 2px 72px),
+        linear-gradient(180deg, #13242f, #0b1a26);
     box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.4), inset 0 -20px 30px -30px rgba(0,0,0,0.4);
+}
+.dark-mode .books-container::after {
+    background: linear-gradient(180deg, #5a4327, #3f2f1b 55%, #2c2013);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.dark-mode .book-card {
+    background: linear-gradient(160deg, #12222e 55%, #0e2130);
+    border-color: #2a3f4d;
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .18),
+        inset 0 0 40px rgba(0, 0, 0, .35),
+        0 18px 50px rgba(0, 0, 0, .45);
+}
+.dark-mode .book-card:hover {
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .3),
+        inset 0 0 40px rgba(0, 0, 0, .4),
+        0 24px 55px rgba(0, 0, 0, .55);
+}
+.dark-mode .book-card h3 { color: var(--accent-sand); }
+.dark-mode .book-card p { color: #a0b2c6; }
+.dark-mode .book-status { background-color: rgba(212, 175, 55, 0.15); color: var(--accent-sand); }
+.dark-mode .book-status.coming { background-color: rgba(42, 127, 143, 0.2); color: #c0c8d0; }
+.dark-mode .book-cover { box-shadow: 5px 6px 20px rgba(0,0,0,.55); }
+.dark-mode .book-card::after {
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .4), transparent);
 }
 
 /* --- ОТЗЫВЫ: книжный разворот — Август слева, карусель справа --- */
