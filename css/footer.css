@@ -140,3 +140,15 @@
 .dark-mode .author-link:hover { color: #fff; filter: brightness(1.12); }
 .dark-mode .footer-policy-link { color: #8aa0b5; border-bottom-color: #2a3f4d; }
 .dark-mode .footer-policy-link:hover { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
+
+/* --- Выравнивание кнопок подвала: одинаковая высота и вертикальный центр --- */
+.author-link.vk,
+.author-link.mail {
+    height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+}
+
