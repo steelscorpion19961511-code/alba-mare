@@ -112,7 +112,7 @@ nav a.support-link:hover::after { width: 100%; }
 .hero h2 { font-size: 32px; color: var(--accent-red); font-weight: 400; margin-bottom: 25px; }
 .hero p { font-size: 17px; color: var(--text-muted); margin-bottom: 40px; }
 .hero-description { font-size: 16px; color: var(--text-muted); line-height: 1.8; margin-bottom: 10px; }
-.hero-description p { margin-bottom: 15px; }
+.hero-description p { font-size: 16px; margin-bottom: 15px; }
 .hero-meta { font-family: 'Montserrat', sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent-sea); font-weight: 600; line-height: 1.6; padding: 12px 0; margin-bottom: 10px; border-top: 1px solid rgba(194, 154, 91, 0.3); border-bottom: 1px solid rgba(194, 154, 91, 0.3); }
 .hero-free-note { font-family: 'Montserrat', sans-serif; font-size: 15px; color: var(--text-muted); line-height: 1.7; margin-bottom: 30px; padding: 18px 22px; background: rgba(42, 127, 143, 0.08); border-left: 4px solid var(--accent-sea); border-radius: 6px; }
 
@@ -186,7 +186,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .author-text p { font-size: 17px; color: var(--text-muted); margin-bottom: 20px; }
 .quote { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-style: italic; color: var(--text-main); border-left: 3px solid var(--accent-sand); padding-left: 20px; margin: 30px 0; }
 
-/* --- ПОДДЕРЖАТЬ: QR слева, данные справа одним столбиком --- */
+/* --- ПОДДЕРЖАТЬ: QR слева, данные справа --- */
 .support-section { background-color: #1a2f3a; color: #f5f0e6; text-align: center; border-top: 5px solid var(--support-gold); }
 .support-section .section-header h2 { color: var(--support-gold); }
 .support-section .section-header p { color: #a0b2c6; }
@@ -197,6 +197,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     align-items: center;
     justify-content: center;
     gap: 48px;
+    flex-wrap: wrap;
 }
 .support-qr-col {
     display: flex;
@@ -217,8 +218,9 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: 320px;          /* фиксированная ширина столбика */
-    flex: 0 0 auto;
+    width: 100%;
+    max-width: 320px;
+    flex: 0 1 auto;
 }
 .support-who {
     color: #a0b2c6;
@@ -230,7 +232,8 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 320px;          /* совпадает с шириной кнопки СБП */
+    width: 100%;
+    max-width: 320px;
     background: #06121a;
     padding: 10px 14px;
     border-radius: 4px;
@@ -242,33 +245,8 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 }
 .copy-box:hover { background: #0e2130; }
 .copy-box span { font-family: monospace; font-size: 14px; color: #fff; letter-spacing: 1px; white-space: nowrap; }
-.copy-box button { background: var(--support-gold); color: #000; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; transition: background 0.3s; flex-shrink: 0; margin-left: 10px; }
-.copy-box button:hover { background: #fff; }
 .copy-tooltip { position: absolute; top: -25px; right: 0; background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .copy-tooltip.show { opacity: 1; }
-.sbp-btn {
-    display: block;
-    width: 320px;          /* совпадает с шириной копи-бокса */
-    box-sizing: border-box;
-    margin: 0;
-    padding: 14px 20px;
-    background: var(--shop-green);
-    color: #fff;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-align: center;
-    border-radius: 6px;
-    border: 2px solid var(--shop-green);
-    transition: all .3s;
-}
-.sbp-btn:hover { background: transparent; color: var(--shop-green); }
-.sbp-note { font-size: 12px; color: #7d8f9e; line-height: 1.5; margin: 2px 0 0; font-style: italic; text-align: left; }
-.qr-link { display: inline-block; line-height: 0; transition: transform .3s; }
-.qr-link:hover { transform: scale(1.02); }
-/* QR остаётся на белой плашке — так его читает любая камера */
 
 /* --- МОДАЛЬНОЕ ОКНО "СПАСИБО" И ИСКРЫ --- */
 .thanks-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 26, 38, 0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 5000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
@@ -303,7 +281,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .carousel-nav-btn:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
 
 /* --- ТЁМНАЯ ТЕМА --- */
-.dark-mode { --bg-sand: #0b1a26; --bg-paper: #112233; --text-main: #e0e0e0; --text-muted: #8899a6; --border-color: #2a3f4d; background-image: none; }
+.dark-mode { --bg-sand: #0b1a26; --bg-paper: #112233; --text-main: #e0e0e0; --text-muted: #8899a6; --border-color: #2a3f4d; }
 .dark-mode header { background: rgba(17, 34, 51, 0.95); }
 .dark-mode .logo { color: var(--accent-sand); }
 .dark-mode .logo:hover { color: var(--accent-red); }
@@ -459,12 +437,7 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .status-badge.dev { color: #d4a3e0; border-color: rgba(212, 163, 224, 0.4); background: rgba(212, 163, 224, 0.08); }
 .dark-mode .status-badge.done { color: #7fd48a; border-color: rgba(127, 212, 138, 0.4); background: rgba(127, 212, 138, 0.08); }
 
-/* --- СТРОКИ МЕТА-ИНФОРМАЦИИ НА ГЛАВНОМ ЭКРАНЕ --- */
-.hero-meta-line:first-child {
-    margin-bottom: 10px;
-}
-
-/* --- Кораблик в логотипе (общий) --- */
+/* --- Кораблик в логотипе (общий). SVG меньше контейнера — так задумано --- */
 .deco-ship { display: inline-block; width: 72px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25)); }
 .deco-ship svg { display: block; width: 60%; height: auto; animation: deco-ship-bob 5s ease-in-out infinite; }
 @keyframes deco-ship-bob {
@@ -511,9 +484,6 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .review-stars .star { color: #d9cfae; line-height: 1; }
 .review-stars .star.filled { color: #f5b301; }
 
-/* --- АВАРИЙНОЕ ПРЕОБНАЖЕНИЕ КОНТЕНТА: контент виден всегда, даже без скриптов --- */
-[data-aos] { opacity: 1 !important; transform: none !important; transition: none !important; }
-
 /* --- ФОРМА: ИМЯ + EMAIL В ОДНУ СТРОКУ --- */
 .form-row { display: flex; gap: 20px; }
 .form-row .form-group { flex: 1; }
@@ -542,31 +512,29 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 /* --- КНОПКА «НАПИСАТЬ ОТЗЫВ» --- */
 .reviews-open-wrap { text-align: center; margin-top: 35px; }
 
-/* --- МОДАЛКА ОТЗЫВА --- */
-.review-modal-overlay { position: fixed; inset: 0; z-index: 5000; background: rgba(11, 26, 38, 0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+/* --- МОДАЛКА ОТЗЫВА (объединённое определение) --- */
+.review-modal-overlay { position: fixed; inset: 0; z-index: 5000; background: rgba(11, 26, 38, 0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; overflow-x: hidden; overflow-y: auto; }
 .review-modal-overlay[hidden] { display: none !important; }
-.review-modal { position: relative; background: var(--bg-paper); border: 2px solid var(--accent-sand); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.4); width: min(560px, 100%); max-height: 90vh; overflow-y: auto; padding: 40px; }
-.review-modal-close { position: absolute; top: -14px; right: -14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-red); color: #fff; border: 2px solid rgba(255,255,255,.85); font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .2s, background .2s; }
-.review-modal-close:hover { transform: scale(1.1); background: #9c3320; }
-.review-modal .review-form-wrapper { position: static; padding: 0; background: transparent; border: none; box-shadow: none; }
-.dark-mode .review-modal { background: #1a2f3a; border-color: #2a3f4d; }
-.dark-mode .review-modal .review-form-wrapper { background: transparent; border: none; }
-
-/* ========= ФИНАЛЬНАЯ ПОДГОНКА МОДАЛКИ: без ползунков ========= */
-.review-modal-overlay {
-    overflow-x: hidden;
-    overflow-y: auto;
-}
 .review-modal {
+    position: relative;
     box-sizing: border-box;
+    background: var(--bg-paper);
+    border: 2px solid var(--accent-sand);
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
     width: min(560px, calc(100% - 40px));
     max-width: calc(100% - 40px);
     padding: 28px 30px;
-    overflow: visible;      /* внутреннего скролла нет — скроллится фон */
+    overflow: visible;
 }
+.review-modal-close { position: absolute; top: -14px; right: -14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-red); color: #fff; border: 2px solid rgba(255,255,255,.85); font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .2s, background .2s; }
+.review-modal-close:hover { transform: scale(1.1); background: #9c3320; }
+.review-modal .review-form-wrapper { position: static; padding: 0; background: transparent; border: none; box-shadow: none; }
 .review-modal .form-row { gap: 16px; }
 .review-modal .form-group input,
 .review-modal .form-group textarea { width: 100%; max-width: 100%; }
+.dark-mode .review-modal { background: #1a2f3a; border-color: #2a3f4d; }
+.dark-mode .review-modal .review-form-wrapper { background: transparent; border: none; }
 
 /* --- ТИЗЕР СЛЕДУЮЩЕЙ КНИГИ В КОНЦЕ ГЛАВЫ --- */
 .next-book-teaser {
@@ -586,17 +554,16 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 }
 .next-book-teaser .btn { margin: 6px; }
 
-/* --- ТЁМНАЯ ТЕМА: фон секций отзывов и автора --- */
+/* --- ТЁМНАЯ ТЕМА: фон секций отзывов и автора (без !important) --- */
 .dark-mode .reviews-section,
 .dark-mode .author-section {
-    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
     border-top: 1px solid rgba(255,255,255,.08);
     border-bottom: 1px solid rgba(255,255,255,.08);
 }
 
 .dark-mode .review-card,
 .dark-mode .reviews-track > div {
-    background: rgba(18, 40, 55, .8) !important;
+    background: rgba(18, 40, 55, .8);
     border: 1px solid rgba(255,255,255,.08);
 }
-
