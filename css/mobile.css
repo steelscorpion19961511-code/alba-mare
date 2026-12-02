@@ -1,6 +1,6 @@
 /* =====================================================
    MOBILE.CSS — все адаптивные правила сайта «Альба-Маре»
-   Подключается ПОСЛЕДНИМ: style.css → reader.css → footer.css → book.css → mobile.css
+   Подключается ПОСЛЕДНИМ: base.css → components.css → index.css → reader.css → footer.css → book.css → mobile.css
    ===================================================== */
 
 /* --- ТЁМНАЯ ТЕМА: фон секций отзывов и автора (ПК + телефон) --- */
@@ -33,9 +33,6 @@
 
     .hero { flex-direction: column; padding: 130px 6% 70px; }
     section { padding: 60px 6%; }
-
-    /* Отзывы: карусель → сетка (основные правила — в style.css) */
-    .reviews-track { gap: 16px; }
 
     .author-container { flex-direction: column; gap: 30px; text-align: center; }
     .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
@@ -161,7 +158,6 @@
     }
 }
 
-
 /* --- МОДАЛКА ПОЛИТИКИ: на телефоне скроллится внутри --- */
 @media (max-width: 768px) {
     .privacy-modal,
@@ -240,25 +236,7 @@
     }
 }
 
-
-    /* карточки циклов на «Вселенной» — в ту же ленту */
-    .cycle-grid {
-        display: flex !important;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 14px !important;
-        -webkit-overflow-scrolling: touch;
-        padding: 4px 5% 12px;
-        scroll-padding-left: 5%;
-    }
-
-    .cycle-grid .cycle-card {
-        flex: 0 0 85%;
-        scroll-snap-align: start;
-    }
-}
-
-/* --- ОТЗЫВЫ: разворот в столбик на телефоне --- */
+/* --- ОТЗЫВЫ: разворот в столбик, карусель сохраняется на телефоне --- */
 @media (max-width: 768px) {
     .reviews-book {
         flex-direction: column;
@@ -266,9 +244,19 @@
         min-height: 0;
     }
     .reviews-right {
-        min-width: 0;   /* карточка 540px больше не распирает страницу */
-        padding: 20px 16px 32px;
-        max-height: none;
+        min-width: 0;
+        padding: 20px 16px 28px;
+        overflow: hidden;
+    }
+    .reviews-right .reviews-track {
+        align-items: flex-start;
+        -webkit-overflow-scrolling: touch;
+    }
+    .reviews-right .review-card {
+        padding: 28px 22px 20px;
+    }
+    .reviews-right .review-card .review-text {
+        font-size: 17px;
     }
     .reviews-left {
         flex: none;
@@ -283,5 +271,12 @@
         flex: none;
         height: 10px;
         background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28));
+    }
+    .reviews-nav {
+        gap: 12px;
+    }
+    .carousel-nav-btn {
+        width: 44px;
+        height: 44px; /* чуть крупнее — удобнее попадать пальцем */
     }
 }
