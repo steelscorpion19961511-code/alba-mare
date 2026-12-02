@@ -201,6 +201,7 @@
 @media (max-width: 768px) {
     .books-container {
         flex-wrap: nowrap !important;
+        justify-content: flex-start !important; /* инлайновый center режет начало ленты */
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         gap: 14px !important;
@@ -221,6 +222,24 @@
         height: auto;
         object-fit: contain;
     }
+
+    /* карточки циклов на «Вселенной» — в ту же ленту */
+    .cycle-grid {
+        display: flex !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px !important;
+        -webkit-overflow-scrolling: touch;
+        padding: 4px 5% 12px;
+        scroll-padding-left: 5%;
+    }
+
+    .cycle-grid .cycle-card {
+        flex: 0 0 85%;
+        scroll-snap-align: start;
+    }
+}
+
 
     /* карточки циклов на «Вселенной» — в ту же ленту */
     .cycle-grid {
