@@ -257,3 +257,16 @@
         scroll-snap-align: start;
     }
 }
+
+/* --- ОТЗЫВЫ: разворот в столбик на телефоне --- */
+@media (max-width: 768px) {
+    .reviews-book { flex-direction: column; min-height: 0; }
+    .reviews-left { flex: none; padding: 26px 20px 28px; gap: 4px; }
+    .reviews-august { width: 92px; max-height: 22vh; }
+    .reviews-spine {
+        flex: none;
+        height: 10px;
+        background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28));
+    }
+    .reviews-right { padding: 20px 16px 32px; max-height: 72vh; }
+}
