@@ -1,0 +1,118 @@
+/* ==========================================================
+   Альба-Маре — base.css
+   Переменные, reset, типографика, кнопки, базовые секции.
+   ========================================================== */
+
+/* --- ОБЩИЕ ПЕРЕМЕННЫЕ --- */
+:root {
+    --bg-sand: #f5f0e6;
+    --bg-paper: #fcfaf5;
+    --text-main: #2b3238;
+    --text-muted: #5e6b73;
+    --accent-sea: #2a7f8f;
+    --accent-sand: #c29a5b;
+    --accent-red: #b33939;
+    --border-color: #dcd3c0;
+    --support-gold: #d4af37;
+    --shop-green: #27ae60;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-sand);
+    color: var(--text-main);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+h1, h2, h3, h4, .serif { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+.cinzel { font-family: 'Cinzel', serif; }
+
+/* --- СЕКЦИИ --- */
+section { padding: 100px 10%; scroll-margin-top: 100px; }
+.section-header { text-align: center; margin-bottom: 60px; }
+.section-header h2 { font-size: 46px; color: var(--accent-sea); margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 15px; }
+.section-header p { font-size: 18px; color: var(--text-muted); font-style: italic; }
+
+/* --- КНОПКИ: базовая геометрия (кожа задаётся в едином блоке ниже) --- */
+.btn { display: inline-block; padding: 14px 35px; color: white; text-decoration: none; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; border-radius: 2px; transition: all 0.3s; cursor: pointer; text-align: center; }
+
+.book-read-btn { width: 100%; margin-top: 15px; }
+
+/* --- СЧЁТЧИК СИМВОЛОВ (формы) --- */
+.char-counter { text-align: right; font-family: 'Montserrat', sans-serif; font-size: 12px; color: var(--text-muted); margin-top: 5px; transition: color 0.3s; }
+.char-counter.limit-near { color: var(--accent-sand); }
+.char-counter.limit-reached { color: var(--accent-red); font-weight: 600; }
+
+/* ============================================================
+   ЕДИНЫЙ КНОПОЧНЫЙ СТИЛЬ: кожаная обложка с золотым тиснением
+   Кнопки подвала (.author-link) — в footer.css.
+   ============================================================ */
+
+.btn,
+.header-read-btn,
+.sbp-btn {
+    position: relative;
+    color: #fff;
+    background: linear-gradient(160deg, #2f8a99, #206474);
+    border: 2px solid var(--support-gold);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .18),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 10px 24px rgba(20, 60, 70, .3);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+    overflow: visible;
+}
+.btn-red,
+.header-read-btn {
+    background: linear-gradient(160deg, #a63a3a, #8f2f2f);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .18),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 10px 24px rgba(120, 30, 30, .3);
+}
+.btn-green {
+    background: linear-gradient(160deg, #2aa564, #1e7a47);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .18),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 10px 24px rgba(20, 80, 45, .3);
+}
+/* золотой внутренний контур — тиснение */
+.btn::before,
+.btn-red::before,
+.btn-green::before,
+.header-read-btn::before,
+.sbp-btn::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(212, 175, 55, .5);
+    border-radius: 2px;
+    pointer-events: none;
+}
+/* hover: приподнимаемся и подсвечиваем золотом, цвет кожи сохраняем */
+.btn:hover,
+.btn-red:hover,
+.btn-green:hover,
+.header-read-btn:hover,
+.sbp-btn:hover {
+    color: #fff;
+    background-color: transparent;
+    background-image: inherit;
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 235, 190, .25),
+        inset 0 -14px 26px rgba(0, 0, 0, .28),
+        0 14px 30px rgba(0, 0, 0, .3),
+        0 0 22px rgba(212, 175, 55, .28);
+}
+
+/* --- Тёмная тема: переменные + кожа кнопок чуть глубже --- */
+.dark-mode { --bg-sand: #0b1a26; --bg-paper: #112233; --text-main: #e0e0e0; --text-muted: #8899a6; --border-color: #2a3f4d; }
+.dark-mode .btn          { background: linear-gradient(160deg, #256d7a, #1b525e); }
+.dark-mode .btn-red,
+.dark-mode .header-read-btn { background: linear-gradient(160deg, #8a2f2f, #6e2424); }
+.dark-mode .btn-green    { background: linear-gradient(160deg, #23854f, #175e36); }

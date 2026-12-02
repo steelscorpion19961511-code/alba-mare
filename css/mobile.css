@@ -1,0 +1,287 @@
+/* =====================================================
+   MOBILE.CSS — все адаптивные правила сайта «Альба-Маре»
+   Подключается ПОСЛЕДНИМ: style.css → reader.css → footer.css → book.css → mobile.css
+   ===================================================== */
+
+/* --- ТЁМНАЯ ТЕМА: фон секций отзывов и автора (ПК + телефон) --- */
+.dark-mode .reviews-section,
+.dark-mode .author-section {
+    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)) !important;
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.dark-mode .review-card,
+.dark-mode .reviews-track > div {
+    background: rgba(18, 40, 55, .8) !important;
+    border: 1px solid rgba(255,255,255,.08);
+}
+
+/* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
+@media (max-width: 992px) {
+    header { padding: 12px 4%; }
+    .deco-ship { width: 38px; }
+    .logo { font-size: 19px; letter-spacing: 2px; white-space: nowrap; gap: 8px; }
+    .nav-right { gap: 12px; }
+    .nav-toggle { display: flex; }
+    #main-nav { position: fixed; top: 64px; right: 0; width: 240px; flex-direction: column; gap: 4px; background: var(--bg-paper); border: 1px solid var(--border-color); border-right: none; border-radius: 0 0 0 10px; box-shadow: -8px 12px 30px rgba(0,0,0,.15); padding: 16px; transform: translateX(110%); transition: transform .3s ease; z-index: 1500; }
+    #main-nav.open { transform: translateX(0); }
+    #main-nav a { display: block; padding: 12px 10px; font-size: 13px; }
+    .dark-mode #main-nav { background: #112233; border-color: #2a3f4d; }
+    .theme-track { width: 64px; }
+    .dark-mode .theme-knob { transform: translateX(36px); }
+
+    .hero { flex-direction: column; padding: 130px 6% 70px; }
+    section { padding: 60px 6%; }
+
+    /* Отзывы: карусель → сетка (основные правила — в style.css) */
+    .reviews-track { gap: 16px; }
+
+    .author-container { flex-direction: column; gap: 30px; text-align: center; }
+    .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
+
+    body .universe-hero { padding: 130px 5% 60px; }
+    body .universe-hero h1 { font-size: 42px; }
+    body .universe-hero .subtitle { font-size: 20px; }
+    body .universe-section { padding: 70px 5%; }
+    body .cycle-card { padding: 28px 22px; }
+    body .cycle-card h3 { font-size: 24px; }
+    body .universe-quote p { font-size: 20px; }
+}
+
+/* --- ПАНЕЛЬ ЧИТАЛКИ: вниз экрана (до 992px) --- */
+@media (max-width: 992px) {
+    html body .floating-controls {
+        top: auto !important;
+        right: auto !important;
+        bottom: 12px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 10px !important;
+        padding: 8px 12px !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 24px) !important;
+    }
+    html body .floating-controls .tool-btn { width: 36px; height: 36px; font-size: 17px; }
+    html body .fc-fonts { border-top: none; padding-top: 0; gap: 6px; }
+    html body .fc-fonts button { width: 30px; height: 30px; font-size: 11px; }
+    html body .book-progress-label, html body .chapter-progress-label { font-size: 10px; }
+}
+
+/* --- ТЕЛЕФОНЫ (до 768px) --- */
+@media (max-width: 768px) {
+    section { padding: 50px 5%; }
+    .form-row { flex-direction: column; gap: 0; }
+    body .character-inline-card,
+    body .artifact-inline-card,
+    body .city-inline-card,
+    body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
+    body .author-text h2 { font-size: 32px; }
+}
+
+/* --- КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ --- */
+@media (max-width: 992px) {
+    .book-reading { margin: 70px auto 40px; }
+    .book-right { padding: 36px 32px 70px; }
+    .book-overlay { padding: 24px 12px 20px; }
+    .book-overlay-book { height: min(74vh, 800px); }
+    .book-left { width: 34%; flex: 0 0 34%; padding: 30px 16px; }
+    .left-title { font-size: clamp(17px, 2vw, 24px); }
+}
+
+@media (max-width: 760px) {
+    /* чтение: страница во всю ширину */
+    .book-reading { width: 100%; max-width: none; margin: 16px auto 40px; border-radius: 0; box-shadow: none; }
+    .book-right { padding: 24px 16px 40px; }
+    .chapter-content h1 { font-size: 26px; }
+    .chapter-content h2 { font-size: 20px; }
+    .chapter-nav { flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    /* оверлей-книга: столбиком, закладки переносятся */
+    .book-overlay { padding: 10px 8px 24px; }
+    .book-tabs { flex-wrap: wrap; gap: 6px; }
+    .book-tab { padding: 8px 14px 10px; font-size: 12px; margin-top: 8px; }
+    .book-tab.active { margin-top: 0; padding-top: 10px; }
+    .book-overlay-book { flex-direction: column; height: auto; max-height: none; width: 100%; overflow: visible; }
+    .book-left { width: 100%; flex: none; padding: 20px 16px 14px; border-radius: 8px 8px 0 0; }
+    .book-spine { width: auto; height: 10px; flex: none; }
+    .book-overlay-right { padding: 20px 14px 40px; overflow-y: visible; border-radius: 0 0 8px 8px; }
+
+    /* Август на обложке: компактно на телефоне */
+    .book-left-august { max-height: 26vh; max-width: 60%; width: auto; margin-top: 12px; }
+
+    /* крестик подтягиваем к углу, чтобы не отрезался краем экрана */
+    .book-close { top: -6px; right: -4px; }
+
+    /* компактное оглавление: одна колонка */
+    .book-overlay-right .toc-list { grid-template-columns: 1fr; }
+    .book-overlay-right .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+
+/* --- ПОДДЕРЖКА: в столбик на телефоне --- */
+@media (max-width: 720px) {
+    .support-min {
+        flex-direction: column;
+        gap: 24px;
+    }
+    .support-qr { width: 160px; }
+    .support-info {
+        width: 100%;
+        max-width: 320px;
+        align-items: stretch;
+    }
+    .copy-box, .sbp-btn { width: 100%; }
+    .support-who, .sbp-note { text-align: center; }
+}
+
+/* --- ПОДВАЛ --- */
+@media (max-width: 720px) {
+    .site-footer { padding: 18px 6% 14px; }
+    .footer-grid {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .footer-bottom {
+        justify-content: center;
+    }
+    .footer-author-links {
+        justify-content: center;
+    }
+}
+
+/* --- АВГУСТ В ФУТЕРЕ: на телефоне компактно, справа --- */
+@media (max-width: 768px) {
+    .footer-character {
+        width: 120px;
+        left: auto;
+        right: 5%;
+        bottom: calc(100% - 55px);
+    }
+}
+
+
+/* --- МОДАЛКА ПОЛИТИКИ: на телефоне скроллится внутри --- */
+@media (max-width: 768px) {
+    .privacy-modal,
+    .policy-modal,
+    .privacy-content,
+    .modal-content {
+        max-height: 82vh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box !important;
+    }
+}
+
+/* --- HERO-ГАЛЕРЕЯ: полная картинка без обрезки + карусель --- */
+@media (max-width: 768px) {
+    .hero-image-grid {
+        display: flex !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px;
+        -webkit-overflow-scrolling: touch;
+        padding: 0 4% 12px;
+        scroll-padding-left: 4%;
+    }
+
+    .hero-image-grid .hero-grid-img {
+        flex: 0 0 100%;
+        width: 100% !important;
+        height: auto !important;
+        object-fit: contain !important;
+        border-radius: 10px;
+        scroll-snap-align: start;
+    }
+}
+
+/* --- КНИГИ: карусель на телефоне (главная + вселенная) --- */
+@media (max-width: 768px) {
+    .books-container {
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important; /* инлайновый center режет начало ленты */
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px !important;
+        -webkit-overflow-scrolling: touch;
+        padding: 4px 5% 12px;
+        scroll-padding-left: 5%;
+    }
+
+    /* width задан инлайново в HTML — перебиваем с !important */
+    .books-container .book-card {
+        flex: 0 0 82% !important;
+        width: 82% !important;
+        scroll-snap-align: start;
+    }
+
+    .books-container .book-cover {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    /* карточки циклов на «Вселенной» — в ту же ленту */
+    .cycle-grid {
+        display: flex !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px !important;
+        -webkit-overflow-scrolling: touch;
+        padding: 4px 5% 12px;
+        scroll-padding-left: 5%;
+    }
+
+    .cycle-grid .cycle-card {
+        flex: 0 0 85%;
+        scroll-snap-align: start;
+    }
+}
+
+
+    /* карточки циклов на «Вселенной» — в ту же ленту */
+    .cycle-grid {
+        display: flex !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px !important;
+        -webkit-overflow-scrolling: touch;
+        padding: 4px 5% 12px;
+        scroll-padding-left: 5%;
+    }
+
+    .cycle-grid .cycle-card {
+        flex: 0 0 85%;
+        scroll-snap-align: start;
+    }
+}
+
+/* --- ОТЗЫВЫ: разворот в столбик на телефоне --- */
+@media (max-width: 768px) {
+    .reviews-book {
+        flex-direction: column;
+        width: 100%;
+        min-height: 0;
+    }
+    .reviews-right {
+        min-width: 0;   /* карточка 540px больше не распирает страницу */
+        padding: 20px 16px 32px;
+        max-height: none;
+    }
+    .reviews-left {
+        flex: none;
+        padding: 26px 20px 28px;
+        gap: 4px;
+    }
+    .reviews-august {
+        width: 92px;
+        max-height: 22vh;
+    }
+    .reviews-spine {
+        flex: none;
+        height: 10px;
+        background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28));
+    }
+}

@@ -1,0 +1,374 @@
+/* ==========================================================
+   Альба-Маре — index.css
+   Только главная страница: hero, книги, отзывы, автор, поддержка.
+   ========================================================== */
+
+/* --- ГЛАВНЫЙ ЭКРАН --- */
+.hero {
+    position: relative;
+    padding: 150px 10% 100px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+    overflow: hidden;
+    isolation: isolate;
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: -40px;
+    background: url('../images/hero-bg.jpg') center/cover no-repeat;
+    filter: blur(24px) brightness(0.85) saturate(1.1);
+    transform: scale(1.05);
+    opacity: 0.35;
+    z-index: 0;
+}
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to right,
+        rgba(245, 240, 230, 0.7) 0%,
+        rgba(245, 240, 230, 0.4) 50%,
+        rgba(245, 240, 230, 0.7) 100%
+    );
+    z-index: 1;
+}
+.hero > * {
+    z-index: 2;
+}
+.hero-text { flex: 1; max-width: 600px; }
+.hero-subtitle { font-size: 22px; color: var(--accent-sea); margin-bottom: 10px; font-family: 'Cormorant Garamond', serif; font-style: italic; }
+.hero h1 { font-size: 80px; color: var(--text-main); letter-spacing: 3px; margin-bottom: 10px; line-height: 1.1; text-shadow: 2px 2px 0px rgba(255,255,255,0.5); }
+.hero h2 { font-size: 32px; color: var(--accent-red); font-weight: 400; margin-bottom: 25px; }
+.hero p { font-size: 17px; color: var(--text-muted); margin-bottom: 40px; }
+.hero-description { font-size: 16px; color: var(--text-muted); line-height: 1.8; margin-bottom: 10px; }
+.hero-description p { font-size: 16px; margin-bottom: 15px; }
+.hero-meta { font-family: 'Montserrat', sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent-sea); font-weight: 600; line-height: 1.6; padding: 12px 0; margin-bottom: 10px; border-top: 1px solid rgba(194, 154, 91, 0.3); border-bottom: 1px solid rgba(194, 154, 91, 0.3); }
+.hero-free-note { font-family: 'Montserrat', sans-serif; font-size: 15px; color: var(--text-muted); line-height: 1.7; margin-bottom: 30px; padding: 18px 22px; background: rgba(42, 127, 143, 0.08); border-left: 4px solid var(--accent-sea); border-radius: 6px; }
+
+/* --- ТРИ КАРТИНКИ В СТОЛБИК --- */
+.hero-image { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px 0; }
+.hero-image-grid { display: grid; grid-template-columns: 1fr; gap: 30px; width: 100%; max-width: 500px; margin: 0 auto; }
+.hero-grid-img { width: 100%; height: 360px; object-fit: cover; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 6px solid var(--bg-paper); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.hero-grid-img:hover { transform: scale(1.03); box-shadow: 0 15px 35px rgba(0,0,0,0.35); }
+
+/* --- КНИГИ --- */
+.books-section { border: none; background-color: #eee9df; box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.1), inset 0 -20px 30px -30px rgba(0,0,0,0.1); }
+.books-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; max-width: 1100px; margin: 0 auto; }
+.book-card { background: var(--bg-paper); border: 1px solid var(--border-color); border-radius: 4px; padding: 30px 20px; text-align: center; transition: box-shadow 0.3s; width: 300px; display: flex; flex-direction: column; }
+.book-card:hover { box-shadow: 0 15px 30px rgba(43, 50, 56, 0.1); }
+.book-cover { width: 100%; max-width: 220px; height: auto; border-radius: 2px; box-shadow: 5px 5px 15px rgba(0,0,0,0.1); margin-bottom: 25px; align-self: center; }
+.book-card h3 { font-size: 26px; color: var(--text-main); margin-bottom: 10px; }
+.book-status { display: inline-block; padding: 3px 10px; background-color: rgba(179, 57, 57, 0.1); color: var(--accent-red); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; margin-bottom: 15px; font-weight: 600; align-self: center; }
+.book-status.coming { background-color: rgba(42, 127, 143, 0.1); color: var(--accent-sea); }
+.book-card p { color: var(--text-muted); font-size: 15px; margin-bottom: 25px; flex-grow: 1; }
+.placeholder-cover { width: 100%; max-width: 220px; height: 330px; background: var(--bg-sand); border: 2px dashed var(--border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; border-radius: 2px; color: var(--text-muted); font-style: italic; }
+.books-note { text-align: center; margin-top: 60px; padding: 0 20px; }
+.books-quote { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: var(--text-muted); max-width: 720px; margin: 0 auto 30px; line-height: 1.7; }
+
+/* Отступ секции книг под фиксированную шапку — только на широких экранах */
+@media (min-width: 993px) {
+    #library { padding-top: 150px; }
+}
+
+/* --- ОТЗЫВЫ: карусель (база) --- */
+.reviews-carousel-wrapper { position: relative; display: flex; align-items: center; gap: 15px; flex: 1.2; min-width: 0; }
+.reviews-track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 20px 0; width: 100%; -ms-overflow-style: none; scrollbar-width: none; }
+.reviews-track::-webkit-scrollbar { display: none; }
+.review-card { flex: 0 0 calc((100% - 40px) / 3); scroll-snap-align: start; background: var(--bg-paper); border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; display: flex; flex-direction: column; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.03); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.review-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+.review-icon { font-size: 24px; margin-bottom: 15px; background: var(--bg-sand); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: 0 3px 8px rgba(0,0,0,0.05); }
+.review-text { font-size: 15px; font-style: italic; color: var(--text-main); flex-grow: 1; margin-bottom: 20px; line-height: 1.6; }
+.review-author { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px dashed var(--border-color); padding-top: 15px; }
+.review-author span { font-family: 'Montserrat', sans-serif; font-weight: 600; color: var(--accent-sea); font-size: 14px; display: block; margin-bottom: 3px; }
+.review-author small { font-family: 'Montserrat', sans-serif; color: var(--text-muted); font-size: 11px; display: block; }
+.carousel-nav-btn { background: var(--bg-sand); border: 1px solid var(--border-color); color: var(--accent-sea); width: 40px; height: 40px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; flex-shrink: 0; z-index: 10; }
+.carousel-nav-btn:hover { background: var(--accent-sea); color: white; border-color: var(--accent-sea); }
+.dark-mode .review-icon { background: #112233; }
+.dark-mode .review-author span { color: var(--accent-sand); }
+.dark-mode .carousel-nav-btn { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
+.dark-mode .carousel-nav-btn:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
+
+/* --- ОТЗЫВЫ: карточка как страница книги --- */
+.reviews-section .section-header::after {
+    content: '✦ ✦ ✦';
+    display: block;
+    margin-top: 14px;
+    font-size: 14px;
+    letter-spacing: 12px;
+    color: var(--accent-sand);
+    text-indent: 12px;
+}
+
+.review-card {
+    background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 40px 32px 26px;
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .25),
+        inset 0 0 40px rgba(194, 154, 91, .06),
+        0 18px 50px rgba(0, 0, 0, .18);
+    overflow: hidden;
+}
+.review-card::before {
+    content: '«';
+    position: absolute;
+    top: 2px;
+    left: 18px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 96px;
+    line-height: 1;
+    color: rgba(194, 154, 91, .35);
+    pointer-events: none;
+}
+/* красная закладка-флажок в правом верхнем углу */
+.review-card::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: 26px;
+    width: 16px;
+    height: 34px;
+    background: var(--accent-red);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    opacity: .85;
+}
+
+.review-stars { justify-content: center; font-size: 21px; margin-bottom: 16px; }
+.review-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    line-height: 1.75;
+    text-indent: 26px;
+}
+.review-author { border-top: 1px dashed rgba(194, 154, 91, .5); padding-top: 14px; }
+.review-author span {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+.review-author small { font-style: italic; }
+
+/* --- ТЁМНАЯ ТЕМА: страница в ночи --- */
+.dark-mode .review-card {
+    background: linear-gradient(160deg, #12222e 55%, #0e2130);
+    border-color: #2a3f4d;
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .18),
+        inset 0 0 40px rgba(0, 0, 0, .35),
+        0 18px 50px rgba(0, 0, 0, .45);
+}
+.dark-mode .review-card::before { color: rgba(212, 175, 55, .25); }
+.dark-mode .review-author { border-top-color: rgba(212, 175, 55, .3); }
+.dark-mode .review-text { color: #e0e0e0; }
+
+/* --- ОТЗЫВЫ: книжный разворот — Август слева, отзывы справа --- */
+.reviews-section { position: relative; }
+
+.reviews-book {
+    max-width: 1150px;
+    margin: 0 auto;
+    display: flex;
+    min-height: min(70vh, 640px);
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+    border: 1px solid var(--border-color);
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .25),
+        inset 0 0 40px rgba(194, 154, 91, .06),
+        0 26px 60px rgba(0, 0, 0, .22);
+}
+.dark-mode .reviews-book {
+    background: linear-gradient(160deg, #12222e 55%, #0e2130);
+    border-color: #2a3f4d;
+    box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 26px 60px rgba(0,0,0,.5);
+}
+
+.reviews-left {
+    flex: 0 0 32%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    padding: 40px 24px 44px;
+}
+.reviews-left-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 10px 0 22px;
+}
+.reviews-left-ornament {
+    font-size: 18px;
+    letter-spacing: 8px;
+    text-indent: 8px;
+    color: var(--accent-sand);
+    margin-top: 18px;
+}
+.dark-mode .reviews-left-note { color: #a0b2c6; }
+
+.reviews-august {
+    width: min(300px, 85%);
+    max-height: 58vh;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .22));
+    animation: august-sway 6s ease-in-out infinite;
+}
+.dark-mode .reviews-august { opacity: .92; }
+@keyframes august-sway {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-4px) rotate(-1.2deg); }
+}
+.reviews-left .btn { letter-spacing: 2.5px; }
+
+.reviews-spine {
+    flex: 0 0 14px;
+    background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28));
+}
+
+.reviews-right {
+    flex: 1;
+    padding: 34px 38px 44px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(194, 154, 91, .4) transparent;
+}
+.reviews-right .reviews-track {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+}
+.reviews-right .review-card {
+    flex: 0 0 auto;
+    width: min(540px, 100%);
+    margin: 0 auto;
+}
+
+/* --- «Читать дальше…» --- */
+.review-more {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-top: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-sea);
+    cursor: pointer;
+    align-self: flex-start;
+    border-bottom: 1px dashed var(--accent-sea);
+    transition: color .25s;
+}
+.review-more:hover { color: var(--accent-red); border-bottom-color: var(--accent-red); }
+.dark-mode .review-more { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
+
+/* --- Счётчик отзывов --- */
+.reviews-counter {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(194, 154, 91, .5);
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    position: sticky;
+    bottom: -34px;
+    padding-bottom: 2px;
+    background: linear-gradient(180deg, transparent, var(--bg-paper) 55%);
+}
+.dark-mode .reviews-counter {
+    border-top-color: rgba(212, 175, 55, .3);
+    color: #a0b2c6;
+    background: linear-gradient(180deg, transparent, #112233 55%);
+}
+
+/* --- АВТОР --- */
+.author-section { background-color: var(--bg-paper); }
+.author-container { display: flex; align-items: center; gap: 60px; max-width: 1100px; margin: 0 auto; }
+.author-image-wrapper { flex: 0 0 300px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.author-image { width: 100%; height: 400px; border-radius: 4px; box-shadow: 15px 15px 0px rgba(42, 127, 143, 0.2); border: 5px solid var(--bg-paper); overflow: hidden; }
+.author-text { flex: 1; }
+.author-text h2 { font-size: 42px; color: var(--accent-sea); margin-bottom: 20px; }
+.author-text p { font-size: 17px; color: var(--text-muted); margin-bottom: 20px; }
+.quote { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-style: italic; color: var(--text-main); border-left: 3px solid var(--accent-sand); padding-left: 20px; margin: 30px 0; }
+.dark-mode .author-section { background: #0e2130; }
+.dark-mode .author-image { box-shadow: 15px 15px 0 rgba(212, 175, 55, 0.15); border-color: #112233; }
+.dark-mode .quote { border-left-color: var(--accent-sand); color: #e0e0e0; }
+
+/* --- ПОДДЕРЖАТЬ --- */
+.support-section { background-color: #1a2f3a; color: #f5f0e6; text-align: center; border-top: 5px solid var(--support-gold); }
+.support-section .section-header h2 { color: var(--support-gold); }
+.support-section .section-header p { color: #a0b2c6; }
+.support-min {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+}
+.support-qr-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+.support-qr {
+    width: 190px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+}
+.qr-hint { font-size: 12px; color: #7d8f9e; font-style: italic; }
+.support-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+    flex: 0 1 auto;
+}
+.support-who {
+    color: #a0b2c6;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-align: left;
+}
+.copy-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 320px;
+    background: #06121a;
+    padding: 10px 14px;
+    border-radius: 4px;
+    border: 1px dashed rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: background 0.3s;
+    position: relative;
+    box-sizing: border-box;
+}
+.copy-box:hover { background: #0e2130; }
+.copy-box span { font-family: monospace; font-size: 14px; color: #fff; letter-spacing: 1px; white-space: nowrap; }
+.copy-tooltip { position: absolute; top: -25px; right: 0; background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.copy-tooltip.show { opacity: 1; }
