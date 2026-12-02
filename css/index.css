@@ -58,23 +58,8 @@
 /* --- КНИГИ: книжная полка --- */
 .books-section {
     border: none;
-    background:
-        repeating-linear-gradient(90deg, rgba(107, 74, 48, 0.10) 0 2px, rgba(107, 74, 48, 0) 2px 9px),
-        repeating-linear-gradient(180deg, rgba(93, 64, 38, 0.14) 0 2px, rgba(93, 64, 38, 0) 2px 72px),
-        linear-gradient(180deg, #ecdfc6, #e0cfae);
-    box-shadow: inset 0 24px 40px -34px rgba(0,0,0,0.35), inset 0 -24px 40px -34px rgba(0,0,0,0.35);
-}
-.books-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px; max-width: 1100px; margin: 0 auto; position: relative; padding-bottom: 46px; }
-.books-container::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 14px;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #b98d55, #9a6f42 55%, #7c5633);
-    box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+    background-color: #eee9df;
+    box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.1), inset 0 -20px 30px -30px rgba(0,0,0,0.1);
 }
 
 /* --- Карточка книги: «страница из книги», как у отзывов --- */
