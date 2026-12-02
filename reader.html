@@ -5,13 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Читать «Август Фьорд» — Альба-Маре</title>
     <meta name="description" content="Первая книга цикла «Свет, рождённый морем». 43 главы, бесплатно и без регистрации. Читайте онлайн на русском и английском.">
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="images/favicon/favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon/web-app-manifest-192x192.png">
-    <link rel="shortcut icon" href="images/favicon/favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/favicon/apple-touch-icon.png">
 
     <meta property="og:type" content="book">
     <meta property="og:title" content="Читать «Август Фьорд» — Альба-Маре">
@@ -29,17 +22,24 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 
+    <!-- Стили: база → компоненты → страница → подвал/мобилка -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/reader.css">
+    <link rel="stylesheet" href="css/book.css">
+    <link rel="stylesheet" href="css/footer.css">
+    <link rel="stylesheet" href="css/mobile.css">
 
-<script src="js/main.js"></script>
-<script src="js/footer.js"></script>
-<script src="js/sky.js"></script>
-<script src="js/particles.js"></script>
-
-
-    <!-- Данные коллекции — отдельный файл, правится без захода в этот -->
-    <script src="js/cards.js"></script>
-
+    <!-- Тема до отрисовки (без мигания) -->
     <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){var d=document.documentElement;d.classList.add('dark-mode');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark-mode');});}}catch(e){}})();</script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="images/favicon/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/favicon/web-app-manifest-192x192.png">
+    <link rel="shortcut icon" href="images/favicon/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/favicon/apple-touch-icon.png">
 </head>
 <body>
 
@@ -143,12 +143,17 @@
         </div>
     </div>
 
-    <!-- Основной скрипт: подвал подключается один раз, отдельно -->
-    <script src="footer.js"></script>
-    <script src="header.js" defer></script>
-    <script src="sky.js"></script>
+    <!-- Общие скрипты: один раз, в конце body -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="js/sky.js"></script>
+    <script src="js/particles.js"></script>
 
-    
+    <!-- Данные коллекции — отдельный файл, правится без захода в этот.
+         Подключается ДО инлайн-скрипта читалки: тот использует эти данные -->
+    <script src="js/cards.js"></script>
+
     <script>
         // ==========================================
         // 1. КНИГИ
@@ -673,7 +678,7 @@
             });
         }
 
-         // ==========================================
+        // ==========================================
         // 11. ИНИЦИАЛИЗАЦИЯ
         // ==========================================
         window.addEventListener('load', async function() {
@@ -693,22 +698,22 @@
     </script>
 
     <script>
-    // Панель инструментов: прячется при прокрутке вниз, возвращается при прокрутке вверх
-    (function () {
-        var fc = document.querySelector('.floating-controls');
-        if (!fc) return;
-        var lastY = window.scrollY;
-        window.addEventListener('scroll', function () {
-            var y = window.scrollY;
-            if (y > lastY + 40 && y > 200) {
-                fc.classList.add('hidden-down');
-            } else if (y < lastY - 10) {
-                fc.classList.remove('hidden-down');
-            }
-            lastY = y;
-        }, { passive: true });
-    })();
-</script>
+        // Панель инструментов: прячется при прокрутке вниз, возвращается при прокрутке вверх
+        (function () {
+            var fc = document.querySelector('.floating-controls');
+            if (!fc) return;
+            var lastY = window.scrollY;
+            window.addEventListener('scroll', function () {
+                var y = window.scrollY;
+                if (y > lastY + 40 && y > 200) {
+                    fc.classList.add('hidden-down');
+                } else if (y < lastY - 10) {
+                    fc.classList.remove('hidden-down');
+                }
+                lastY = y;
+            }, { passive: true });
+        })();
+    </script>
 
 </body>
 </html>
