@@ -123,24 +123,26 @@
         </div>
     </section>
 
-    <!-- Секция отзывов: только карусель + кнопка. Форма переехала в модалку внизу страницы -->
-    <section id="reviews" class="reviews-section">
-        <div class="section-header" data-aos="fade-up">
-            <h2 class="serif">Отзывы читателей</h2>
-        </div>
+    <!-- Секция отзывов: книжный разворот. Слева — Август и кнопка, справа — отзывы -->
+<section id="reviews" class="reviews-section">
+    <div class="section-header" data-aos="fade-up">
+        <h2 class="serif">Отзывы читателей</h2>
+    </div>
 
-        <div class="reviews-container">
-            <div class="reviews-carousel-wrapper" data-aos="fade-left">
-                <button class="carousel-nav-btn prev" onclick="scrollReviews(-1)" aria-label="Назад">❮</button>
-                <div class="reviews-track" id="reviews-track"></div>
-                <button class="carousel-nav-btn next" onclick="scrollReviews(1)" aria-label="Вперед">❯</button>
-            </div>
+    <div class="reviews-book" data-aos="fade-up">
+        <div class="reviews-left">
+            <img src="images/decor/August3.png" alt="Август с пером и чернилами" class="reviews-august">
+            <div class="reviews-left-note">Книга дочитана —<br>оставьте несколько строк<br>о своём пути</div>
+            <button class="btn btn-red" id="open-review-btn" type="button">Написать отзыв</button>
+            <div class="reviews-left-ornament">✒ ✦ ✒</div>
         </div>
+        <div class="reviews-spine"></div>
+        <div class="reviews-right">
+            <div class="reviews-track" id="reviews-track"></div>
+        </div>
+    </div>
+</section>
 
- <div class="reviews-open-wrap">
-    <img src="images/decor/August3.png" alt="Август с пером и чернилами" class="reviews-august">
-    <button class="btn btn-red" id="open-review-btn" type="button">Написать отзыв</button>
-</div>
 
     </section>
 
