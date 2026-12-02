@@ -683,14 +683,15 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .reviews-left-note { color: #a0b2c6; }
 
 .reviews-august {
-    width: 150px;
-    max-height: 38vh;
+    width: min(300px, 85%);
+    max-height: 58vh;
     object-fit: contain;
     pointer-events: none;
     user-select: none;
     filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .22));
     animation: august-sway 6s ease-in-out infinite;
 }
+
 .dark-mode .reviews-august { opacity: .92; }
 @keyframes august-sway {
     0%, 100% { transform: translateY(0) rotate(0deg); }
