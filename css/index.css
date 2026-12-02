@@ -373,13 +373,41 @@
     -ms-overflow-style: none;
 }
 .reviews-right .reviews-track::-webkit-scrollbar { display: none; }
+
+/* фиксированная зона отзыва: рамка не прыгает от длины текста */
 .reviews-right .review-card {
     flex: 0 0 100%;
     width: 100%;
+    height: min(58vh, 480px);
     margin: 0;
+    display: flex;
+    flex-direction: column;
     scroll-snap-align: center;
     scroll-snap-stop: always;
 }
+.reviews-right .review-stars { flex: 0 0 auto; }
+.reviews-right .review-text {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+/* мягкое затухание текста, когда он подрезан */
+.reviews-right .review-card:not(.review-expanded) .review-text {
+    -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 98%);
+    mask-image: linear-gradient(180deg, #000 78%, transparent 98%);
+}
+/* «Читать дальше…»: текст прокручивается внутри той же рамки */
+.reviews-right .review-card.review-expanded .review-text {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(194, 154, 91, .45) transparent;
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding-right: 10px;
+}
+.reviews-right .review-card .review-more { flex: 0 0 auto; }
+.reviews-right .review-card .review-author { flex: 0 0 auto; }
 
 /* --- Навигация карусели: стрелки + счётчик --- */
 .reviews-nav {
