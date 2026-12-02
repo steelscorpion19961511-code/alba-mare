@@ -553,3 +553,79 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
     margin-bottom: 18px;
 }
 .next-book-teaser .btn { margin: 6px; }
+
+/* --- ОТЗЫВЫ: карточка как страница книги (в духе book.css) --- */
+.reviews-section .section-header::after {
+    content: '✦ ✦ ✦';
+    display: block;
+    margin-top: 14px;
+    font-size: 14px;
+    letter-spacing: 12px;
+    color: var(--accent-sand);
+    text-indent: 12px; /* компенсирует letter-spacing последней звёздочки */
+}
+
+.reviews-track { padding: 34px 0 44px; }
+
+.review-card {
+    background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 40px 32px 26px;
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .25),
+        inset 0 0 40px rgba(194, 154, 91, .06),
+        0 18px 50px rgba(0, 0, 0, .18);
+    overflow: hidden;
+}
+.review-card::before {
+    content: '«';
+    position: absolute;
+    top: 2px;
+    left: 18px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 96px;
+    line-height: 1;
+    color: rgba(194, 154, 91, .35);
+    pointer-events: none;
+}
+/* красная закладка-флажок в правом верхнем углу */
+.review-card::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: 26px;
+    width: 16px;
+    height: 34px;
+    background: var(--accent-red);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    opacity: .85;
+}
+
+.review-stars { justify-content: center; font-size: 21px; margin-bottom: 16px; }
+.review-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    line-height: 1.75;
+    text-indent: 26px;
+}
+.review-author { border-top: 1px dashed rgba(194, 154, 91, .5); padding-top: 14px; }
+.review-author span {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+.review-author small { font-style: italic; }
+
+/* --- ТЁМНАЯ ТЕМА: страница в ночи --- */
+.dark-mode .review-card {
+    background: linear-gradient(160deg, #12222e 55%, #0e2130);
+    border-color: #2a3f4d;
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .18),
+        inset 0 0 40px rgba(0, 0, 0, .35),
+        0 18px 50px rgba(0, 0, 0, .45);
+}
+.dark-mode .review-card::before { color: rgba(212, 175, 55, .25); }
+.dark-mode .review-author { border-top-color: rgba(212, 175, 55, .3); }
+.dark-mode .review-text { color: #e0e0e0; }
