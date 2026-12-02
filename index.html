@@ -212,42 +212,47 @@
     <!-- Подвал единый для всех страниц: разметка в footer.js -->
     <div id="site-footer"></div>
 
-<script>
-    // --- Модалка отзыва: открытие через делегирование — не боится перерисовок ---
-    function openReviewModal() {
-        var overlay = document.getElementById('review-modal-overlay');
-        if (!overlay) return;
-        overlay.hidden = false;
-        document.body.style.overflow = 'hidden';
-    }
-    function closeReviewModal() {
-        var overlay = document.getElementById('review-modal-overlay');
-        if (!overlay) return;
-        overlay.hidden = true;
-        document.body.style.overflow = '';
-    }
-
-    document.addEventListener('click', function (e) {
-        var btn = e.target.closest('#open-review-btn');
-        if (btn) { openReviewModal(); return; }
-
-        if (e.target.closest('.review-modal-close')) { closeReviewModal(); return; }
-
-        var overlay = document.getElementById('review-modal-overlay');
-        if (overlay && !overlay.hidden && e.target === overlay) closeReviewModal();
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeReviewModal();
-    });
-
-    // После отправки формы модалка закрывается сама
-    document.addEventListener('submit', function (e) {
-        if (e.target && e.target.classList && e.target.classList.contains('review-form')) {
-            setTimeout(closeReviewModal, 100);
-        }
-    });
-</script>
+    <!-- Модалка отзыва -->
+    <div class="review-modal-overlay" id="review-modal-overlay" hidden>
+        <div class="review-modal">
+            <button class="review-modal-close" type="button" onclick="closeReviewModal()" title="Закрыть">✕</button>
+            <div class="review-form-wrapper">
+                <form action="https://formspree.io/f/xzerdyby" method="POST" class="review-form">
+                    <div class="form-title-row">
+                        <h3 class="serif">Оцените книгу</h3>
+                        <div class="star-rating" id="star-rating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                            <input type="hidden" name="rating" id="rating-value" value="">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ваше имя</label>
+                            <input type="text" name="name" required placeholder="Август" minlength="2" maxlength="50">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" name="email" required placeholder="your@email.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Ваш отзыв:</label>
+                        <div class="emoji-picker">
+                            <div class="emoji-popup" id="emoji-popup"></div>
+                        </div>
+                        <textarea name="message" required rows="6" placeholder="Поделитесь впечатлениями о книге. Ваше мнение очень важно!" minlength="15" maxlength="1000" id="review-message"></textarea>
+                        <button type="button" class="emoji-toggle" id="emoji-toggle" title="Добавить смайлик">😊</button>
+                        <div class="char-counter" id="char-counter">0 / 1000</div>
+                    </div>
+                    <button type="submit" class="btn btn-red" style="width: 100%;">Отправить отзыв</button>
+                </form>
+            </div>
+        </div>
+    </div>
 
 
     <!-- Модалка «Спасибо» -->
