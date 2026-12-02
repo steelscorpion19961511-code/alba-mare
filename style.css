@@ -776,3 +776,25 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .review-more:hover { color: var(--accent-red); border-bottom-color: var(--accent-red); }
 .dark-mode .review-more { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
 
+/* --- Счётчик отзывов --- */
+.reviews-counter {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(194, 154, 91, .5);
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    position: sticky;
+    bottom: -34px; /* остаётся видимым внизу страницы при прокрутке */
+    padding-bottom: 2px;
+    background: linear-gradient(180deg, transparent, var(--bg-paper) 55%);
+}
+.dark-mode .reviews-counter {
+    border-top-color: rgba(212, 175, 55, .3);
+    color: #a0b2c6;
+    background: linear-gradient(180deg, transparent, #112233 55%);
+}
+
