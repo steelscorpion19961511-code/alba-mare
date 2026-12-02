@@ -26,7 +26,6 @@
     .author-container { flex-direction: column; gap: 30px; text-align: center; }
     .author-image-wrapper { flex: 0 0 auto; margin: 0 auto; }
 
-    body .cycle-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
     body .universe-hero { padding: 130px 5% 60px; }
     body .universe-hero h1 { font-size: 42px; }
     body .universe-hero .subtitle { font-size: 20px; }
@@ -146,5 +145,72 @@
         width: 120px !important;
         height: auto !important;
         max-width: 40vw !important;
+    }
+}
+
+/* --- МОДАЛКА ПОЛИТИКИ: на телефоне скроллится внутри --- */
+@media (max-width: 768px) {
+    .privacy-modal,
+    .policy-modal,
+    .privacy-content,
+    .modal-content {
+        max-height: 82vh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box !important;
+    }
+}
+
+/* --- HERO-ГАЛЕРЕЯ: полная картинка без обрезки + карусель --- */
+@media (max-width: 768px) {
+    .hero-gallery,
+    .hero-images,
+    .hero-media {
+        display: flex !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px;
+        -webkit-overflow-scrolling: touch;
+        padding: 0 4% 10px;
+    }
+
+    .hero-gallery > *,
+    .hero-images > *,
+    .hero-media > * {
+        flex: 0 0 100%;
+        scroll-snap-align: center;
+    }
+
+    /* вместо кропа cover — вписываем картинку целиком */
+    .hero-gallery img,
+    .hero-images img,
+    .hero-media img {
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        object-fit: contain !important;
+    }
+}
+
+/* --- КНИГИ: карусель на телефоне (главная + вселенная) --- */
+@media (max-width: 768px) {
+    body .cycle-grid,
+    .books-grid,
+    .book-grid,
+    .covers-grid {
+        display: flex !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 14px;
+        -webkit-overflow-scrolling: touch;
+        padding: 4px 4% 10px;
+    }
+
+    body .cycle-grid > *,
+    .books-grid > *,
+    .book-grid > *,
+    .covers-grid > * {
+        flex: 0 0 85%;
+        scroll-snap-align: center;
     }
 }
