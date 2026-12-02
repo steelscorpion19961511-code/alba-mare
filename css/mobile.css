@@ -254,6 +254,7 @@
     }
     .reviews-right .review-card {
         padding: 28px 22px 20px;
+        height: min(64vh, 460px); /* фиксированная зона отзыва и на телефоне */
     }
     .reviews-right .review-card .review-text {
         font-size: 17px;
