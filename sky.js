@@ -8,23 +8,28 @@
         + 'box-shadow:0 0 4px 1px rgba(255,255,255,.7);'
         + 'animation:sky-twinkle var(--d,3s) ease-in-out infinite;}'
         + '@keyframes sky-twinkle{0%,100%{opacity:0}50%{opacity:.55}}'
-        + '.meteor{position:absolute;width:200px;height:2px;opacity:0;'
-        + 'transform:translate(0,0) rotate(-32deg) scaleX(.55);'
-        + 'background:linear-gradient(90deg,'
-        + 'rgba(255,255,255,0) 0%,'
-        + 'rgba(255,255,255,.2) 55%,'
-        + 'rgba(255,255,255,.7) 85%,'
-        + '#fff 100%);'
-        + 'border-radius:2px;}'
-        + '.meteor::after{content:"";position:absolute;right:-4px;top:50%;'
-        + 'width:7px;height:7px;margin-top:-3.5px;border-radius:50%;'
-        + 'background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.65) 35%,rgba(255,255,255,0) 70%);}'
-        + '.meteor.fly{animation:meteor-fly 1.1s cubic-bezier(.25,.6,.4,1) forwards;}'
+
+        /* метеор: голова летит, хвост тянется за ней и колышется */
+        + '.meteor{position:absolute;width:0;height:0;opacity:0;'
+        + 'transform:translate(0,0) rotate(-32deg);}'
+        + '.meteor-head{position:absolute;width:7px;height:7px;border-radius:50%;'
+        + 'background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.7) 35%,rgba(255,255,255,0) 72%);}'
+        + '.meteor-tail{position:absolute;right:3px;top:2.5px;width:150px;height:2px;'
+        + 'transform-origin:right center;border-radius:2px;'
+        + 'background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.25) 55%,rgba(255,255,255,.75) 100%);}'
+        + '.meteor.fly{animation:meteor-fly 1.2s cubic-bezier(.2,.55,.45,1) forwards;}'
+        + '.meteor.fly .meteor-tail{animation:meteor-tail 1.2s cubic-bezier(.2,.55,.45,1) forwards;}'
         + '@keyframes meteor-fly{'
-        + '0%{opacity:0;transform:translate(0,0) rotate(-32deg) scaleX(.55);}'
-        + '15%{opacity:1;}'
-        + '85%{opacity:.9;}'
-        + '100%{opacity:0;transform:translate(620px,390px) rotate(-32deg) scaleX(1);}}'
+        + '0%{opacity:0;transform:translate(0,0) rotate(-32deg);}'
+        + '12%{opacity:1;}'
+        + '82%{opacity:.9;}'
+        + '100%{opacity:0;transform:translate(620px,390px) rotate(-32deg);}}'
+        + '@keyframes meteor-tail{'
+        + '0%{transform:scaleX(.12) rotate(0deg);}'
+        + '22%{transform:scaleX(.45) rotate(4deg);}'
+        + '48%{transform:scaleX(.8) rotate(-3deg);}'
+        + '72%{transform:scaleX(.95) rotate(2deg);}'
+        + '100%{transform:scaleX(1.08) rotate(0deg);}}'
         + '@media (prefers-reduced-motion: reduce){'
         + '.sky-star{animation:none;opacity:.35}'
         + '.meteor{display:none;}}';
@@ -64,9 +69,10 @@
             m.className = 'meteor';
             m.style.left = (Math.random() * 55 - 5).toFixed(1) + '%';
             m.style.top = (Math.random() * 38).toFixed(1) + '%';
+            m.innerHTML = '<span class="meteor-tail"></span><span class="meteor-head"></span>';
             layer.appendChild(m);
             m.classList.add('fly');
-            setTimeout(function () { m.remove(); }, 1200);
+            setTimeout(function () { m.remove(); }, 1300);
         }
         setTimeout(spawn, 20000 + Math.random() * 20000);
     }
