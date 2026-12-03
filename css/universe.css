@@ -337,16 +337,27 @@
     box-shadow: inset 0 0 0 1px rgba(194, 154, 91, .25), inset 0 0 30px rgba(194, 154, 91, .08);
 }
 .collectible-card-ornament { font-size: 12px; letter-spacing: 6px; text-indent: 6px; color: var(--accent-sand); margin-bottom: 14px; }
-.collectible-card-art { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 64px; opacity: .9; }
 
-/* фото героя внутри карты: заполняет всё свободное место между орнаментом и подписью */
+/* область картинки: занимает всё свободное место и жёстко его ограничивает */
+.collectible-card-art {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgba(194, 154, 91, .25);
+}
+
+/* фото вписано в область абсолютно — карта больше не тянется от него */
 .collectible-card-img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 6px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .2);
 }
+
 .collectible-card-rarity {
     font-family: 'Montserrat', sans-serif;
     font-size: 10px;
@@ -403,7 +414,6 @@
 .dark-mode .collectible-card-face h3 { color: var(--accent-sand); }
 .dark-mode .collectible-card-face p { color: #a0b2c6; }
 .dark-mode .collectible-card-rarity { background: rgba(212, 175, 55, .12); color: var(--accent-sand); }
-.dark-mode .collectible-card-img { box-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
 
 /* --- МОБИЛЬНАЯ ВЕРСИЯ: расклад становится каруселью --- */
 @media (max-width: 768px) {
@@ -425,4 +435,3 @@
     }
     .cards-intro p { font-size: 17px; }
 }
-
