@@ -312,19 +312,6 @@
     box-shadow: 0 14px 30px rgba(0, 0, 0, .2);
 }
 
-/* красная закладка — как везде на сайте */
-.collectible-card-inner::after {
-    content: '';
-    position: absolute;
-    top: -1px;
-    right: 14px;
-    width: 12px;
-    height: 26px;
-    background: var(--accent-red);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-    opacity: .85;
-}
-
 /* лицо карты */
 .collectible-card-face {
     height: 100%;
