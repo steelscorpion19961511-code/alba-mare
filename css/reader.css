@@ -388,3 +388,75 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
 .card-item.locked .card-quote {
     display: none;
 }
+/* =========================================================
+   ЗАКРЫТАЯ ИНЛАЙН-КАРТОЧКА = рубашка из вселенной (universe.css)
+   Ночная синева, золотая окантовка и орнамент. Без надписи «Альба-Маре».
+   ========================================================= */
+
+/* сама пластина: тёмно-синий градиент с золотым сиянием */
+.character-inline-card:not(.opened),
+.artifact-inline-card:not(.opened),
+.city-inline-card:not(.opened),
+.place-inline-card:not(.opened),
+.dark-mode .character-inline-card:not(.opened),
+.dark-mode .artifact-inline-card:not(.opened),
+.dark-mode .city-inline-card:not(.opened),
+.dark-mode .place-inline-card:not(.opened) {
+    background:
+        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
+        linear-gradient(160deg, #14324a, #0e2130);
+    border-color: rgba(212, 175, 55, .35);
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .3),
+        inset 0 0 34px rgba(0, 0, 0, .4),
+        0 4px 12px rgba(0, 0, 0, .18);
+}
+
+/* прячем фото, пока карточка закрыта — сквозь рубашку его не видно */
+.character-inline-card:not(.opened) img,
+.artifact-inline-card:not(.opened) img,
+.city-inline-card:not(.opened) img,
+.place-inline-card:not(.opened) img {
+    visibility: hidden;
+}
+
+/* тонкая внутренняя золотая рамка, как на обороте карты во вселенной */
+.character-inline-card:not(.opened)::before,
+.artifact-inline-card:not(.opened)::before,
+.city-inline-card:not(.opened)::before,
+.place-inline-card:not(.opened)::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(212, 175, 55, .4);
+    border-radius: 5px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* подсказка внутри закрытой карты: золотая надпись с орнаментом сверху */
+.character-inline-card:not(.opened) .card-overlay,
+.artifact-inline-card:not(.opened) .card-overlay,
+.city-inline-card:not(.opened) .card-overlay,
+.place-inline-card:not(.opened) .card-overlay {
+    background: transparent;
+    z-index: 2;
+}
+.character-inline-card:not(.opened) .inline-card-closed-text,
+.artifact-inline-card:not(.opened) .inline-card-closed-text,
+.city-inline-card:not(.opened) .inline-card-closed-text,
+.place-inline-card:not(.opened) .inline-card-closed-text {
+    flex-direction: column;
+    gap: 12px;
+    color: rgba(245, 240, 230, .85);
+}
+.character-inline-card:not(.opened) .inline-card-closed-text::before,
+.artifact-inline-card:not(.opened) .inline-card-closed-text::before,
+.city-inline-card:not(.opened) .inline-card-closed-text::before,
+.place-inline-card:not(.opened) .inline-card-closed-text::before {
+    content: '✦ ✦ ✦';
+    font-size: 12px;
+    letter-spacing: 8px;
+    text-indent: 8px;
+    color: rgba(212, 175, 55, .7);
+}
