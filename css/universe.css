@@ -254,3 +254,13 @@
     background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .4), transparent);
 }
 
+/* --- ТЁМНАЯ ТЕМА: вселенная, герой --- */
+.dark-mode .universe-hero {
+    background-color: #0e2130;
+}
+.dark-mode .universe-hero::before { display: none; } /* если фон — псевдоэлемент с фото */
+.dark-mode .universe-hero::after  { display: none; } /* если поверх — светлый градиент */
+.dark-mode .universe-hero h1 { color: #e0e0e0; }
+.dark-mode .universe-hero .subtitle { color: var(--accent-sand); }
+.dark-mode .universe-hero p,
+.dark-mode .universe-hero .hero-text { color: #c0c8d0; }
