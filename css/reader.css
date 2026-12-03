@@ -301,3 +301,90 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     opacity: 0;
     pointer-events: none;
 }
+
+/* =========================================================
+   ЗАКРЫТАЯ КАРТОЧКА КОЛЛЕКЦИИ = красивая рубашка «Альба-Маре»
+   Дизайн оборота перенесён из universe.css. Блок стоит в конце
+   файла и перекрывает прежнее серое отображение (включая тёмную тему).
+   ========================================================= */
+
+/* пластина: ночная синева с золотым сиянием и внутренней тенью */
+.card-item.locked .card-frame,
+.dark-mode .card-item.locked .card-frame {
+    opacity: 1;
+    filter: none;
+    background:
+        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
+        linear-gradient(160deg, #14324a, #0e2130);
+    border-color: rgba(212, 175, 55, .35);
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .3),
+        inset 0 0 34px rgba(0, 0, 0, .4),
+        0 8px 20px rgba(0, 0, 0, .15);
+    position: relative;
+    overflow: hidden;
+}
+
+/* тонкая внутренняя золотая рамка — как на обороте во вселенной */
+.card-item.locked .card-frame::before,
+.dark-mode .card-item.locked .card-frame::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(212, 175, 55, .4);
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* область портрета делаем прозрачной — сквозь неё виден фон рубашки */
+.card-item.locked .card-image,
+.dark-mode .card-item.locked .card-image {
+    background-color: transparent;
+}
+
+/* знак вопроса → золотой орнамент */
+.card-item.locked .card-image::after,
+.dark-mode .card-item.locked .card-image::after {
+    content: '✦ ✦ ✦';
+    font-size: 13px;
+    letter-spacing: 8px;
+    text-indent: 8px;
+    color: rgba(212, 175, 55, .7);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* подпись превращается в название и подсказку рубашки */
+.card-item.locked .card-name {
+    font-size: 0;
+    margin: 0;
+}
+.card-item.locked .card-name::before {
+    content: 'Альба-Маре';
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--accent-sand);
+    display: block;
+}
+.card-item.locked .card-role {
+    font-size: 0;
+    margin: 0;
+}
+.card-item.locked .card-role::before {
+    content: 'Найди в главах';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #8aa0b5;
+    display: block;
+}
+.card-item.locked .card-quote {
+    display: none;
+}
