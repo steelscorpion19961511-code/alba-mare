@@ -87,18 +87,6 @@
         inset 0 0 40px rgba(194, 154, 91, .09),
         0 24px 55px rgba(0, 0, 0, .25);
 }
-/* красная закладка-флажок — как у отзывов */
-.book-card::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    right: 26px;
-    width: 16px;
-    height: 34px;
-    background: var(--accent-red);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-    opacity: .85;
-}
 .book-cover { width: 100%; max-width: 220px; height: auto; display: block; border-radius: 2px; box-shadow: 5px 6px 18px rgba(0,0,0,.28); margin: 0 auto 22px; align-self: center; }
 .book-status { display: inline-block; padding: 3px 12px; background-color: rgba(179, 57, 57, 0.1); color: var(--accent-red); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; margin-bottom: 16px; font-weight: 600; align-self: center; font-family: 'Montserrat', sans-serif; }
 .book-status.coming { background-color: rgba(42, 127, 143, 0.1); color: var(--accent-sea); }
@@ -450,18 +438,7 @@
         inset 0 0 40px rgba(194, 154, 91, .06),
         0 26px 60px rgba(0, 0, 0, .22);
 }
-/* красная закладка — как у отзывов и книг */
-.author-container::after {
-    content: '';
-    position: absolute;
-    top: -1px;
-    right: 26px;
-    width: 16px;
-    height: 34px;
-    background: var(--accent-red);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-    opacity: .85;
-}
+
 .author-image-wrapper {
     flex: 0 0 280px;
     display: flex;
