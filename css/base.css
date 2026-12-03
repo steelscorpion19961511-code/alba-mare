@@ -35,6 +35,20 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .section-header h2 { font-size: 46px; color: var(--accent-sea); margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 15px; }
 .section-header p { font-size: 18px; color: var(--text-muted); font-style: italic; }
 
+/* --- ЛОГОТИП В ШАПКЕ: картинка вместо кораблика и текста --- */
+.logo { display: inline-flex; align-items: center; text-decoration: none; }
+.logo-img {
+    height: 44px;
+    width: auto;
+    display: block;
+    /* запас, если картинка поедет на узких экранах */
+    max-width: 260px;
+    object-fit: contain;
+}
+/* тёмная тема: если логотип тёмный — подсвечиваем; если у него есть
+   отдельная светлая версия (logo-dark.png), замените на смену src в header.js */
+.dark-mode .logo-img { filter: brightness(1.6); }
+
 /* --- КНОПКИ: базовая геометрия (кожа задаётся в едином блоке ниже) --- */
 .btn { display: inline-block; padding: 14px 35px; color: white; text-decoration: none; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; border-radius: 2px; transition: all 0.3s; cursor: pointer; text-align: center; }
 
