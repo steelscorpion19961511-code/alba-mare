@@ -223,7 +223,7 @@
 .dark-mode .universe-section.alt { background-color: #0e2130; }
 .dark-mode .universe-section.paper { background-color: #0b1a26; }
 
-/* --- Карточки библиотеки: «страница в ночи» --- */
+/* --- Карточки библиотекi: «страница в ночи» --- */
 .dark-mode #library .book-card {
     background: linear-gradient(160deg, #12222e 55%, #0e2130);
     border-color: #2a3f4d;
