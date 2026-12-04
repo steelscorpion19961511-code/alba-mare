@@ -484,21 +484,44 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
 }
 
 /* =========================================================
-   МЕРЦАЮЩИЕ ЗВЁЗДЫ на закрытой карточке
-   4-конечные «искры» + 5-конечные звёздочки, два слоя,
-   каждый мерцает в своём ритме. Только для закрытых карт.
+   ПАДАЮЩИЕ ЗВЁЗДЫ на закрытой карточке
+   Крупные 4-конечные искры и 5-конечные звёзды медленно
+   опускаются, покачиваясь, и мерцают по пути.
    ========================================================= */
 
-@keyframes starTwinkle {
-    0%, 100% { opacity: .25; }
-    50%      { opacity: .95; }
-}
-@keyframes starTwinkleSlow {
-    0%, 100% { opacity: .15; }
-    50%      { opacity: .75; }
+/* Падение слоя 1: три 4-конечные искры (карточки коллекции) */
+@keyframes starsFallA {
+    0%   { background-position: 22% -12%, 78% -20%, 34% -8%;  opacity: 0; }
+    12%  { opacity: .9; }
+    30%  { opacity: .4; }
+    45%  { opacity: .95; }
+    60%  { opacity: .45; }
+    78%  { opacity: .85; }
+    100% { background-position: 27% 112%, 73% 114%, 30% 110%; opacity: 0; }
 }
 
-/* --- Слой 1: 4-конечные искры (карточки коллекции) --- */
+/* Падение слоя 2: две 5-конечные звёзды (карточки коллекции) */
+@keyframes starsFallB {
+    0%   { background-position: 68% -15%, 16% -25%; opacity: 0; }
+    15%  { opacity: .8; }
+    40%  { opacity: .35; }
+    65%  { opacity: .9; }
+    85%  { opacity: .5; }
+    100% { background-position: 63% 112%, 21% 115%; opacity: 0; }
+}
+
+/* Падение четырёх искр (inline-карточки в главах) */
+@keyframes starsFallC {
+    0%   { background-position: 20% -12%, 80% -22%, 26% -6%, 74% -30%; opacity: 0; }
+    10%  { opacity: .85; }
+    28%  { opacity: .4; }
+    46%  { opacity: .95; }
+    64%  { opacity: .4; }
+    82%  { opacity: .8; }
+    100% { background-position: 24% 112%, 76% 115%, 30% 110%, 70% 118%; opacity: 0; }
+}
+
+/* --- Слой 1: крупные 4-конечные искры (карточки коллекции) --- */
 .card-item.locked .card-frame::after,
 .dark-mode .card-item.locked .card-frame::after {
     content: '';
@@ -511,12 +534,12 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-size: 14px 14px, 10px 10px, 12px 12px;
-    background-position: 22% 20%, 78% 32%, 30% 78%;
-    animation: starTwinkle 2.8s ease-in-out infinite;
+    background-size: 26px 26px, 18px 18px, 22px 22px;
+    background-position: 22% -12%, 78% -20%, 34% -8%;
+    animation: starsFallA 9s linear infinite;
 }
 
-/* --- Слой 2: 5-конечные звёздочки (карточки коллекции) --- */
+/* --- Слой 2: крупные 5-конечные звёзды (карточки коллекции) --- */
 .card-item.locked .card-image::before,
 .dark-mode .card-item.locked .card-image::before {
     content: '';
@@ -528,13 +551,13 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1L14.9 8.6L23 9.2L16.7 14.4L18.6 22.3L12 18L5.4 22.3L7.3 14.4L1 9.2L9.1 8.6Z' fill='%23f5e3a8'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1L14.9 8.6L23 9.2L16.7 14.4L18.6 22.3L12 18L5.4 22.3L7.3 14.4L1 9.2L9.1 8.6Z' fill='%23f5e3a8'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-size: 11px 11px, 9px 9px;
-    background-position: 68% 72%, 18% 52%;
-    animation: starTwinkleSlow 4.2s ease-in-out infinite;
-    animation-delay: 1.4s;
+    background-size: 22px 22px, 16px 16px;
+    background-position: 68% -15%, 16% -25%;
+    animation: starsFallB 13s linear infinite;
+    animation-delay: 4s;
 }
 
-/* --- Слой 1: 4-конечные искры (inline-карточки в главах) --- */
+/* --- Слой 1: крупные искры (inline-карточки в главах) --- */
 .character-inline-card:not(.opened)::after,
 .artifact-inline-card:not(.opened)::after,
 .city-inline-card:not(.opened)::after,
@@ -554,7 +577,8 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-size: 13px 13px, 9px 9px, 11px 11px, 8px 8px;
-    background-position: 20% 18%, 80% 28%, 26% 80%, 74% 76%;
-    animation: starTwinkle 2.8s ease-in-out infinite;
+    background-size: 24px 24px, 16px 16px, 20px 20px, 14px 14px;
+    background-position: 20% -12%, 80% -22%, 26% -6%, 74% -30%;
+    animation: starsFallC 11s linear infinite;
 }
+
