@@ -457,7 +457,7 @@
             const name = config.data[config.names[0]];
             const toast = document.createElement('div');
             toast.style.cssText = `position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg-paper); border: 2px solid var(--accent-sea); padding: 15px 25px; border-radius: 8px; z-index: 4000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; animation: fadeIn 0.3s ease; max-width: 90vw;`;
-            toast.innerHTML = `<div style="font-size: 24px; margin-bottom: 5px;">${config.icon}</div><div style="font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: bold; color: var(--accent-sea);">${config.labelRu}</div><div style="font-size: 15px; color: var(--text-main);">${name} добавлен в Коллекцию</div>`;
+toast.innerHTML = `<div style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: bold; color: var(--accent-sea);">${config.labelRu}</div><div style="font-size: 15px; color: var(--text-main);">${name} добавлен в Коллекцию</div>`;
             document.body.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.5s'; setTimeout(() => toast.remove(), 500); }, 3000);
         }
