@@ -130,3 +130,22 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .btn-red,
 .dark-mode .header-read-btn { background: linear-gradient(160deg, #8a2f2f, #6e2424); }
 .dark-mode .btn-green    { background: linear-gradient(160deg, #23854f, #175e36); }
+
+/* Знак возрастного ограничения 16+ */
+.age-badge {
+    display: inline-block;
+    align-self: center;
+    padding: 3px 9px;
+    border: 1px solid var(--support-gold);
+    border-radius: 4px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--support-gold);
+    user-select: none;
+}
+.dark-mode .age-badge {
+    color: var(--accent-sand);
+    border-color: var(--accent-sand);
+}
