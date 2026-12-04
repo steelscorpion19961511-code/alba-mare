@@ -357,6 +357,12 @@
                     }
                 });
 
+                // Золотые искры на закрытых inline-карточках
+                document.querySelectorAll(
+                    '.character-inline-card:not(.opened), .artifact-inline-card:not(.opened), ' +
+                    '.city-inline-card:not(.opened), .place-inline-card:not(.opened)'
+                ).forEach(el => addCardSparks(el));
+
                 if (!readChapters.has(currentChapter)) {
                     readChapters.add(currentChapter);
                     saveSet('alba-mare-read-chapters-' + currentBook, readChapters);
@@ -398,6 +404,7 @@
 
             el.classList.add('opened');
             el.querySelector('.inline-card-closed-text')?.remove();
+            el.querySelector('.card-spark-layer')?.remove();
 
             if (image) {
                 const img = document.createElement('img');
@@ -436,6 +443,25 @@
             revealInlineCard(el, true);
         }
 
+        // Золотые искры внутри закрытой карточки — как на страницах сайта
+        function addCardSparks(frame) {
+            if (!frame || frame.querySelector('.card-spark-layer')) return;
+            const layer = document.createElement('span');
+            layer.className = 'card-spark-layer';
+            for (let i = 0; i < 7; i++) {
+                const p = document.createElement('span');
+                p.className = 'card-spark';
+                const size = (Math.random() * 3.5 + 2).toFixed(1);
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = (Math.random() * 88 + 6).toFixed(2) + '%';
+                p.style.setProperty('--d', (9 + Math.random() * 9).toFixed(1) + 's');
+                p.style.animationDelay = (-Math.random() * 16).toFixed(1) + 's';
+                layer.appendChild(p);
+            }
+            frame.appendChild(layer);
+        }
+
         function refreshCollectionIfOpen() {
             const collectionPage = document.getElementById('collection-page');
             if (collectionPage && collectionPage.classList.contains('active')) {
@@ -457,7 +483,7 @@
             const name = config.data[config.names[0]];
             const toast = document.createElement('div');
             toast.style.cssText = `position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg-paper); border: 2px solid var(--accent-sea); padding: 15px 25px; border-radius: 8px; z-index: 4000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; animation: fadeIn 0.3s ease; max-width: 90vw;`;
-toast.innerHTML = `<div style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: bold; color: var(--accent-sea);">${config.labelRu}</div><div style="font-size: 15px; color: var(--text-main);">${name} добавлен в Коллекцию</div>`;
+            toast.innerHTML = `<div style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: bold; color: var(--accent-sea);">${config.labelRu}</div><div style="font-size: 15px; color: var(--text-main);">${name} добавлен в Коллекцию</div>`;
             document.body.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.5s'; setTimeout(() => toast.remove(), 500); }, 3000);
         }
@@ -541,6 +567,9 @@ toast.innerHTML = `<div style="font-family: 'Cormorant Garamond', serif; font-si
 
                 grid.appendChild(item);
             }
+
+            // Золотые искры на закрытых карточках коллекции
+            grid.querySelectorAll('.card-item.locked .card-frame').forEach(addCardSparks);
         }
 
         function openCollectionCard(type, id) {
