@@ -20,6 +20,7 @@
     <a href="index.html" class="logo">
       <img src="images/decor/logo.png" alt="Альба-Маре" class="logo-img">
     </a>
+    <span class="age-badge" title="Книга для читателей старше 16 лет">16+</span>
     <div class="nav-right">
       <nav id="main-nav">
         <a href="reader.html">Читалка</a>
@@ -71,3 +72,4 @@
     });
   }
 })();
+
