@@ -31,11 +31,12 @@ const charactersData = {
 const citiesData = {
     'alba-mare':       { image: 'images/cities/alba-mare.jpg', nameRu: 'Альба-Маре',     roleRu: '«Свет, рождённый морем»',       quoteRu: '«Небо здесь встречается с морем так близко, что граница между ними исчезает»' },
     'vistaria':       { image: 'images/cities/vistaria.jpg', nameRu: 'Вистария',     roleRu: 'Столица южного королевства',       quoteRu: 'Город цветов и солнца' },
-    'northern-fjords': { image: '', nameRu: 'Северные фьорды', roleRu: 'Край снега и тишины', quoteRu: '«Здесь холод рождается из молчания»' }
+    'greymut': { image: 'images/cities/greymut.jpg', nameRu: 'Греймут', roleRu: 'Серый город у Серых Хребтов', quoteRu: '«Пахнет хвоей, смолой и дымом лесопилок»' }
 };
 
 // --- МЕСТА (data-id в главе: data-type="place") ---
 const placesData = {
     'tainaya':      { image: 'images/places/tainaya.jpg', nameRu: 'Тайная бухта',       roleRu: 'Бухта',   quoteRu: '«Может быть, ещё не поздно всё изменить»' },
-    'proshianiya': { image: 'images/places/proshianiya.jpg', nameRu: 'Бухта прощанья',  roleRu: 'Бухта', quoteRu: '«Море принимает своих — так здесь говорили, провожая пепел по ветру»' }
+    'proshianiya': { image: 'images/places/proshianiya.jpg', nameRu: 'Бухта прощанья',  roleRu: 'Бухта', quoteRu: '«Море принимает своих — так здесь говорили, провожая пепел по ветру»' },
+    'graychiken': { image: 'images/places/graychiken.jpg', nameRu: 'Таверна «Серый Петух»',  roleRu: 'Таверна', quoteRu: '«Первая сцена»' }
 };
