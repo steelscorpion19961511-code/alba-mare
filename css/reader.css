@@ -388,197 +388,42 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
 .card-item.locked .card-quote {
     display: none;
 }
+
 /* =========================================================
-   ЗАКРЫТАЯ ИНЛАЙН-КАРТОЧКА = рубашка из вселенной (universe.css)
-   Ночная синева, золотая окантовка и орнамент. Без надписи «Альба-Маре».
+   ЗОЛОТЫЕ ИСКРЫ на закрытой карточке
+   Как дневные искры со страницы (particles.js), но живут
+   внутри рубашки карты и всплывают снизу вверх.
    ========================================================= */
-
-/* сама пластина: тёмно-синий градиент с золотым сиянием */
-.character-inline-card:not(.opened),
-.artifact-inline-card:not(.opened),
-.city-inline-card:not(.opened),
-.place-inline-card:not(.opened),
-.dark-mode .character-inline-card:not(.opened),
-.dark-mode .artifact-inline-card:not(.opened),
-.dark-mode .city-inline-card:not(.opened),
-.dark-mode .place-inline-card:not(.opened) {
-    background:
-        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
-        linear-gradient(160deg, #14324a, #0e2130);
-    border-color: rgba(212, 175, 55, .35);
-    box-shadow:
-        inset 0 0 0 1px rgba(212, 175, 55, .3),
-        inset 0 0 34px rgba(0, 0, 0, .4),
-        0 4px 12px rgba(0, 0, 0, .18);
-}
-
-/* прячем фото, пока карточка закрыта — сквозь рубашку его не видно */
-.character-inline-card:not(.opened) img,
-.artifact-inline-card:not(.opened) img,
-.city-inline-card:not(.opened) img,
-.place-inline-card:not(.opened) img {
-    visibility: hidden;
-}
-
-/* тонкая внутренняя золотая рамка, как на обороте карты во вселенной */
-.character-inline-card:not(.opened)::before,
-.artifact-inline-card:not(.opened)::before,
-.city-inline-card:not(.opened)::before,
-.place-inline-card:not(.opened)::before {
-    content: '';
+.card-spark-layer {
     position: absolute;
-    inset: 8px;
-    border: 1px solid rgba(212, 175, 55, .4);
-    border-radius: 5px;
+    inset: 0;
+    overflow: hidden;
     pointer-events: none;
-    z-index: 1;
-}
-
-/* подсказка внутри закрытой карты: золотая надпись с орнаментом сверху */
-.character-inline-card:not(.opened) .card-overlay,
-.artifact-inline-card:not(.opened) .card-overlay,
-.city-inline-card:not(.opened) .card-overlay,
-.place-inline-card:not(.opened) .card-overlay {
-    background: transparent;
     z-index: 2;
 }
-.character-inline-card:not(.opened) .inline-card-closed-text,
-.artifact-inline-card:not(.opened) .inline-card-closed-text,
-.city-inline-card:not(.opened) .inline-card-closed-text,
-.place-inline-card:not(.opened) .inline-card-closed-text {
-    flex-direction: column;
-    gap: 12px;
-    color: rgba(245, 240, 230, .85);
-}
-.character-inline-card:not(.opened) .inline-card-closed-text::before,
-.artifact-inline-card:not(.opened) .inline-card-closed-text::before,
-.city-inline-card:not(.opened) .inline-card-closed-text::before,
-.place-inline-card:not(.opened) .inline-card-closed-text::before {
-    content: '✦ ✦ ✦';
-    font-size: 12px;
-    letter-spacing: 8px;
-    text-indent: 8px;
-    color: rgba(212, 175, 55, .7);
-}
-
-/* --- Карточка справа от текста: обтекание слева --- */
-.character-inline-card.card-right,
-.artifact-inline-card.card-right,
-.city-inline-card.card-right,
-.place-inline-card.card-right {
-    float: right;
-    margin-left: 28px;
-    margin-right: 0;
-}
-
-/* на телефоне карточки уже не плавают — центрируем, чтобы не резались */
-@media (max-width: 768px) {
-    .character-inline-card.card-right,
-    .artifact-inline-card.card-right,
-    .city-inline-card.card-right,
-    .place-inline-card.card-right {
-        float: none;
-        margin-left: auto;
-        margin-right: auto;
-    }
-}
-
-/* =========================================================
-   ПАДАЮЩИЕ ЗВЁЗДЫ на закрытой карточке
-   Крупные 4-конечные искры и 5-конечные звёзды медленно
-   опускаются, покачиваясь, и мерцают по пути.
-   ========================================================= */
-
-/* Падение слоя 1: три 4-конечные искры (карточки коллекции) */
-@keyframes starsFallA {
-    0%   { background-position: 22% -12%, 78% -20%, 34% -8%;  opacity: 0; }
-    12%  { opacity: .9; }
-    30%  { opacity: .4; }
-    45%  { opacity: .95; }
-    60%  { opacity: .45; }
-    78%  { opacity: .85; }
-    100% { background-position: 27% 112%, 73% 114%, 30% 110%; opacity: 0; }
-}
-
-/* Падение слоя 2: две 5-конечные звёзды (карточки коллекции) */
-@keyframes starsFallB {
-    0%   { background-position: 68% -15%, 16% -25%; opacity: 0; }
-    15%  { opacity: .8; }
-    40%  { opacity: .35; }
-    65%  { opacity: .9; }
-    85%  { opacity: .5; }
-    100% { background-position: 63% 112%, 21% 115%; opacity: 0; }
-}
-
-/* Падение четырёх искр (inline-карточки в главах) */
-@keyframes starsFallC {
-    0%   { background-position: 20% -12%, 80% -22%, 26% -6%, 74% -30%; opacity: 0; }
-    10%  { opacity: .85; }
-    28%  { opacity: .4; }
-    46%  { opacity: .95; }
-    64%  { opacity: .4; }
-    82%  { opacity: .8; }
-    100% { background-position: 24% 112%, 76% 115%, 30% 110%, 70% 118%; opacity: 0; }
-}
-
-/* --- Слой 1: крупные 4-конечные искры (карточки коллекции) --- */
-.card-item.locked .card-frame::after,
-.dark-mode .card-item.locked .card-frame::after {
-    content: '';
+.card-spark {
     position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: 26px 26px, 18px 18px, 22px 22px;
-    background-position: 22% -12%, 78% -20%, 34% -8%;
-    animation: starsFallA 9s linear infinite;
+    border-radius: 50%;
+    opacity: 0;
+    background: radial-gradient(circle, #ffe9a8 0%, #f7d070 55%, rgba(247, 208, 112, 0) 100%);
+    animation: card-spark-rise var(--d, 12s) linear infinite;
+}
+@keyframes card-spark-rise {
+    0%   { top: 105%; transform: translateX(0);     opacity: 0; }
+    12%  {                                          opacity: .8; }
+    35%  { transform: translateX(7px);              opacity: .5; }
+    60%  { transform: translateX(-6px);             opacity: .65; }
+    85%  {                                          opacity: .35; }
+    100% { top: -6%;  transform: translateX(3px);   opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card-spark { animation: none; opacity: 0; }
 }
 
-/* --- Слой 2: крупные 5-конечные звёзды (карточки коллекции) --- */
-.card-item.locked .card-image::before,
-.dark-mode .card-item.locked .card-image::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1L14.9 8.6L23 9.2L16.7 14.4L18.6 22.3L12 18L5.4 22.3L7.3 14.4L1 9.2L9.1 8.6Z' fill='%23f5e3a8'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1L14.9 8.6L23 9.2L16.7 14.4L18.6 22.3L12 18L5.4 22.3L7.3 14.4L1 9.2L9.1 8.6Z' fill='%23f5e3a8'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: 22px 22px, 16px 16px;
-    background-position: 68% -15%, 16% -25%;
-    animation: starsFallB 13s linear infinite;
-    animation-delay: 4s;
+/* искры видны только на закрытой карточке — при открытии прячем */
+.character-inline-card.opened .card-spark-layer,
+.artifact-inline-card.opened .card-spark-layer,
+.city-inline-card.opened .card-spark-layer,
+.place-inline-card.opened .card-spark-layer {
+    display: none;
 }
-
-/* --- Слой 1: крупные искры (inline-карточки в главах) --- */
-.character-inline-card:not(.opened)::after,
-.artifact-inline-card:not(.opened)::after,
-.city-inline-card:not(.opened)::after,
-.place-inline-card:not(.opened)::after,
-.dark-mode .character-inline-card:not(.opened)::after,
-.dark-mode .artifact-inline-card:not(.opened)::after,
-.dark-mode .city-inline-card:not(.opened)::after,
-.dark-mode .place-inline-card:not(.opened)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: 24px 24px, 16px 16px, 20px 20px, 14px 14px;
-    background-position: 20% -12%, 80% -22%, 26% -6%, 74% -30%;
-    animation: starsFallC 11s linear infinite;
-}
-
