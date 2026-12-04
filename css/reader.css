@@ -460,3 +460,26 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     text-indent: 8px;
     color: rgba(212, 175, 55, .7);
 }
+
+/* --- Карточка справа от текста: обтекание слева --- */
+.character-inline-card.card-right,
+.artifact-inline-card.card-right,
+.city-inline-card.card-right,
+.place-inline-card.card-right {
+    float: right;
+    margin-left: 28px;
+    margin-right: 0;
+}
+
+/* на телефоне карточки уже не плавают — центрируем, чтобы не резались */
+@media (max-width: 768px) {
+    .character-inline-card.card-right,
+    .artifact-inline-card.card-right,
+    .city-inline-card.card-right,
+    .place-inline-card.card-right {
+        float: none;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
