@@ -483,3 +483,78 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     }
 }
 
+/* =========================================================
+   МЕРЦАЮЩИЕ ЗВЁЗДЫ на закрытой карточке
+   4-конечные «искры» + 5-конечные звёздочки, два слоя,
+   каждый мерцает в своём ритме. Только для закрытых карт.
+   ========================================================= */
+
+@keyframes starTwinkle {
+    0%, 100% { opacity: .25; }
+    50%      { opacity: .95; }
+}
+@keyframes starTwinkleSlow {
+    0%, 100% { opacity: .15; }
+    50%      { opacity: .75; }
+}
+
+/* --- Слой 1: 4-конечные искры (карточки коллекции) --- */
+.card-item.locked .card-frame::after,
+.dark-mode .card-item.locked .card-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 14px 14px, 10px 10px, 12px 12px;
+    background-position: 22% 20%, 78% 32%, 30% 78%;
+    animation: starTwinkle 2.8s ease-in-out infinite;
+}
+
+/* --- Слой 2: 5-конечные звёздочки (карточки коллекции) --- */
+.card-item.locked .card-image::before,
+.dark-mode .card-item.locked .card-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1L14.9 8.6L23 9.2L16.7 14.4L18.6 22.3L12 18L5.4 22.3L7.3 14.4L1 9.2L9.1 8.6Z' fill='%23f5e3a8'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1L14.9 8.6L23 9.2L16.7 14.4L18.6 22.3L12 18L5.4 22.3L7.3 14.4L1 9.2L9.1 8.6Z' fill='%23f5e3a8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 11px 11px, 9px 9px;
+    background-position: 68% 72%, 18% 52%;
+    animation: starTwinkleSlow 4.2s ease-in-out infinite;
+    animation-delay: 1.4s;
+}
+
+/* --- Слой 1: 4-конечные искры (inline-карточки в главах) --- */
+.character-inline-card:not(.opened)::after,
+.artifact-inline-card:not(.opened)::after,
+.city-inline-card:not(.opened)::after,
+.place-inline-card:not(.opened)::after,
+.dark-mode .character-inline-card:not(.opened)::after,
+.dark-mode .artifact-inline-card:not(.opened)::after,
+.dark-mode .city-inline-card:not(.opened)::after,
+.dark-mode .place-inline-card:not(.opened)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0L14.6 9.4L24 12L14.6 14.6L12 24L9.4 14.6L0 12L9.4 9.4Z' fill='%23e9c96a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 13px 13px, 9px 9px, 11px 11px, 8px 8px;
+    background-position: 20% 18%, 80% 28%, 26% 80%, 74% 76%;
+    animation: starTwinkle 2.8s ease-in-out infinite;
+}
