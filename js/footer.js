@@ -166,24 +166,30 @@
         /* ==========================================================
            МОДАЛКА ЗАКАЗА САЙТОВ: КНИГА С ПРАЙСОМ
            ========================================================== */
+
+        /* Оверлей сам скроллится, если книга не влезает по высоте */
+        #services-modal-overlay {
+            overflow-y: auto;
+            padding: 24px 16px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Книга: растёт по высоте свободно, без внутренней прокрутки.
+           overflow: hidden убран — крестик теперь виден целиком на углу,
+           как в форме обратной связи. Скругление углов переносим на
+           дочерние блоки. */
         .services-book {
             position: relative;
             display: flex;
             width: min(1100px, 100%);
-            max-height: min(92vh, 760px);
+            margin: auto; /* центрирование + безопасный скролл оверлея */
             background: var(--bg-paper);
             border: 1px solid var(--border-color);
             border-radius: 10px;
             box-shadow: 0 24px 60px rgba(10, 30, 40, 0.35);
-            overflow: hidden;
         }
-        /* Крестик книги: внутри угла, а не за его пределами */
-        .services-book .services-book-close {
-            top: 10px;
-            right: 12px;
-            position: absolute;
-            z-index: 2;
-        }
+        .services-book .sb-left { border-radius: 10px 0 0 10px; }
+        .services-book .sb-right { border-radius: 0 10px 10px 0; }
 
         .sb-left {
             flex: 0 0 38%;
@@ -193,6 +199,15 @@
             padding: 40px 34px;
             background: linear-gradient(160deg, #0f2b38 0%, #16404f 60%, #1a4d5e 100%);
             color: #f4ead2;
+        }
+        .sb-left .sb-img {
+            display: block;
+            width: 170px;
+            margin: 0 auto 20px;
+            pointer-events: none;
+            user-select: none;
+            image-rendering: -webkit-optimize-contrast;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
         }
         .sb-left .sb-title {
             font-family: 'Cinzel', serif;
@@ -216,9 +231,7 @@
         }
         .sb-right {
             flex: 1;
-            overflow-y: auto;
             padding: 34px 38px;
-            -webkit-overflow-scrolling: touch;
         }
         .sb-right h4 {
             font-family: 'Cormorant Garamond', serif;
@@ -303,12 +316,15 @@
             .services-book {
                 flex-direction: column;
                 width: calc(100% - 16px);
-                max-height: calc(100vh - 32px);
             }
+            /* В колонку скругления тоже переносим */
+            .services-book .sb-left { border-radius: 10px 10px 0 0; }
+            .services-book .sb-right { border-radius: 0 0 10px 10px; }
             .sb-left {
                 flex: none;
                 padding: 26px 22px 22px;
             }
+            .sb-left .sb-img { width: 130px; margin-bottom: 14px; }
             .sb-left .sb-title { font-size: 22px; }
             .sb-left .sb-note { margin-bottom: 18px; }
             .sb-right { padding: 22px 18px; }
@@ -388,8 +404,9 @@
     <!-- Модалка заказа сайтов: раскрытая книга с прайсом -->
     <div class="review-modal-overlay" id="services-modal-overlay" hidden>
         <div class="services-book">
-            <button class="review-modal-close services-book-close" type="button" data-close-services title="Закрыть">✕</button>
+            <button class="review-modal-close" type="button" data-close-services title="Закрыть">✕</button>
             <div class="sb-left">
+                <img src="images/decor/August2.png" alt="" class="sb-img" aria-hidden="true">
                 <h3 class="sb-title">Создание сайтов на заказ</h3>
                 <p class="sb-subtitle">Сайты и веб-приложения — вручную, без конструкторов</p>
                 <p class="sb-note">Этот сайт написан мной с нуля: HTML, CSS и JavaScript. Так же я могу сделать сайт для вас — с адаптивом, тёмной темой и формами связи. Готовый сайт останется полностью вашим, включая исходники.</p>
@@ -483,8 +500,6 @@
        ЛОГИКА: универсальный обработчик модалок
        ========================================================== */
 
-    // Одна функция вместо трёх копий: открытие, закрытие,
-    // клик по затемнению, крестик и Escape.
     function bindModal(overlayId, closeAttr) {
         var overlay = document.getElementById(overlayId);
         if (!overlay) return null;
@@ -517,7 +532,6 @@
     var servicesApi = bindModal('services-modal-overlay', 'data-close-services');
     var policyApi = bindModal('policy-modal-overlay', 'data-close-policy');
 
-    // Публичные функции: их могут вызывать скрипты других страниц (например, кнопка «Написать отзыв»)
     window.openContactModal = function (prefillSubject) {
         if (!contactApi) return;
         if (prefillSubject) {
@@ -530,7 +544,6 @@
         if (contactApi) contactApi.close();
     };
 
-    // Кнопки подвала
     function onClick(id, handler) {
         var el = document.getElementById(id);
         if (el) el.addEventListener('click', function (e) {
