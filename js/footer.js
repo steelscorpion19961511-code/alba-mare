@@ -322,6 +322,46 @@
             }
             .review-modal h3 { font-size: 22px !important; }
         }
+
+                /* ==========================================================
+           МОБИЛЬНАЯ ВЁРСТКА ПОДВАЛА
+           ========================================================== */
+        @media (max-width: 760px) {
+            .site-footer {
+                padding: 20px 16px 32px;
+            }
+            /* Столбик вместо строки: текст, под ним кнопки */
+            .footer-grid {
+                flex-direction: column;
+                gap: 14px;
+            }
+            .footer-bottom {
+                justify-content: center;
+                gap: 8px 14px;
+                text-align: center;
+            }
+            .footer-author-links {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            /* Август меньше и по центру, чтобы не перекрывал контент */
+            .footer-character {
+                width: 170px;
+                left: 50%;
+                margin-left: -85px;
+                bottom: calc(100% - 58px);
+            }
+        }
+
+        @media (max-width: 760px) {
+            /* Читалка: отрицательные поля на телефоне не нужны */
+            .reader-page .site-footer {
+                margin-left: 0;
+                margin-right: 0;
+                margin-bottom: 0;
+            }
+        }
+
     </style>
 
     <footer class="site-footer">
