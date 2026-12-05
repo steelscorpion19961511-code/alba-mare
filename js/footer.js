@@ -1,6 +1,6 @@
 /* ==========================================================
    Альба-Маре — единый подвал сайта (footer.js)
-   Разметка + логика. Стили — в footer.css (и частично ниже).
+   Разметка, стили и логика — всё в одном файле.
    ========================================================== */
 
 (function () {
@@ -9,7 +9,164 @@
 
     container.innerHTML = `
     <style>
-        /* ===== Модалка заказа сайтов: книга с прайсом ===== */
+        /* ==========================================================
+           СТИЛИ ПОДВАЛА (бывший footer.css)
+           ========================================================== */
+
+        /* --- БАЗА ПОДВАЛА --- */
+        .site-footer {
+            position: relative;
+            background-color: var(--bg-sand);
+            border-top: 1px solid var(--border-color);
+            padding: 24px 8% 40px;
+            margin-top: 0;
+            color: var(--text-main);
+        }
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Читалка: подвал растягиваем на всю ширину */
+        .reader-page .site-footer {
+            margin-left: -20px;
+            margin-right: -20px;
+            margin-bottom: -40px;
+        }
+
+        /* --- СЕТКА --- */
+        .footer-grid {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .footer-bottom {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* --- КОПИРАЙТ --- */
+        .footer-copy {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        .footer-note { font-style: italic; opacity: .8; }
+        .footer-sep { color: var(--border-color); }
+
+        .footer-author-links {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- КНОПКИ: красная «кожа» --- */
+        .author-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all .25s;
+            position: relative;
+            box-sizing: border-box;
+            color: #fff;
+            background: linear-gradient(160deg, #b8433f, var(--accent-red) 55%, #8f2f2c);
+            border: 2px solid var(--support-gold);
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 235, 190, .18),
+                inset 0 -14px 26px rgba(0, 0, 0, .28),
+                0 10px 24px rgba(120, 30, 30, .3);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+        }
+        .author-link::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(212, 175, 55, .5);
+            border-radius: 4px;
+            pointer-events: none;
+        }
+        .author-link:hover {
+            color: #fff;
+            filter: brightness(1.12);
+            transform: translateY(-2px);
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 235, 190, .25),
+                inset 0 -14px 26px rgba(0, 0, 0, .28),
+                0 14px 30px rgba(0, 0, 0, .3),
+                0 0 22px rgba(212, 175, 55, .28);
+        }
+        .author-link.vk svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+        .footer-author-links .author-link {
+            height: 42px;
+            padding-top: 0;
+            padding-bottom: 0;
+            margin: 0;
+            vertical-align: middle;
+        }
+
+        /* --- ССЫЛКИ В СТРОКЕ ПОДВАЛА --- */
+        .footer-policy-link {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--border-color);
+            transition: color .25s, border-color .25s;
+        }
+        .footer-policy-link:hover {
+            color: var(--accent-sea);
+            border-bottom-color: var(--accent-sea);
+        }
+
+        /* --- АВГУСТ --- */
+        .footer-character {
+            position: absolute;
+            left: 3%;
+            bottom: calc(100% - 100px);
+            width: 310px;
+            pointer-events: none;
+            user-select: none;
+            z-index: 2;
+            image-rendering: -webkit-optimize-contrast;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+        }
+
+        /* --- ТЁМНАЯ ТЕМА --- */
+        .dark-mode .site-footer {
+            background-color: #0e2130;
+            border-top-color: #2a3f4d;
+        }
+        .dark-mode .footer-copy,
+        .dark-mode .footer-note { color: #b8c6d4; }
+        .dark-mode .footer-sep { color: #2a3f4d; }
+        .dark-mode .author-link {
+            background: linear-gradient(160deg, #9c3632, #7c2a27 55%, #6a2320);
+            border-color: var(--support-gold);
+        }
+        .dark-mode .author-link:hover { color: #fff; filter: brightness(1.12); }
+        .dark-mode .footer-policy-link { color: #8aa0b5; border-bottom-color: #2a3f4d; }
+        .dark-mode .footer-policy-link:hover { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
+
+        /* ==========================================================
+           МОДАЛКА ЗАКАЗА САЙТОВ: КНИГА С ПРАЙСОМ
+           ========================================================== */
         .services-book {
             position: relative;
             display: flex;
@@ -21,8 +178,13 @@
             box-shadow: 0 24px 60px rgba(10, 30, 40, 0.35);
             overflow: hidden;
         }
-        /* Крестик — тот же класс, что у остальных модалок */
-        .services-book-close { z-index: 2; }
+        /* Крестик книги: внутри угла, а не за его пределами */
+        .services-book .services-book-close {
+            top: 10px;
+            right: 12px;
+            position: absolute;
+            z-index: 2;
+        }
 
         .sb-left {
             flex: 0 0 38%;
@@ -133,7 +295,9 @@
             .sb-right { padding: 22px 18px; }
         }
 
-        /* ===== Фикс модалок: ничего не вылезает по ширине ===== */
+        /* ==========================================================
+           ФИКСЫ МОДАЛОК: ничего не вылезает на мобильных
+           ========================================================== */
         .review-modal {
             box-sizing: border-box;
             max-width: calc(100vw - 32px);
@@ -236,7 +400,7 @@
         </div>
     </div>
 
-    <!-- Модалка обратной связи: как у отзывов, но без звёзд и смайликов -->
+    <!-- Модалка обратной связи -->
     <div class="review-modal-overlay" id="contact-modal-overlay" hidden>
         <div class="review-modal">
             <button class="review-modal-close" type="button" data-close-contact title="Закрыть">✕</button>
