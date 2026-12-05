@@ -167,22 +167,20 @@
            МОДАЛКА ЗАКАЗА САЙТОВ: КНИГА С ПРАЙСОМ
            ========================================================== */
 
-        /* Оверлей сам скроллится, если книга не влезает по высоте */
+        /* Оверлей скроллится (на мобильных), если книга не влезает */
         #services-modal-overlay {
             overflow-y: auto;
             padding: 24px 16px;
             -webkit-overflow-scrolling: touch;
         }
 
-        /* Книга: растёт по высоте свободно, без внутренней прокрутки.
-           overflow: hidden убран — крестик теперь виден целиком на углу,
-           как в форме обратной связи. Скругление углов переносим на
-           дочерние блоки. */
+        /* Книга: высота ограничена экраном, как раньше */
         .services-book {
             position: relative;
             display: flex;
             width: min(1100px, 100%);
-            margin: auto; /* центрирование + безопасный скролл оверлея */
+            max-height: min(92vh, 760px);
+            margin: auto;
             background: var(--bg-paper);
             border: 1px solid var(--border-color);
             border-radius: 10px;
@@ -199,16 +197,44 @@
             padding: 40px 34px;
             background: linear-gradient(160deg, #0f2b38 0%, #16404f 60%, #1a4d5e 100%);
             color: #f4ead2;
+            position: relative;
+            overflow: hidden;
         }
+        /* Матрица: зелёный двоичный код за содержимым обложки */
+        .sb-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.32;
+            pointer-events: none;
+        }
+        .sb-left > *:not(.sb-canvas) {
+            position: relative;
+            z-index: 1;
+        }
+
         .sb-left .sb-img {
             display: block;
-            width: 170px;
+            width: 340px;
+            height: auto;
+            max-height: 42vh;
+            object-fit: contain;
             margin: 0 auto 20px;
             pointer-events: none;
             user-select: none;
             image-rendering: -webkit-optimize-contrast;
             filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+            transform-origin: 50% 85%;
+            animation: sb-sway 4s ease-in-out infinite;
         }
+        /* Покачивание — как у отзывов */
+        @keyframes sb-sway {
+            0%, 100% { transform: rotate(-2.5deg); }
+            50%      { transform: rotate(2.5deg); }
+        }
+
         .sb-left .sb-title {
             font-family: 'Cinzel', serif;
             font-size: 26px;
@@ -229,10 +255,19 @@
             color: rgba(244, 234, 210, 0.85);
             margin-bottom: 26px;
         }
+
+        /* Правая страница: прокрутка колесиком БЕЗ ползунка */
         .sb-right {
             flex: 1;
             padding: 34px 38px;
+            overflow-y: auto;
+            scrollbar-width: none;          /* Firefox */
+            -ms-overflow-style: none;       /* старые браузеры */
         }
+        .sb-right::-webkit-scrollbar {
+            display: none;                  /* Chrome, Safari, Edge */
+        }
+
         .sb-right h4 {
             font-family: 'Cormorant Garamond', serif;
             font-size: 22px;
@@ -292,6 +327,24 @@
             color: var(--text-muted);
         }
 
+        @media (max-width: 820px) {
+            .services-book {
+                flex-direction: column;
+                width: calc(100% - 16px);
+                max-height: none; /* на мобильных вся книга листается оверлеем */
+            }
+            .services-book .sb-left { border-radius: 10px 10px 0 0; }
+            .services-book .sb-right { border-radius: 0 0 10px 10px; }
+            .sb-left {
+                flex: none;
+                padding: 26px 22px 22px;
+            }
+            .sb-left .sb-img { width: 260px; max-height: 40vh; margin-bottom: 14px; }
+            .sb-left .sb-title { font-size: 22px; }
+            .sb-left .sb-note { margin-bottom: 18px; }
+            .sb-right { padding: 22px 18px; overflow-y: visible; }
+        }
+
         /* ==========================================================
            ФИКСЫ МОДАЛОК: ничего не вылезает на мобильных
            ========================================================== */
@@ -311,24 +364,6 @@
         }
         .review-modal .form-group input,
         .review-modal .form-group textarea { width: 100%; }
-
-        @media (max-width: 820px) {
-            .services-book {
-                flex-direction: column;
-                width: calc(100% - 16px);
-            }
-            /* В колонку скругления тоже переносим */
-            .services-book .sb-left { border-radius: 10px 10px 0 0; }
-            .services-book .sb-right { border-radius: 0 0 10px 10px; }
-            .sb-left {
-                flex: none;
-                padding: 26px 22px 22px;
-            }
-            .sb-left .sb-img { width: 130px; margin-bottom: 14px; }
-            .sb-left .sb-title { font-size: 22px; }
-            .sb-left .sb-note { margin-bottom: 18px; }
-            .sb-right { padding: 22px 18px; }
-        }
 
         /* ==========================================================
            МОБИЛЬНАЯ ВЁРСТКА
@@ -406,6 +441,7 @@
         <div class="services-book">
             <button class="review-modal-close" type="button" data-close-services title="Закрыть">✕</button>
             <div class="sb-left">
+                <canvas id="sb-matrix" class="sb-canvas"></canvas>
                 <img src="images/decor/August2.png" alt="" class="sb-img" aria-hidden="true">
                 <h3 class="sb-title">Создание сайтов на заказ</h3>
                 <p class="sb-subtitle">Сайты и веб-приложения — вручную, без конструкторов</p>
@@ -500,7 +536,7 @@
        ЛОГИКА: универсальный обработчик модалок
        ========================================================== */
 
-    function bindModal(overlayId, closeAttr) {
+    function bindModal(overlayId, closeAttr, hooks) {
         var overlay = document.getElementById(overlayId);
         if (!overlay) return null;
 
@@ -508,10 +544,12 @@
             open: function () {
                 overlay.hidden = false;
                 document.body.style.overflow = 'hidden';
+                if (hooks && hooks.onOpen) hooks.onOpen();
             },
             close: function () {
                 overlay.hidden = true;
                 document.body.style.overflow = '';
+                if (hooks && hooks.onClose) hooks.onClose();
             }
         };
 
@@ -528,9 +566,80 @@
         return api;
     }
 
-    var contactApi = bindModal('contact-modal-overlay', 'data-close-contact');
-    var servicesApi = bindModal('services-modal-overlay', 'data-close-services');
-    var policyApi = bindModal('policy-modal-overlay', 'data-close-policy');
+    /* ==========================================================
+       МАТРИЦА: падающий двоичный код на обложке книги
+       Анимация работает только пока модалка открыта.
+       ========================================================== */
+
+    var matrixTimer = null;
+
+    function startMatrix() {
+        var canvas = document.getElementById('sb-matrix');
+        if (!canvas) return;
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var fontSize = 14;
+        var cols = Math.max(1, Math.ceil(canvas.width / fontSize));
+        var drops = [];
+        for (var i = 0; i < cols; i++) drops[i] = Math.floor(Math.random() * -25);
+
+        ctx.font = fontSize + 'px monospace';
+
+        matrixTimer = setInterval(function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (var i = 0; i < cols; i++) {
+                var x = i * fontSize + fontSize / 2;
+                var headY = drops[i] * fontSize;
+
+                // Хвост из затухающих символов + яркая «голова»
+                for (var k = 8; k >= 0; k--) {
+                    var y = headY - k * fontSize;
+                    if (y < 0 || y > canvas.height) continue;
+                    ctx.fillStyle = k === 0
+                        ? 'rgba(200,255,210,0.95)'
+                        : 'rgba(0,255,65,' + (0.5 - k * 0.055) + ')';
+                    ctx.fillText(Math.random() > 0.5 ? '1' : '0', x, y);
+                }
+
+                if (headY > canvas.height + fontSize * 2 || Math.random() > 0.985) {
+                    drops[i] = Math.random() * -10;
+                } else {
+                    drops[i]++;
+                }
+            }
+        }, 70);
+    }
+
+    function stopMatrix() {
+        if (matrixTimer) {
+            clearInterval(matrixTimer);
+            matrixTimer = null;
+        }
+    }
+
+    var contactApi  = bindModal('contact-modal-overlay', 'data-close-contact');
+    var servicesApi = bindModal('services-modal-overlay', 'data-close-services', {
+        onOpen: startMatrix,
+        onClose: stopMatrix
+    });
+    var policyApi   = bindModal('policy-modal-overlay', 'data-close-policy');
+
+    // Колесико над любой частью книги прокручивает прайс
+    var servicesOverlay = document.getElementById('services-modal-overlay');
+    var sbRight = document.querySelector('#services-modal-overlay .sb-right');
+    if (servicesOverlay && sbRight) {
+        servicesOverlay.addEventListener('wheel', function (e) {
+            if (sbRight.contains(e.target)) return; // над прайсом — обычная прокрутка
+            if (sbRight.scrollHeight > sbRight.clientHeight) {
+                e.preventDefault();
+                sbRight.scrollTop += e.deltaY;
+            }
+        }, { passive: false });
+    }
 
     window.openContactModal = function (prefillSubject) {
         if (!contactApi) return;
