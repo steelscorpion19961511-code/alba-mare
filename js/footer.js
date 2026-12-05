@@ -10,10 +10,9 @@
     container.innerHTML = `
     <style>
         /* ==========================================================
-           СТИЛИ ПОДВАЛА (бывший footer.css)
+           СТИЛИ ПОДВАЛА
            ========================================================== */
 
-        /* --- БАЗА ПОДВАЛА --- */
         .site-footer {
             position: relative;
             background-color: var(--bg-sand);
@@ -280,21 +279,6 @@
             color: var(--text-muted);
         }
 
-        @media (max-width: 820px) {
-            .services-book {
-                flex-direction: column;
-                width: calc(100% - 16px);
-                max-height: calc(100vh - 32px);
-            }
-            .sb-left {
-                flex: none;
-                padding: 26px 22px 22px;
-            }
-            .sb-left .sb-title { font-size: 22px; }
-            .sb-left .sb-note { margin-bottom: 18px; }
-            .sb-right { padding: 22px 18px; }
-        }
-
         /* ==========================================================
            ФИКСЫ МОДАЛОК: ничего не вылезает на мобильных
            ========================================================== */
@@ -314,6 +298,25 @@
         }
         .review-modal .form-group input,
         .review-modal .form-group textarea { width: 100%; }
+
+        @media (max-width: 820px) {
+            .services-book {
+                flex-direction: column;
+                width: calc(100% - 16px);
+                max-height: calc(100vh - 32px);
+            }
+            .sb-left {
+                flex: none;
+                padding: 26px 22px 22px;
+            }
+            .sb-left .sb-title { font-size: 22px; }
+            .sb-left .sb-note { margin-bottom: 18px; }
+            .sb-right { padding: 22px 18px; }
+        }
+
+        /* ==========================================================
+           МОБИЛЬНАЯ ВЁРСТКА
+           ========================================================== */
         @media (max-width: 640px) {
             .review-modal {
                 width: calc(100% - 16px) !important;
@@ -322,15 +325,8 @@
             }
             .review-modal h3 { font-size: 22px !important; }
         }
-
-                /* ==========================================================
-           МОБИЛЬНАЯ ВЁРСТКА ПОДВАЛА
-           ========================================================== */
         @media (max-width: 760px) {
-            .site-footer {
-                padding: 20px 16px 32px;
-            }
-            /* Столбик вместо строки: текст, под ним кнопки */
+            .site-footer { padding: 20px 16px 32px; }
             .footer-grid {
                 flex-direction: column;
                 gap: 14px;
@@ -344,24 +340,18 @@
                 justify-content: center;
                 flex-wrap: wrap;
             }
-            /* Август меньше и по центру, чтобы не перекрывал контент */
             .footer-character {
                 width: 170px;
                 left: 50%;
                 margin-left: -85px;
                 bottom: calc(100% - 58px);
             }
-        }
-
-        @media (max-width: 760px) {
-            /* Читалка: отрицательные поля на телефоне не нужны */
             .reader-page .site-footer {
                 margin-left: 0;
                 margin-right: 0;
                 margin-bottom: 0;
             }
         }
-
     </style>
 
     <footer class="site-footer">
@@ -489,116 +479,81 @@
         </div>
     </div>`;
 
-    // --- Модалка обратной связи ---
-    var contactOverlay = document.getElementById('contact-modal-overlay');
+    /* ==========================================================
+       ЛОГИКА: универсальный обработчик модалок
+       ========================================================== */
 
+    // Одна функция вместо трёх копий: открытие, закрытие,
+    // клик по затемнению, крестик и Escape.
+    function bindModal(overlayId, closeAttr) {
+        var overlay = document.getElementById(overlayId);
+        if (!overlay) return null;
+
+        var api = {
+            open: function () {
+                overlay.hidden = false;
+                document.body.style.overflow = 'hidden';
+            },
+            close: function () {
+                overlay.hidden = true;
+                document.body.style.overflow = '';
+            }
+        };
+
+        overlay.addEventListener('click', function (e) {
+            if (e.target === overlay) api.close();
+        });
+        overlay.querySelectorAll('[' + closeAttr + ']').forEach(function (btn) {
+            btn.addEventListener('click', api.close);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !overlay.hidden) api.close();
+        });
+
+        return api;
+    }
+
+    var contactApi = bindModal('contact-modal-overlay', 'data-close-contact');
+    var servicesApi = bindModal('services-modal-overlay', 'data-close-services');
+    var policyApi = bindModal('policy-modal-overlay', 'data-close-policy');
+
+    // Публичные функции: их могут вызывать скрипты других страниц (например, кнопка «Написать отзыв»)
     window.openContactModal = function (prefillSubject) {
-        if (!contactOverlay) return;
+        if (!contactApi) return;
         if (prefillSubject) {
             var subjectInput = document.getElementById('contact-subject');
             if (subjectInput) subjectInput.value = prefillSubject;
         }
-        contactOverlay.hidden = false;
-        document.body.style.overflow = 'hidden';
+        contactApi.open();
     };
     window.closeContactModal = function () {
-        if (!contactOverlay) return;
-        contactOverlay.hidden = true;
-        document.body.style.overflow = '';
+        if (contactApi) contactApi.close();
     };
 
-    var openBtn = document.getElementById('open-contact-btn');
-    if (openBtn) {
-        openBtn.addEventListener('click', function (e) {
+    // Кнопки подвала
+    function onClick(id, handler) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', function (e) {
             e.preventDefault();
-            window.openContactModal();
-        });
-    }
-    if (contactOverlay) {
-        contactOverlay.addEventListener('click', function (e) {
-            if (e.target === contactOverlay) window.closeContactModal();
-        });
-        contactOverlay.querySelectorAll('[data-close-contact]').forEach(function (btn) {
-            btn.addEventListener('click', window.closeContactModal);
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !contactOverlay.hidden) window.closeContactModal();
+            handler();
         });
     }
 
-    // --- Модалка заказа сайтов ---
-    var servicesOverlay = document.getElementById('services-modal-overlay');
-    var servicesOpenBtn = document.getElementById('open-services-btn');
-    var servicesContactBtn = document.getElementById('services-contact-btn');
+    onClick('open-contact-btn', function () { window.openContactModal(); });
+    onClick('open-policy-btn', function () { if (policyApi) policyApi.open(); });
+    onClick('open-services-btn', function () { if (servicesApi) servicesApi.open(); });
+    onClick('services-contact-btn', function () {
+        if (servicesApi) servicesApi.close();
+        window.openContactModal('Заказ сайта');
+    });
 
-    function openServicesModal() {
-        if (!servicesOverlay) return;
-        servicesOverlay.hidden = false;
-        document.body.style.overflow = 'hidden';
-    }
-    function closeServicesModal() {
-        if (!servicesOverlay) return;
-        servicesOverlay.hidden = true;
-        document.body.style.overflow = '';
-    }
-    if (servicesOpenBtn) {
-        servicesOpenBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            openServicesModal();
-        });
-    }
-    if (servicesContactBtn) {
-        servicesContactBtn.addEventListener('click', function () {
-            closeServicesModal();
-            window.openContactModal('Заказ сайта');
-        });
-    }
-    if (servicesOverlay) {
-        servicesOverlay.addEventListener('click', function (e) {
-            if (e.target === servicesOverlay) closeServicesModal();
-        });
-        servicesOverlay.querySelectorAll('[data-close-services]').forEach(function (btn) {
-            btn.addEventListener('click', closeServicesModal);
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !servicesOverlay.hidden) closeServicesModal();
-        });
-    }
+    /* ==========================================================
+       ОТПРАВКА ФОРМЫ БЕЗ ПЕРЕЗАГРУЗКИ (fetch)
+       ========================================================== */
 
-    // --- Модалка политики конфиденциальности ---
-    var policyOverlay = document.getElementById('policy-modal-overlay');
-    var policyOpenBtn = document.getElementById('open-policy-btn');
-
-    function openPolicyModal() {
-        if (!policyOverlay) return;
-        policyOverlay.hidden = false;
-        document.body.style.overflow = 'hidden';
-    }
-    function closePolicyModal() {
-        if (!policyOverlay) return;
-        policyOverlay.hidden = true;
-        document.body.style.overflow = '';
-    }
-    if (policyOpenBtn) {
-        policyOpenBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            openPolicyModal();
-        });
-    }
-    if (policyOverlay) {
-        policyOverlay.addEventListener('click', function (e) {
-            if (e.target === policyOverlay) closePolicyModal();
-        });
-        policyOverlay.querySelectorAll('[data-close-policy]').forEach(function (btn) {
-            btn.addEventListener('click', closePolicyModal);
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !policyOverlay.hidden) closePolicyModal();
-        });
-    }
-
-    // --- Отправка без редиректа: AJAX через fetch ---
+    var contactOverlay = document.getElementById('contact-modal-overlay');
     var contactForm = contactOverlay ? contactOverlay.querySelector('.contact-form') : null;
+
     if (contactForm) {
         contactForm.addEventListener('submit', function (e) {
             e.preventDefault();
