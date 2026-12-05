@@ -1,6 +1,6 @@
 /* ==========================================================
    Альба-Маре — единый подвал сайта (footer.js)
-   Разметка + логика. Стили — в footer.css.
+   Разметка + логика. Стили — в footer.css (и частично ниже).
    ========================================================== */
 
 (function () {
@@ -8,6 +8,148 @@
     if (!container) return;
 
     container.innerHTML = `
+    <style>
+        /* ===== Модалка заказа сайтов: книга с прайсом ===== */
+        .services-book {
+            position: relative;
+            display: flex;
+            width: min(1100px, 100%);
+            max-height: min(92vh, 760px);
+            background: var(--bg-paper);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 24px 60px rgba(10, 30, 40, 0.35);
+            overflow: hidden;
+        }
+        .services-book-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            z-index: 2;
+            background: none;
+            border: none;
+            font-size: 22px;
+            line-height: 1;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+        }
+        .services-book-close:hover { color: var(--accent-red); }
+
+        .sb-left {
+            flex: 0 0 38%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px 34px;
+            background: linear-gradient(160deg, #0f2b38 0%, #16404f 60%, #1a4d5e 100%);
+            color: #f4ead2;
+        }
+        .sb-left .sb-title {
+            font-family: 'Cinzel', serif;
+            font-size: 26px;
+            line-height: 1.3;
+            margin-bottom: 8px;
+            color: #f4ead2;
+        }
+        .sb-left .sb-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 17px;
+            color: #d8c9a3;
+            margin-bottom: 22px;
+        }
+        .sb-left .sb-note {
+            font-size: 14px;
+            line-height: 1.65;
+            color: rgba(244, 234, 210, 0.85);
+            margin-bottom: 26px;
+        }
+        .sb-right {
+            flex: 1;
+            overflow-y: auto;
+            padding: 34px 38px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .sb-right h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            color: var(--accent-sea);
+            margin-bottom: 6px;
+        }
+        .sb-right .sb-note-small {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+        .sb-row {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .sb-row:last-of-type { border-bottom: none; }
+        .sb-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+        .sb-row-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .sb-row-price {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-red);
+            white-space: nowrap;
+        }
+        .sb-row-desc {
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+        .sb-footer-note {
+            margin-top: 16px;
+            font-size: 13px;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 820px) {
+            .services-book {
+                flex-direction: column;
+                width: calc(100% - 16px);
+                max-height: calc(100vh - 32px);
+            }
+            .sb-left {
+                flex: none;
+                padding: 26px 22px 22px;
+            }
+            .sb-left .sb-title { font-size: 22px; }
+            .sb-left .sb-note { margin-bottom: 18px; }
+            .sb-right { padding: 22px 18px; }
+        }
+
+        /* ===== Фикс модалок на мобильных: влезают и прокручиваются ===== */
+        .review-modal {
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (max-width: 640px) {
+            .review-modal {
+                width: calc(100% - 16px) !important;
+                max-height: calc(100vh - 24px);
+                padding: 18px 14px;
+            }
+            .review-modal h3 { font-size: 22px !important; }
+        }
+    </style>
+
     <footer class="site-footer">
         <!-- Август сидит на границе подвала -->
         <img src="images/decor/August1.png" alt="" class="footer-character" aria-hidden="true">
@@ -39,6 +181,52 @@
         </div>
     </footer>
 
+    <!-- Модалка заказа сайтов: раскрытая книга с прайсом -->
+    <div class="review-modal-overlay" id="services-modal-overlay" hidden>
+        <div class="services-book">
+            <button class="services-book-close" type="button" data-close-services title="Закрыть">✕</button>
+            <div class="sb-left">
+                <h3 class="sb-title">Создание сайтов на заказ</h3>
+                <p class="sb-subtitle">Сайты и веб-приложения — вручную, без конструкторов</p>
+                <p class="sb-note">Этот сайт написан мной с нуля: HTML, CSS и JavaScript. Так же я могу сделать сайт для вас — с адаптивом, тёмной темой и формами связи. Готовый сайт останется полностью вашим, включая исходники.</p>
+                <button type="button" class="btn btn-red" id="services-contact-btn">Написать мне</button>
+            </div>
+            <div class="sb-right">
+                <h4>Что я делаю</h4>
+                <p class="sb-note-small">Все сайты собираются вручную под задачу — цены ориентировочные.</p>
+                <div class="sb-row">
+                    <div class="sb-row-top"><span class="sb-row-name">Лендинг</span><span class="sb-row-price">от 20 000 ₽</span></div>
+                    <div class="sb-row-desc">Одна длинная страница, которая продаёт услугу или продукт: о вас, преимущества, цены, форма заявки. Для тех, кому нужно быстро появиться в интернете.</div>
+                </div>
+                <div class="sb-row">
+                    <div class="sb-row-top"><span class="sb-row-name">Сайт-визитка</span><span class="sb-row-price">от 15 000 ₽</span></div>
+                    <div class="sb-row-desc">2–3 страницы: кто вы, что предлагаете, сколько стоит и как связаться. Простое и аккуратное представление в сети.</div>
+                </div>
+                <div class="sb-row">
+                    <div class="sb-row-top"><span class="sb-row-name">Портфолио</span><span class="sb-row-price">от 15 000 ₽</span></div>
+                    <div class="sb-row-desc">Витрина работ: галерея, примеры, отзывы клиентов. Для тех, кого выбирают «по работам».</div>
+                </div>
+                <div class="sb-row">
+                    <div class="sb-row-top"><span class="sb-row-name">Страница события</span><span class="sb-row-price">от 12 000 ₽</span></div>
+                    <div class="sb-row-desc">Красивое онлайн-приглашение: дата, программа дня, карта до места и форма «придёшь?». Свадьбы, юбилеи, концерты.</div>
+                </div>
+                <div class="sb-row">
+                    <div class="sb-row-top"><span class="sb-row-name">Мини-каталог услуг</span><span class="sb-row-price">от 25 000 ₽</span></div>
+                    <div class="sb-row-desc">Карточки услуг с ценами, заявка уходит через форму — без корзины и онлайн-оплаты. Для мастеров, репетиторов, фотографов.</div>
+                </div>
+                <div class="sb-row">
+                    <div class="sb-row-top"><span class="sb-row-name">Промо-сайт книги или проекта</span><span class="sb-row-price">от 15 000 ₽</span></div>
+                    <div class="sb-row-desc">Страница, которая представляет книгу, альбом или творческий проект: обложка, описание, отзывы, где купить.</div>
+                </div>
+                <div class="sb-row">
+                    <div class="sb-row-top"><span class="sb-row-name">Сайт-резюме</span><span class="sb-row-price">от 10 000 ₽</span></div>
+                    <div class="sb-row-desc">Личная страница вместо PDF-резюме: опыт, навыки, работы и контакты в одном месте. Отправляется ссылкой.</div>
+                </div>
+                <p class="sb-footer-note">Точная стоимость и срок — по договорённости после обсуждения задачи.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- Модалка обратной связи: как у отзывов, но без звёзд и смайликов -->
     <div class="review-modal-overlay" id="contact-modal-overlay" hidden>
         <div class="review-modal">
@@ -68,21 +256,6 @@
                     <button type="submit" class="btn btn-red" style="width: 100%;">Отправить</button>
                 </form>
             </div>
-        </div>
-    </div>
-
-    <!-- Модалка заказа сайтов -->
-    <div class="review-modal-overlay" id="services-modal-overlay" hidden>
-        <div class="review-modal" style="width: min(620px, calc(100% - 40px));">
-            <button class="review-modal-close" type="button" data-close-services title="Закрыть">✕</button>
-            <h3 class="serif" style="font-size: 26px; color: var(--accent-sea); margin-bottom: 16px;">Создание сайтов на заказ</h3>
-            <div style="font-size: 15px; color: var(--text-muted); line-height: 1.7;">
-                <p style="margin-bottom: 14px;">Этот сайт я написал сам — без конструкторов и шаблонов, вручную: HTML, CSS, JavaScript. Так же я могу сделать сайт для вас.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Что делаю:</strong> одностраничные и двухстраничные сайты — визитки, портфолио, страницы книги или проекта. Включая мобильную версию, тёмную тему и подключение форм обратной связи.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Как это выглядит:</strong> сначала обсуждаем идею и что должно быть на сайте, затем я показываю макет и вношу правки, пока не понравится. Сайт остаётся полностью вашим — исходники передаю вам.</p>
-                <p style="margin-bottom: 0;">Напишите через форму — расскажу о сроках и цене под вашу задачу.</p>
-            </div>
-            <button type="button" class="btn btn-red" style="width: 100%; margin-top: 22px;" id="services-contact-btn">Написать мне</button>
         </div>
     </div>
 
