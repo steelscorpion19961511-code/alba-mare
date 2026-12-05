@@ -75,11 +75,12 @@
             <button class="review-modal-close" type="button" data-close-policy title="Закрыть">✕</button>
             <h3 class="serif" style="font-size: 26px; color: var(--accent-sea); margin-bottom: 16px;">Политика конфиденциальности</h3>
             <div style="font-size: 15px; color: var(--text-muted); line-height: 1.7;">
-                <p style="margin-bottom: 14px;">Сайт «Альба-Маре» — личный проект автора и работает без регистрации, аккаунтов и рекламных трекеров.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Что собирается:</strong> если вы отправляете отзыв или письмо через формы сайта, я получаю указанные вами имя, email и текст сообщения. Они используются только для ответа вам и не передаются третьим лицам, не публикуются и не рассылаются.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Что не собирается:</strong> сайт не собирает персональные данные автоматически — ни историю посещений, ни данные устройств, ни местоположение. Формы обслуживает сервис Formspree, который выступает техническим посредником доставки писем.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Файлы cookie:</strong> единственные данные, которые сайт хранит в вашем браузере, — выбранная тема оформления (светлая или тёмная). Они не покидают ваш браузер.</p>
-                <p style="margin-bottom: 0;">Если хотите, чтобы ваши имя или email были удалены из переписки, напишите через форму обратной связи — сделаю это в течение нескольких дней.</p>
+                <p style="margin-bottom: 14px;">Сайт «Альба-Маре» — личный проект автора. Здесь нет регистрации, аккаунтов и рекламы.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Статистика посещений.</strong> На сайте работает счётчик Яндекс.Метрики: он анонимно собирает сведения о посещениях — какие страницы открываются, сколько времени на них проводят, с какого типа устройства. В этих данных нет вашего имени, и меня они интересуют только как автору: чтобы понимать, сколько людей читает книгу.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Запись действий.</strong> Метрика также записывает обезличенные действия на странице — прокрутку и движения курсора. Я использую это, чтобы понять, удобно ли читать главы, и не буду публиковать или передавать эти записи третьим лицам. Подробнее об обработке данных — в <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener" style="color: var(--accent-sea);">политике конфиденциальности Яндекса</a>.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Письма и отзывы.</strong> Если вы отправляете отзыв или сообщение через формы сайта, я получаю указанные вами имя, email и текст. Они используются только для ответа вам, не публикуются и не рассылаются. Доставку писем выполняет сервис Formspree как технический посредник.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Файлы cookie.</strong> Сайт хранит в вашем браузере выбранную тему оформления (светлая или тёмная). Свои cookie ставит и Яндекс.Метрика — они нужны для работы счётчика. Ни те, ни другие не содержат личных данных.</p>
+                <p style="margin-bottom: 0;">Если хотите, чтобы ваши имя или email были удалены из переписки, напишите через форму обратной связи — сделаю это в течение нескольких дней. По желанию вы также можете отключить запись действий в настройках счётчика — как, рассказано в <a href="https://yandex.ru/support/metrica/general/webvisor-dispatch.html" target="_blank" rel="noopener" style="color: var(--accent-sea);">справке Метрики</a>.</p>
             </div>
             <button type="button" class="btn btn-red" style="width: 100%; margin-top: 22px;" data-close-policy>Понятно</button>
         </div>
@@ -181,3 +182,17 @@
         });
     }
 })();
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114888044', 'ym');
+
+    ym(114888044, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114888044" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
