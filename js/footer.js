@@ -21,20 +21,8 @@
             box-shadow: 0 24px 60px rgba(10, 30, 40, 0.35);
             overflow: hidden;
         }
-        .services-book-close {
-            position: absolute;
-            top: 12px;
-            right: 14px;
-            z-index: 2;
-            background: none;
-            border: none;
-            font-size: 22px;
-            line-height: 1;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 6px;
-        }
-        .services-book-close:hover { color: var(--accent-red); }
+        /* Крестик — тот же класс, что у остальных модалок */
+        .services-book-close { z-index: 2; }
 
         .sb-left {
             flex: 0 0 38%;
@@ -112,8 +100,19 @@
             line-height: 1.55;
             color: var(--text-muted);
         }
-        .sb-footer-note {
+        .sb-hosting {
             margin-top: 16px;
+            padding: 14px 16px;
+            background: rgba(127, 106, 62, 0.08);
+            border-left: 3px solid var(--support-gold);
+            border-radius: 4px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+        .sb-hosting strong { color: var(--text-main); }
+        .sb-footer-note {
+            margin-top: 14px;
             font-size: 13px;
             font-style: italic;
             color: var(--text-muted);
@@ -134,12 +133,23 @@
             .sb-right { padding: 22px 18px; }
         }
 
-        /* ===== Фикс модалок на мобильных: влезают и прокручиваются ===== */
+        /* ===== Фикс модалок: ничего не вылезает по ширине ===== */
         .review-modal {
+            box-sizing: border-box;
+            max-width: calc(100vw - 32px);
             max-height: calc(100vh - 40px);
             overflow-y: auto;
+            overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
         }
+        .review-modal input,
+        .review-modal textarea,
+        .review-modal select {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+        .review-modal .form-group input,
+        .review-modal .form-group textarea { width: 100%; }
         @media (max-width: 640px) {
             .review-modal {
                 width: calc(100% - 16px) !important;
@@ -184,7 +194,7 @@
     <!-- Модалка заказа сайтов: раскрытая книга с прайсом -->
     <div class="review-modal-overlay" id="services-modal-overlay" hidden>
         <div class="services-book">
-            <button class="services-book-close" type="button" data-close-services title="Закрыть">✕</button>
+            <button class="review-modal-close services-book-close" type="button" data-close-services title="Закрыть">✕</button>
             <div class="sb-left">
                 <h3 class="sb-title">Создание сайтов на заказ</h3>
                 <p class="sb-subtitle">Сайты и веб-приложения — вручную, без конструкторов</p>
@@ -218,9 +228,8 @@
                     <div class="sb-row-top"><span class="sb-row-name">Промо-сайт книги или проекта</span><span class="sb-row-price">от 15 000 ₽</span></div>
                     <div class="sb-row-desc">Страница, которая представляет книгу, альбом или творческий проект: обложка, описание, отзывы, где купить.</div>
                 </div>
-                <div class="sb-row">
-                    <div class="sb-row-top"><span class="sb-row-name">Сайт-резюме</span><span class="sb-row-price">от 10 000 ₽</span></div>
-                    <div class="sb-row-desc">Личная страница вместо PDF-резюме: опыт, навыки, работы и контакты в одном месте. Отправляется ссылкой.</div>
+                <div class="sb-hosting">
+                    <strong>Домен и размещение.</strong> Домен — адрес сайта вида imya.ru — включён в стоимость на первый год. Со второго года его продление оплачивается отдельно регистратору доменов, обычно это небольшая сумма в год (ориентировочно 300–800 ₽). Сам сайт размещается на бесплатном хостинге, поэтому отдельной платы за «содержание» нет: сайт работает, пока оплачен домен.
                 </div>
                 <p class="sb-footer-note">Точная стоимость и срок — по договорённости после обсуждения задачи.</p>
             </div>
