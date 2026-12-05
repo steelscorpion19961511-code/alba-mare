@@ -5,7 +5,12 @@
 
 (function () {
     var container = document.getElementById('site-footer');
-    if (!container) return;
+    
+    // Если блока site-footer нет на странице — выходим, чтобы не ломать консоль
+    if (!container) {
+        console.warn('[Alba-Mare] Блок #site-footer не найден. Проверьте, что он есть в HTML и скрипт загружается ПОСЛЕ него.');
+        return;
+    }
 
     container.innerHTML = `
     <footer class="site-footer">
@@ -14,7 +19,6 @@
 
         <div class="footer-inner">
             <div class="footer-grid">
-
                 <!-- Одна строка: копирайт и политика по центру -->
                 <div class="footer-bottom">
                     <span class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю.</span>
@@ -25,19 +29,16 @@
                 <!-- Кнопки: справа -->
                 <div class="footer-author-links">
                     <a class="author-link vk" href="https://vk.com/jukero" target="_blank" rel="noopener">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M13.1 18.5c-5.3 0-8.4-3.7-8.5-9.9h2.7c.1 4.6 2.1 6.5 3.7 6.9V8.6h2.5v3.9c1.6-.2 3.2-2 3.8-3.9h2.5c-.4 2.4-2.1 4.2-3.3 4.9 1.2.6 3.1 2.2 3.8 5h-2.8c-.6-1.8-2-3.3-4-3.5v3.5h-.4z"/>
-                        </svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.1 18.5c-5.3 0-8.4-3.7-8.5-9.9h2.7c.1 4.6 2.1 6.5 3.7 6.9V8.6h2.5v3.9c1.6-.2 3.2-2 3.8-3.9h2.5c-.4 2.4-2.1 4.2-3.3 4.9 1.2.6 3.1 2.2 3.8 5h-2.8c-.6-1.8-2-3.3-4-3.5v3.5h-.4z"/></svg>
                         ВКонтакте
                     </a>
                     <a class="author-link mail" href="#" id="open-contact-btn">Написать автору</a>
                 </div>
-
             </div>
         </div>
     </footer>
 
-    <!-- Модалка обратной связи: как у отзывов, но без звёзд и смайликов -->
+    <!-- Модалка обратной связи -->
     <div class="review-modal-overlay" id="contact-modal-overlay" hidden>
         <div class="review-modal">
             <button class="review-modal-close" type="button" data-close-contact title="Закрыть">✕</button>
@@ -57,7 +58,7 @@
                     </div>
                     <div class="form-group">
                         <label>Тема обращения</label>
-                        <input type="text" name="subject" required placeholder="О чём хотите написать?" minlength="3" maxlength="100">
+                            <input type="text" name="subject" required placeholder="О чём хотите написать?" minlength="3" maxlength="100">
                     </div>
                     <div class="form-group">
                         <label>Сообщение:</label>
@@ -76,17 +77,17 @@
             <h3 class="serif" style="font-size: 26px; color: var(--accent-sea); margin-bottom: 16px;">Политика конфиденциальности</h3>
             <div style="font-size: 15px; color: var(--text-muted); line-height: 1.7;">
                 <p style="margin-bottom: 14px;">Сайт «Альба-Маре» — личный проект автора. Здесь нет регистрации, аккаунтов и рекламы.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Статистика посещений.</strong> На сайте работает счётчик Яндекс.Метрики: он анонимно собирает сведения о посещениях — какие страницы открываются, сколько времени на них проводят, с какого типа устройства. В этих данных нет вашего имени, и меня они интересуют только как автору: чтобы понимать, сколько людей читает книгу.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Запись действий.</strong> Метрика также записывает обезличенные действия на странице — прокрутку и движения курсора. Я использую это, чтобы понять, удобно ли читать главы, и не буду публиковать или передавать эти записи третьим лицам. Подробнее об обработке данных — в <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener" style="color: var(--accent-sea);">политике конфиденциальности Яндекса</a>.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Письма и отзывы.</strong> Если вы отправляете отзыв или сообщение через формы сайта, я получаю указанные вами имя, email и текст. Они используются только для ответа вам, не публикуются и не рассылаются. Доставку писем выполняет сервис Formspree как технический посредник.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Файлы cookie.</strong> Сайт хранит в вашем браузере выбранную тему оформления (светлая или тёмная). Свои cookie ставит и Яндекс.Метрика — они нужны для работы счётчика. Ни те, ни другие не содержат личных данных.</p>
-                <p style="margin-bottom: 0;">Если хотите, чтобы ваши имя или email были удалены из переписки, напишите через форму обратной связи — сделаю это в течение нескольких дней. По желанию вы также можете отключить запись действий в настройках счётчика — как, рассказано в <a href="https://yandex.ru/support/metrica/general/webvisor-dispatch.html" target="_blank" rel="noopener" style="color: var(--accent-sea);">справке Метрики</a>.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Статистика посещений.</strong> На сайте работает счётчик Яндекс.Метрики: он анонимно собирает сведения о посещениях — какие страницы открываются, сколько времени на них проводят, с какого типа устройства. В этих данных нет вашего имени.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Запись действий.</strong> Метрика также записывает обезличенные действия на странице — прокрутку и движения курсора. Я использую это, чтобы понять, удобно ли читать главы.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Письма и отзывы.</strong> Если вы отправляете отзыв или сообщение через формы сайта, я получаю указанные вами имя, email и текст. Они используются только для ответа вам, не публикуются и не рассылаются.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Файлы cookie.</strong> Сайт хранит в вашем браузере выбранную тему оформления (светлая или тёмная). Свои cookie ставит и Яндекс.Метрика — они нужны для работы счётчика.</p>
+                <p style="margin-bottom: 0;">Если хотите, чтобы ваши имя или email были удалены из переписки, напишите через форму обратной связи — сделаю это в течение нескольких дней.</p>
             </div>
             <button type="button" class="btn btn-red" style="width: 100%; margin-top: 22px;" data-close-policy>Понятно</button>
         </div>
     </div>`;
 
-    // --- Модалка обратной связи ---
+    // --- Логика модалки обратной связи ---
     var contactOverlay = document.getElementById('contact-modal-overlay');
 
     window.openContactModal = function () {
@@ -119,7 +120,7 @@
         });
     }
 
-    // --- Модалка политики конфиденциальности ---
+    // --- Логика модалки политики ---
     var policyOverlay = document.getElementById('policy-modal-overlay');
     var policyOpenBtn = document.getElementById('open-policy-btn');
 
@@ -151,7 +152,7 @@
         });
     }
 
-    // --- Отправка без редиректа: AJAX через fetch ---
+    // --- Отправка формы без перезагрузки ---
     var contactForm = contactOverlay ? contactOverlay.querySelector('.contact-form') : null;
     if (contactForm) {
         contactForm.addEventListener('submit', function (e) {
@@ -183,9 +184,7 @@
     }
 })();
 
-})();
-
-// --- Яндекс.Метрика ---
+// --- Яндекс.Метрика (только JS, без HTML-тегов) ---
 (function (m, e, t, r, i, k, a) {
     m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
     m[i].l = 1 * new Date();
@@ -203,4 +202,3 @@ ym(114888044, 'init', {
     accurateTrackBounce: true,
     trackLinks: true
 });
-
