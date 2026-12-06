@@ -1,21 +1,11 @@
 /* =====================================================
-   MOBILE.CSS — все адаптивные правила сайта «Альба-Маре»
-   Подключается ПОСЛЕДНИМ: base.css → components.css → index.css → reader.css → footer.css → book.css → mobile.css
+   Альба-Маре — mobile.css
+   Все адаптивные правила сайта.
+   Подключается ПОСЛЕДНИМ: base.css → components.css →
+   стили страницы (index/universe/reader) → mobile.css.
+   Мобильные правила подвала — внутри footer.js,
+   карточек коллекции — в universe.css.
    ===================================================== */
-
-/* --- ТЁМНАЯ ТЕМА: фон секций отзывов и автора (ПК + телефон) --- */
-.dark-mode .reviews-section,
-.dark-mode .author-section {
-    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)) !important;
-    border-top: 1px solid rgba(255,255,255,.08);
-    border-bottom: 1px solid rgba(255,255,255,.08);
-}
-
-.dark-mode .review-card,
-.dark-mode .reviews-track > div {
-    background: rgba(18, 40, 55, .8) !important;
-    border: 1px solid rgba(255,255,255,.08);
-}
 
 /* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
 @media (max-width: 992px) {
@@ -139,36 +129,10 @@
     .support-who, .sbp-note { text-align: center; }
 }
 
-/* --- ПОДВАЛ --- */
-@media (max-width: 720px) {
-    .site-footer { padding: 18px 6% 14px; }
-    .footer-grid {
-        flex-direction: column;
-        gap: 10px;
-    }
-    .footer-bottom {
-        justify-content: center;
-    }
-    .footer-author-links {
-        justify-content: center;
-    }
-}
-
-/* --- АВГУСТ В ФУТЕРЕ: на телефоне компактно, справа --- */
+/* --- МОДАЛКА «С ВОЗВРАЩЕНИЕМ»: на телефоне скроллится внутри ---
+   Политика и формы — это .review-modal, их скролл уже
+   настроен в components.css и footer.js */
 @media (max-width: 768px) {
-    .footer-character {
-        width: 120px;
-        left: auto;
-        right: 5%;
-        bottom: calc(100% - 55px);
-    }
-}
-
-/* --- МОДАЛКА ПОЛИТИКИ: на телефоне скроллится внутри --- */
-@media (max-width: 768px) {
-    .privacy-modal,
-    .policy-modal,
-    .privacy-content,
     .modal-content {
         max-height: 82vh !important;
         overflow-y: auto !important;
