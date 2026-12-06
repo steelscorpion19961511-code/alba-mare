@@ -18,14 +18,56 @@
     };
 
     /* ========================================================
-       СТИЛИ: скрытие панелей + компакт-панель + книга-меню
+       СТИЛИ
        ======================================================== */
     var style = document.createElement('style');
     style.textContent = `
         /* --- Скрываем панели сайта только в ВК --- */
         .vk-mode #site-header { display: none !important; }
         .vk-mode .floating-controls { display: none !important; }
-        .vk-mode { overflow-x: hidden; }
+
+        /* --- Прячем все полосы прокрутки внутри приложения ВК.
+             Листается колесом и свайпом, ползунок не нужен:
+             позицию показывает тонкая линия прогресса сверху. --- */
+        .vk-mode::-webkit-scrollbar,
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar,
+        .book-reading::-webkit-scrollbar,
+        .book-right::-webkit-scrollbar,
+        .book-reading .chapter-content::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            display: none;
+        }
+        html, body, .vk-mode, .book-reading, .book-right {
+            scrollbar-width: none;      /* Firefox */
+            -ms-overflow-style: none;   /* старые Edge/IE */
+        }
+        .vk-mode .book-reading { overflow-y: auto; }
+
+        /* ==========================================================
+           ФИКСИРОВАННАЯ РАМКА ПРИЛОЖЕНИЯ
+           Страница = ровно высота окна ВК, без прокрутки самой
+           страницы. Листается только текст главы внутри области.
+           Подвал с Августом всегда виден внизу.
+           ========================================================== */
+        .vk-mode {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;         /* мобильные браузеры: без «уехавшего» адресника */
+            padding-top: 46px;      /* под компакт-панель */
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .vk-mode .book-reading {
+            flex: 1 1 auto;
+            min-height: 0;
+            margin: 8px auto 0;
+            overflow-y: auto;
+        }
+        .vk-mode .book-reading .book-right { padding: 26px 44px 40px; }
+        .vk-mode .site-footer { padding: 14px 8% 10px; }
 
         /* --- Подвал в ВК: только Август и копирайт по центру --- */
         .vk-mode .footer-author-links,
@@ -52,7 +94,27 @@
             }
         }
 
-        /* --- Компакт-панель читалки --- */
+        /* --- Полноэкранный режим: Август возвращается
+           к «сайтовым» размерам (класс vk-fs вешает JS) --- */
+        .vk-fs .footer-character {
+            width: 310px;
+            bottom: calc(100% - 100px);
+            left: 3%;
+            margin-left: 0;
+        }
+        @media (max-width: 760px) {
+            .vk-fs .footer-character {
+                width: 170px;
+                bottom: calc(100% - 58px);
+                left: 50%;
+                margin-left: -85px;
+            }
+        }
+
+        /* --- Компакт-панель читалки ---
+           z-index 4400: ВЫШЕ книжного оверлея разделов (4200),
+           чтобы ☰ оставался доступным при открытом оглавлении,
+           коллекции и книгах. Ниже модалки меню (5000). --- */
         .vk-reader-bar {
             position: fixed;
             top: 0; left: 0; right: 0;
@@ -63,7 +125,7 @@
             padding: 0 10px;
             background: var(--bg-sand);
             border-bottom: 1px solid var(--border-color);
-            z-index: 3000;
+            z-index: 4400;
             box-sizing: border-box;
         }
         .dark-mode .vk-reader-bar {
@@ -71,7 +133,7 @@
             border-bottom-color: #2a3f4d;
         }
         .vk-mode .vk-reader-bar { display: flex; }
-        .vk-mode #progress-container { top: 0; }
+        .vk-mode #progress-container { top: 0; z-index: 4401; }
 
         .vk-bar-menu {
             flex: 0 0 38px;
@@ -321,6 +383,7 @@
                 flex-direction: column;
                 width: calc(100% - 16px);
                 height: calc(100vh - 32px);
+                height: calc(100dvh - 32px);
                 max-height: none;
             }
             .vk-book-left {
@@ -334,13 +397,14 @@
 
         /* ==========================================================
            КНИЖНЫЙ ОВЕРЛЕЙ (Главы/Коллекция/Книги) — в стиле модалки.
-           Высота совпадает с модалкой: переключение бесшовное.
+           Та же ширина, высота, фон, обложка и пилюли-вкладки:
+           переход из меню в раздел выглядит бесшовно.
            ========================================================== */
         .vk-mode .book-overlay {
             background: rgba(11, 26, 38, .6);
             backdrop-filter: blur(3px);
             -webkit-backdrop-filter: blur(3px);
-            padding: 24px 12px 20px;
+            padding: 10px 12px 20px;
         }
         .vk-mode .book-overlay-book {
             width: min(960px, 100%);
@@ -351,7 +415,7 @@
             box-shadow: 0 24px 60px rgba(10, 30, 40, 0.35);
         }
 
-        /* Вкладки-закладки → пилюли, как в модалке */
+        /* Вкладки-закладки → пилюли, точно как в модалке */
         .vk-mode .book-tabs {
             gap: 6px;
             flex-wrap: wrap;
@@ -359,13 +423,15 @@
         }
         .vk-mode .book-tab {
             margin-top: 0;
-            padding: 8px 16px 9px;
+            padding: 8px 14px;
             border: 1px solid var(--border-color);
             border-bottom: 1px solid var(--border-color);
             border-radius: 20px;
-            background: rgba(252, 250, 245, .9);
+            background: var(--bg-paper);
             font-family: 'Cormorant Garamond', serif;
             font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
         }
         .vk-mode .book-tab.active {
             margin-top: 0;
@@ -385,12 +451,16 @@
             border-color: var(--accent-sea);
         }
 
-        /* Левая страница — тот же морской градиент, что у модалки */
+        /* Левая страница — те же пропорции и градиент, что у модалки */
         .vk-mode .book-left {
+            width: 38%;
+            flex: 0 0 38%;
             background: linear-gradient(160deg, #0f2b38 0%, #16404f 60%, #1a4d5e 100%);
             color: #f4ead2;
+            padding: 30px 26px;
         }
         .vk-mode .left-title { color: #f4ead2; }
+        .vk-mode .left-subtitle { color: #d8c9a3; }
         .vk-mode .book-left-august { max-height: 30vh; }
         .vk-mode .book-overlay-right { padding: 26px 30px 40px; }
 
@@ -439,6 +509,23 @@
         '</span>';
     document.body.appendChild(bar);
 
+    /* --- Область прокрутки главы в фиксированной рамке --- */
+    var readerScroller = document.querySelector('.book-reading');
+
+    // Полоса прогресса теперь считает прокрутку внутри главы,
+    // а не прокрутку окна (её больше нет — рамка фиксированная)
+    window.updateProgressBar = function () {
+        var pbar = document.getElementById('progress-bar');
+        if (!pbar || !readerScroller) return;
+        var max = readerScroller.scrollHeight - readerScroller.clientHeight;
+        pbar.style.width = (max > 0)
+            ? ((readerScroller.scrollTop / max) * 100) + '%'
+            : '100%';
+    };
+    if (readerScroller) {
+        readerScroller.addEventListener('scroll', window.updateProgressBar, { passive: true });
+    }
+
     // Заголовок: «Книга N · Глава M/K» — берём из готовых лейблов читалки
     function updateBarTitle() {
         var bookEl = document.getElementById('book-progress-top');
@@ -457,21 +544,30 @@
     }
     updateBarTitle();
 
-    // renderChapter() перезаписывает #reader-text — следим и обновляем панель
-    new MutationObserver(updateBarTitle)
-        .observe(document.getElementById('reader-text'), { childList: true });
+    // renderChapter() перезаписывает #reader-text — по факту загрузки
+    // главы проматываем её область наверх и обновляем панель
+    new MutationObserver(function () {
+        updateBarTitle();
+        if (readerScroller) readerScroller.scrollTop = 0;
+        if (window.updateProgressBar) window.updateProgressBar();
+    }).observe(document.getElementById('reader-text'), { childList: true });
 
     /* --- Полноэкранный режим --- */
-    function toggleFullscreen() {
+    // Отслеживаем вход/выход сами: надёжнее, чем промисы,
+    // и позволяет вернуть Августу «сайтовый» размер через vk-fs
+    document.addEventListener('fullscreenchange', function () {
         var fsBtn = document.getElementById('vk-fs-btn');
+        var isFs = !!document.fullscreenElement;
+        document.body.classList.toggle('vk-fs', isFs);
+        if (fsBtn) fsBtn.textContent = isFs ? '⤢' : '⛶';
+    });
+
+    function toggleFullscreen() {
         try {
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().then(function () {
-                    if (fsBtn) fsBtn.textContent = '⤢';
-                }).catch(function () { showFsToast(); });
+                document.documentElement.requestFullscreen().catch(function () { showFsToast(); });
             } else {
                 document.exitFullscreen();
-                if (fsBtn) fsBtn.textContent = '⛶';
             }
         } catch (e) { showFsToast(); }
     }
@@ -485,7 +581,14 @@
 
     bar.addEventListener('click', function (e) {
         // Сначала меню — у кнопки ☰ нет data-vkact, ищем её отдельно
-        if (e.target.closest('.vk-bar-menu')) { openMenu(); return; }
+        if (e.target.closest('.vk-bar-menu')) {
+            // Если открыт раздел (оглавление/коллекция/книги) — закрываем его,
+            // чтобы меню открылось на чистом экране
+            var bo = document.getElementById('book-overlay');
+            if (bo && !bo.hidden && window.hideAllPages) hideAllPages();
+            openMenu();
+            return;
+        }
 
         var btn = e.target.closest('[data-vkact]');
         if (!btn) return;
@@ -617,14 +720,9 @@
     }
 
     /* ========================================================
-       АВТОПОКАЗ КНИГИ ПРИ ВХОДЕ В ПРИЛОЖЕНИЕ
-       Один раз за сессию браузера, чтобы не надоедать
-       при каждом переходе между главами.
+       АВТОПОКАЗ КНИГИ ПРИ КАЖДОМ ЗАПУСКЕ ПРИЛОЖЕНИЯ
+       (открытие читалки и перезагрузка страницы считаются
+       запуском — меню показывается всегда)
        ======================================================== */
-    try {
-        if (!sessionStorage.getItem('vk-app-greeted')) {
-            sessionStorage.setItem('vk-app-greeted', '1');
-            openMenu();
-        }
-    } catch (e) { /* приватный режим — просто не показываем автопуск */ }
+    openMenu();
 })();
