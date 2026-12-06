@@ -122,7 +122,8 @@
 
         /* ==========================================================
            МОДАЛКА-КНИГА ПО ЦЕНТРУ ЭКРАНА
-           (в духе .services-book из footer.js)
+           Фиксированная высота — модалка не «скачет» при
+           переключении вкладок: контент листается внутри.
            ========================================================== */
         .vk-menu-overlay {
             position: fixed;
@@ -141,7 +142,7 @@
             position: relative;
             display: flex;
             width: min(960px, 100%);
-            max-height: min(88vh, 720px);
+            height: min(88vh, 720px);
             margin: auto;
             background: var(--bg-paper);
             border: 1px solid var(--border-color);
@@ -314,20 +315,110 @@
             z-index: 2;
         }
 
-        /* Мобильный ВК: книга складывается в столбец */
+        /* Мобильный ВК: книга складывается в столбец, размер держит */
         @media (max-width: 820px) {
             .vk-book {
                 flex-direction: column;
                 width: calc(100% - 16px);
-                max-height: calc(100vh - 32px);
+                height: calc(100vh - 32px);
+                max-height: none;
             }
             .vk-book-left {
                 flex: none;
-                padding: 22px 18px 16px;
+                padding: 18px 18px 12px;
             }
             .vk-book-left img { width: 110px; max-height: 26vh; margin-bottom: 10px; }
             .vk-book-left h3 { font-size: 20px; }
             .vk-book-right { padding: 14px 16px; }
+        }
+
+        /* ==========================================================
+           КНИЖНЫЙ ОВЕРЛЕЙ (Главы/Коллекция/Книги) — в стиле модалки.
+           Высота совпадает с модалкой: переключение бесшовное.
+           ========================================================== */
+        .vk-mode .book-overlay {
+            background: rgba(11, 26, 38, .6);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            padding: 24px 12px 20px;
+        }
+        .vk-mode .book-overlay-book {
+            width: min(960px, 100%);
+            height: min(88vh, 720px);
+            min-height: 0;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 24px 60px rgba(10, 30, 40, 0.35);
+        }
+
+        /* Вкладки-закладки → пилюли, как в модалке */
+        .vk-mode .book-tabs {
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 0 12px;
+        }
+        .vk-mode .book-tab {
+            margin-top: 0;
+            padding: 8px 16px 9px;
+            border: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 20px;
+            background: rgba(252, 250, 245, .9);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 14px;
+        }
+        .vk-mode .book-tab.active {
+            margin-top: 0;
+            padding-top: 8px;
+            background: var(--accent-sea);
+            color: #fff;
+            border-color: var(--accent-sea);
+        }
+        .dark-mode .vk-mode .book-tab {
+            background: rgba(23, 42, 58, .85);
+            border-color: #2a3f4d;
+            color: #b8c6d4;
+        }
+        .dark-mode .vk-mode .book-tab.active {
+            background: var(--accent-sea);
+            color: #fff;
+            border-color: var(--accent-sea);
+        }
+
+        /* Левая страница — тот же морской градиент, что у модалки */
+        .vk-mode .book-left {
+            background: linear-gradient(160deg, #0f2b38 0%, #16404f 60%, #1a4d5e 100%);
+            color: #f4ead2;
+        }
+        .vk-mode .left-title { color: #f4ead2; }
+        .vk-mode .book-left-august { max-height: 30vh; }
+        .vk-mode .book-overlay-right { padding: 26px 30px 40px; }
+
+        /* Мобильный ВК: оверлей складывается в столбец */
+        @media (max-width: 820px) {
+            .vk-mode .book-overlay-book {
+                flex-direction: column;
+                width: calc(100% - 16px);
+                height: calc(100vh - 32px);
+                max-height: none;
+                overflow-y: auto;
+            }
+            .vk-mode .book-left {
+                width: 100%;
+                flex: none;
+                padding: 18px 16px 10px;
+                border-radius: 10px 10px 0 0;
+            }
+            .vk-mode .book-spine { display: none; }
+            .vk-mode .book-left-august { max-height: 20vh; margin-top: 0; }
+            .vk-mode .book-overlay-right {
+                border-radius: 0 0 10px 10px;
+                padding: 14px 14px 28px;
+            }
+            .vk-mode .book-overlay-right .toc-list { grid-template-columns: 1fr; }
+            .vk-mode .book-overlay-right .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
         }
     `;
     document.head.appendChild(style);
