@@ -407,3 +407,19 @@
         overlay = null;
     }
 })();
+
+/* --- Август в подвале: компактнее внутри ВК --- */
+.vk-mode .footer-character {
+    width: 150px;
+    bottom: calc(100% - 60px);
+    left: 4%;
+}
+/* В мобильном ВК — ещё меньше, чтобы не закрывал текст и кнопки */
+@media (max-width: 760px) {
+    .vk-mode .footer-character {
+        width: 120px;
+        bottom: calc(100% - 48px);
+        left: 50%;
+        margin-left: -60px;
+    }
+}
