@@ -3,12 +3,18 @@
    Работает ТОЛЬКО внутри ВК (проверка vk_app_id в URL) и только
    на страницах читалки. Панели сайта скрывает, свои рисует сам.
 
-   Тема: наследует тему сайта (класс .dark-mode на body ставит
-   читалка до отрисовки — отдельной кнопки в ВК нет).
+   Тема: наследует тему сайта при запуске; в ВК есть своя кнопка
+   «день/ночь» в компакт-панели — пишет в тот же localStorage,
+   что и переключатель на сайте.
 
    Модалка — полностью самостоятельная. Данные берутся напрямую
    из глобальных переменных читалки (reader.js) и карточек (cards.js),
-   при недоступности — из её разметки.
+   при недоступности — из её разметки. Карточки коллекции рисуются
+   классами сайта (card-item / card-frame / ...) — стили берутся
+   из reader.css.
+
+   Клавиатура (когда модалка закрыта): Escape — открыть меню,
+   стрелка вниз или пробел — листать вниз, стрелка вверх — листать вверх.
    ========================================================== */
 
 (function () {
@@ -343,108 +349,12 @@
         .dark-mode .vk-toc-item:hover { border-color: var(--accent-sand); }
         .dark-mode .vk-toc-item.vk-current { border-color: var(--accent-sand); box-shadow: 0 0 0 1px var(--accent-sand) inset; }
 
-        /* ---------- Коллекция (структура как в читалке:
-           card-item / card-frame / card-image / card-caption) ---------- */
-        .vk-coll-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 14px;
-        }
-        .vk-tab-btn {
-            padding: 7px 14px;
-            border-radius: 20px;
-            border: 1px solid var(--border-color);
-            background: transparent;
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-main);
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .vk-tab-btn.active {
-            background: var(--accent-sea);
-            color: #fff;
-            border-color: var(--accent-sea);
-        }
-        .dark-mode .vk-tab-btn { color: #b8c6d4; border-color: #2a3f4d; }
-        .dark-mode .vk-tab-btn.active { color: #fff; }
-
-        .vk-tab-content { display: none; }
-        .vk-tab-content.active { display: block; animation: fadeIn .3s ease; }
-
-        .vk-cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 12px;
-        }
-        .vk-card-item {
-            background: var(--bg-paper);
-            border: 2px solid var(--accent-sand);
-            border-radius: 8px;
-            overflow: hidden;
-            text-align: center;
-            transition: transform .3s, box-shadow .3s;
-        }
-        .vk-card-item.unlocked { cursor: pointer; }
-        .vk-card-item.unlocked:hover {
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 10px 25px rgba(0,0,0,.15);
-        }
-        .vk-card-item.locked { border-color: var(--border-color); opacity: .8; }
-        .vk-card-frame {
-            position: relative;
-            overflow: hidden;
-        }
-        .vk-card-image {
-            min-height: 150px;
-            background-color: var(--bg-sand);
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center;
-        }
-        .vk-card-item.locked .vk-card-image::after {
-            content: '🔒';
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 34px;
-            opacity: .35;
-        }
-        .vk-card-caption { padding: 8px 8px 12px; }
-        .vk-card-name {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--accent-sea);
-        }
-        .vk-card-item.locked .vk-card-name { color: var(--text-muted); }
-        .vk-card-role {
-            display: block;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--support-gold);
-            margin-top: 2px;
-        }
-        .vk-card-quote {
-            font-family: 'Cormorant Garamond', serif;
-            font-style: italic;
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 6px;
-            line-height: 1.45;
-        }
-        .dark-mode .vk-card-item { background: #112233; border-color: #2a3f4d; }
-        .dark-mode .vk-card-item.unlocked:hover { border-color: var(--accent-sand); }
-        .dark-mode .vk-card-item.locked { border-color: #2a3f4d; background: #0e2130; }
-        .dark-mode .vk-card-image { background-color: #0e2130; }
-        .dark-mode .vk-card-name { color: var(--accent-sand); }
-        .dark-mode .vk-card-item.locked .vk-card-name { color: #8fa3ae; }
+        /* ---------- Коллекция: карточки и вкладки — классами сайта
+           (cards-grid / card-item / collection-tabs / tab-btn),
+           стили берутся из reader.css, включая рубашку «Альба-Маре»
+           у закрытых карт. Здесь только подгонка под ширину модалки. */
+        .vk-app-modal .cards-grid { gap: 12px; }
+        .vk-app-modal .collection-tabs { margin-bottom: 24px; }
 
         /* ---------- Книги цикла (как в читалке:
            book-switcher-btn с номером и названием) ---------- */
@@ -529,8 +439,8 @@
         @media (max-width: 640px) {
             .vk-app-modal { padding: 18px 14px 14px; height: calc(100dvh - 32px); }
             .vk-toc-list { grid-template-columns: 1fr; }
-            .vk-cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
-            .vk-card-image { min-height: 120px; }
+            .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+            .vk-app-modal .card-image { min-height: 120px; }
             .vk-modal-logo { height: 60px; }
         }
     `;
@@ -617,20 +527,44 @@
     }
 
     /* ========================================================
-       КОМПАКТ-ПАНЕЛЬ: ☰ · «Книга N · Глава M/K» · шрифты · ⛶
+       ТЕМА: день/ночь
+       Тот же localStorage-ключ, что и на сайте, — pre-render
+       скрипт читалки подхватит выбор при следующем запуске.
+       ======================================================== */
+    function isDark() {
+        return document.body.classList.contains('dark-mode') ||
+               document.documentElement.classList.contains('dark-mode');
+    }
+    function applyTheme(dark) {
+        document.body.classList.toggle('dark-mode', dark);
+        document.documentElement.classList.toggle('dark-mode', dark);
+        try { localStorage.setItem('alba-mare-theme', dark ? 'dark' : 'light'); } catch (e) {}
+        var b = document.getElementById('vk-theme-btn');
+        if (b) b.textContent = dark ? '☀️' : '🌙';
+    }
+    function toggleTheme() { applyTheme(!isDark()); }
+    function refreshThemeIcon() {
+        var b = document.getElementById('vk-theme-btn');
+        if (b) b.textContent = isDark() ? '☀️' : '🌙';
+    }
+
+    /* ========================================================
+       КОМПАКТ-ПАНЕЛЬ: ☰ · «Книга N · Глава M/K» · шрифты · тема · ⛶
        ======================================================== */
     var bar = document.createElement('div');
     bar.className = 'vk-reader-bar';
     bar.innerHTML =
-        '<button class="vk-bar-menu" type="button" title="Меню">☰</button>' +
+        '<button class="vk-bar-menu" type="button" title="Меню (Esc)">☰</button>' +
         '<span class="vk-bar-title">Альба-Маре</span>' +
         '<span class="vk-bar-tools">' +
             '<button type="button" data-vkact="fontminus">A−</button>' +
             '<button type="button" data-vkact="fontplus">A+</button>' +
             '<button type="button" data-vkact="bold" id="vk-bold-btn">B</button>' +
+            '<button type="button" data-vkact="theme" id="vk-theme-btn" title="День/ночь">🌙</button>' +
             '<button type="button" data-vkact="fullscreen" id="vk-fs-btn" title="Полный экран">⛶</button>' +
         '</span>';
     document.body.appendChild(bar);
+    refreshThemeIcon();
 
     var readerScroller = document.querySelector('.book-reading');
 
@@ -702,7 +636,50 @@
         if (act === 'fontminus' && window.changeFontSize) changeFontSize(-2);
         if (act === 'fontplus'  && window.changeFontSize) changeFontSize(2);
         if (act === 'bold'      && window.toggleFontWeight) { toggleFontWeight(); updateBarTitle(); }
+        if (act === 'theme')    toggleTheme();
         if (act === 'fullscreen') toggleFullscreen();
+    });
+
+    /* ========================================================
+       КЛАВИАТУРА (когда модалка закрыта):
+       Escape — открыть меню, ↓ / пробел — вниз, ↑ — вверх.
+       Пробел перехватываем, чтобы страница не дёргалась двойным
+       скроллом; на кнопках и полях клавиши не отбираем.
+       При открытой модалке Escape обрабатывает её собственный
+       слушатель (escHandler), стрелки — не мешают.
+       ======================================================== */
+    function otherOverlayOpen() {
+        return Array.prototype.some.call(
+            document.querySelectorAll('[class*="overlay"], [class*="modal"]'),
+            function (el) {
+                return el !== modal && !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+            }
+        );
+    }
+
+    document.addEventListener('keydown', function (ev) {
+        if (modal) return; // своей жизнью живёт escHandler модалки
+
+        var t = ev.target;
+        if (t && t.closest && t.closest('button, input, textarea, select, a')) return;
+
+        if (ev.key === 'Escape') {
+            if (otherOverlayOpen()) return; // открыта чужая модалка — не перебиваем
+            ev.preventDefault();
+            openAppModal();
+            return;
+        }
+
+        if (!readerScroller) return;
+        var step = Math.round(readerScroller.clientHeight * 0.85);
+
+        if (ev.key === 'ArrowDown' || ev.key === ' ' || ev.code === 'Space') {
+            ev.preventDefault();
+            readerScroller.scrollBy({ top: step, behavior: 'smooth' });
+        } else if (ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            readerScroller.scrollBy({ top: -step, behavior: 'smooth' });
+        }
     });
 
     /* ========================================================
@@ -793,28 +770,32 @@
                '<div class="vk-toc-list">' + (rows || '<p class="vk-note">Оглавление пока недоступно.</p>') + '</div>';
     }
 
+    /* Карточка коллекции — той же разметкой, что на сайте:
+       locked-вариант стилизует reader.css (рубашка «Альба-Маре»). */
+    function cardHtml(id, d, isOpen, cfg) {
+        var name = d.nameRu !== undefined ? d.nameRu : d.titleRu;
+        var role = d.roleRu !== undefined ? d.roleRu : cfg.roleRu;
+        var desc = d.quoteRu !== undefined ? d.quoteRu : d.descRu;
+        return '<div class="card-item ' + (isOpen ? 'unlocked' : 'locked') + '">' +
+                   '<div class="card-frame">' +
+                       '<div class="card-image"' +
+                           (isOpen && d.image ? ' style="background-image:url(\'' + esc(d.image) + '\')"' : '') +
+                       '></div>' +
+                       '<div class="card-caption">' +
+                           '<div class="card-name">' + esc(isOpen ? name : '???') + '</div>' +
+                           '<span class="card-role">' + esc(isOpen ? (role || '') : 'Неизвестно') + '</span>' +
+                           '<div class="card-quote">' + esc(isOpen ? (desc || '') : cfg.emptyRu) + '</div>' +
+                       '</div>' +
+                   '</div>' +
+               '</div>';
+    }
+
     function buildCardsFor(c) {
         var html = '';
         for (var id in c.data) {
-            var d = c.data[id];
-            var isOpen = c.set ? c.set.has(id) : false;
-            var name = d.nameRu !== undefined ? d.nameRu : d.titleRu;
-            var role = d.roleRu !== undefined ? d.roleRu : c.roleRu;
-            var desc = d.quoteRu !== undefined ? d.quoteRu : d.descRu;
-            html += '<div class="vk-card-item ' + (isOpen ? 'unlocked' : 'locked') + '">' +
-                        '<div class="vk-card-frame">' +
-                            '<div class="vk-card-image"' +
-                                (isOpen && d.image ? ' style="background-image:url(\'' + esc(d.image) + '\')"' : '') +
-                            '></div>' +
-                        '</div>' +
-                        '<div class="vk-card-caption">' +
-                            '<div class="vk-card-name">' + esc(isOpen ? name : '???') + '</div>' +
-                            '<span class="vk-card-role">' + esc(isOpen ? (role || '') : 'Неизвестно') + '</span>' +
-                            '<div class="vk-card-quote">' + esc(isOpen ? (desc || '') : c.emptyRu) + '</div>' +
-                        '</div>' +
-                    '</div>';
+            html += cardHtml(id, c.data[id], c.set ? c.set.has(id) : false, c);
         }
-        return '<div class="vk-cards-grid">' + (html || '<p class="vk-note">Коллекция пока пуста — читайте главы, чтобы находить сокровища.</p>') + '</div>';
+        return '<div class="cards-grid">' + (html || '<p class="vk-note">Коллекция пока пуста — читайте главы, чтобы находить сокровища.</p>') + '</div>';
     }
 
     function buildCollection() {
@@ -833,26 +814,29 @@
             if (!flat.length) {
                 return '<p class="vk-note">Коллекция пока пуста — читайте главы, чтобы находить сокровища.</p>';
             }
-            return '<div class="vk-cards-grid">' + flat.map(function (c) {
-                return '<div class="vk-card-item ' + (c.img ? 'unlocked' : 'locked') + '">' +
-                           '<div class="vk-card-frame"><div class="vk-card-image"' +
-                           (c.img ? ' style="background-image:url(\'' + esc(c.img) + '\')"' : '') +
-                           '></div></div>' +
-                           '<div class="vk-card-caption"><div class="vk-card-name">' + esc(c.name || '???') + '</div></div>' +
+            return '<div class="cards-grid">' + flat.map(function (c) {
+                return '<div class="card-item ' + (c.img ? 'unlocked' : 'locked') + '">' +
+                           '<div class="card-frame">' +
+                               '<div class="card-image"' +
+                               (c.img ? ' style="background-image:url(\'' + esc(c.img) + '\')"' : '') +
+                               '></div>' +
+                               '<div class="card-caption"><div class="card-name">' + esc(c.name || '???') + '</div></div>' +
+                           '</div>' +
                        '</div>';
             }).join('') + '</div>';
         }
 
+        // Вкладки — классами сайта (collection-tabs / tab-btn / tab-content)
         var tabs = cfg.map(function (c, i) {
-            return '<button type="button" class="vk-tab-btn' + (i === 0 ? ' active' : '') + '" data-vktab="' + c.key + '">' + esc(c.title) + '</button>';
+            return '<button type="button" class="tab-btn' + (i === 0 ? ' active' : '') + '" data-vktab="' + c.key + '">' + esc(c.title) + '</button>';
         }).join('');
         var contents = cfg.map(function (c, i) {
-            return '<div class="vk-tab-content' + (i === 0 ? ' active' : '') + '" data-tabcontent="' + c.key + '">' +
+            return '<div class="tab-content' + (i === 0 ? ' active' : '') + '" data-tabcontent="' + c.key + '">' +
                        buildCardsFor(c) + '</div>';
         }).join('');
         return '<h3 class="vk-page-title">Коллекция</h3>' +
                '<div class="vk-page-sub">Всё, что вы нашли и встретили в этом мире</div>' +
-               '<div class="vk-coll-tabs">' + tabs + '</div>' +
+               '<div class="collection-tabs">' + tabs + '</div>' +
                contents;
     }
 
@@ -897,8 +881,6 @@
                    '<span class="mi-icon">🏆</span><span>Коллекция</span></button>' +
                '<button type="button" class="vk-menu-item" data-page="books">' +
                    '<span class="mi-icon">📚</span><span>Все книги цикла</span></button>' +
-               '<button type="button" class="vk-menu-item" data-action="restart">' +
-                   '<span class="mi-icon">⭯</span><span>Начать книгу сначала</span></button>' +
                '<button type="button" class="vk-menu-item" data-action="contact">' +
                    '<span class="mi-icon">✉️</span><span>Написать автору</span></button>' +
                '<button type="button" class="vk-menu-item" data-page="about">' +
@@ -971,13 +953,13 @@
             var pg = e.target.closest('[data-page]');
             if (pg) { renderPage(pg.dataset.page); return; }
 
-            // Вкладки коллекции
+            // Вкладки коллекции (классы сайта)
             var tab = e.target.closest('[data-vktab]');
             if (tab) {
-                modal.querySelectorAll('.vk-tab-btn').forEach(function (b) {
+                modal.querySelectorAll('.tab-btn').forEach(function (b) {
                     b.classList.toggle('active', b === tab);
                 });
-                modal.querySelectorAll('.vk-tab-content').forEach(function (c) {
+                modal.querySelectorAll('.tab-content').forEach(function (c) {
                     c.classList.toggle('active', c.dataset.tabcontent === tab.dataset.vktab);
                 });
                 return;
@@ -987,9 +969,6 @@
             if (act) {
                 if (act.dataset.action === 'contact') { openContactUnderMenu(); return; }
                 closeAppModal();
-                setTimeout(function () {
-                    if (act.dataset.action === 'restart' && window.startFromBeginning) window.startFromBeginning();
-                }, 50);
                 return;
             }
 
