@@ -1,6 +1,8 @@
 /* ==========================================================
    Альба-Маре — components.css
-   Шапка, тема, формы, модалки, карточки — общее для всех страниц.
+   Общие для всех страниц: шапка, тема, формы, модалки,
+   кнопки «Вся вселенная», тизер книги.
+   Карточки внутри глав — в reader.css (там они и используются).
    ========================================================== */
 
 /* --- ШАПКА --- */
@@ -65,7 +67,7 @@ nav a.support-link:hover::after { width: 100%; }
 .dark-mode nav a { color: #e0e0e0; }
 .dark-mode nav a:hover { color: var(--accent-sand); }
 
-/* --- ФОРМЫ (общие: отзыв, обратная связь) --- */
+/* --- ФОРМЫ (отзыв, обратная связь) --- */
 .form-group { margin-bottom: 20px; }
 .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text-main); }
 .form-group input, .form-group textarea { width: 100%; padding: 12px 15px; border: 1px solid var(--border-color); border-radius: 4px; font-family: 'Montserrat', sans-serif; font-size: 14px; background: var(--bg-sand); transition: border-color 0.3s; }
@@ -90,18 +92,18 @@ nav a.support-link:hover::after { width: 100%; }
 .star-rating .star.hover { color: #f5b301; transform: scale(1.15); }
 .star-rating .star.active { color: #f5b301; }
 
-/* --- Выпадающая панель смайликов --- */
-.emoji-picker { position: relative; margin-bottom: 8px; }
-.emoji-toggle { background: none; border: 1px solid var(--border-color); border-radius: 8px; font-size: 22px; padding: 4px 12px; cursor: pointer; transition: border-color .15s; line-height: 1; }
-.emoji-toggle:hover { border-color: var(--accent-sand); }
-.emoji-popup { position: absolute; top: calc(100% + 6px); left: 0; display: none; grid-template-columns: repeat(6, 1fr); gap: 4px; background: var(--bg-paper); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); z-index: 20; }
-.emoji-popup.open { display: grid; }
-.emoji-btn { font-size: 20px; background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px; cursor: pointer; line-height: 1; }
-.emoji-btn:hover { border-color: var(--accent-sand); background: var(--bg-sand); }
-.dark-mode .emoji-popup { background: #1a2f3a; border-color: #2a3f4d; }
-.dark-mode .emoji-btn:hover { background: #112233; }
+/* --- СЧЁТЧИК СИМВОЛОВ (классы вешает footer.js) --- */
+.char-counter {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: right;
+    margin-top: 6px;
+}
+.char-counter.limit-near { color: var(--support-gold); }
+.char-counter.limit-reached { color: var(--accent-red); font-weight: 600; }
 
-/* --- МОДАЛКИ (отзыв, обратная связь, политика) --- */
+/* --- МОДАЛКИ (отзыв, обратная связь, политика, прайс) --- */
 .review-modal-overlay { position: fixed; inset: 0; z-index: 5000; background: rgba(11, 26, 38, 0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; overflow-x: hidden; overflow-y: auto; perspective: 1600px; }
 .review-modal-overlay[hidden] { display: none !important; }
 .review-modal {
@@ -135,7 +137,7 @@ nav a.support-link:hover::after { width: 100%; }
 .dark-mode .review-modal { background: #1a2f3a; border-color: #2a3f4d; }
 .dark-mode .review-modal .review-form-wrapper { background: transparent; border: none; }
 
-/* --- МОДАЛЬНОЕ ОКНО "СПАСИБО" И ИСКРЫ --- */
+/* --- МОДАЛЬНОЕ ОКНО "СПАСИБО" --- */
 .thanks-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 26, 38, 0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 5000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
 .thanks-modal-overlay.active { opacity: 1; visibility: visible; }
 .thanks-modal-content { background: var(--bg-paper); padding: 40px 30px; border-radius: 12px; text-align: center; max-width: 400px; width: 90%; border: 2px solid var(--accent-sand); box-shadow: 0 20px 50px rgba(0,0,0,0.3); transform: translateY(20px) scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; }
@@ -146,46 +148,8 @@ nav a.support-link:hover::after { width: 100%; }
 .thanks-modal-content p { color: var(--text-muted); font-size: 16px; margin-bottom: 10px; }
 .dark-mode .thanks-modal-content { background: #1a2f3a; border-color: #2a3f4d; }
 .dark-mode .thanks-modal-content h3 { color: var(--accent-sand); }
-.spark { position: fixed; width: 10px; height: 10px; background-color: var(--support-gold); border-radius: 50%; pointer-events: none; z-index: 5001; box-shadow: 0 0 10px var(--support-gold), 0 0 20px var(--support-gold); }
 
-/* --- КАРТОЧКИ В ТЕКСТЕ (ГЛАВЫ) — детали в reader.css --- */
-.character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card {
-    float: left; width: 220px; margin: 0 25px 15px 0;
-    background: var(--bg-paper); border: 2px solid var(--accent-sand);
-    border-radius: 8px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    text-align: center; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; position: relative;
-}
-.artifact-inline-card { border-color: var(--accent-sea); }
-.city-inline-card { border-color: var(--accent-red); }
-.place-inline-card { border-color: var(--shop-green); }
-.character-inline-card:hover, .artifact-inline-card:hover, .city-inline-card:hover, .place-inline-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
-
-.character-inline-card img, .city-inline-card img, .place-inline-card img, .artifact-inline-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: contain;
-    background: var(--bg-sand);
-    display: block;
-}
-.artifact-inline-card .card-icon { font-size: 80px; display: flex; align-items: center; justify-content: center; height: 220px; background: var(--bg-sand); filter: grayscale(100%); transition: filter 0.3s; }
-.artifact-inline-card:hover .card-icon { filter: grayscale(0%); }
-
-.character-inline-card .card-name, .artifact-inline-card .card-name, .city-inline-card .card-name, .place-inline-card .card-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; color: var(--accent-sea); padding: 10px; background: var(--bg-paper); }
-.character-inline-card .card-hint, .artifact-inline-card .card-hint, .city-inline-card .card-hint, .place-inline-card .card-hint { font-family: 'Montserrat', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--support-gold); padding: 0 10px 12px; display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: auto; }
-.character-inline-card .card-hint span, .artifact-inline-card .card-hint span, .city-inline-card .card-hint span, .place-inline-card .card-hint span { animation: pulse-icon 2s infinite; display: inline-block; }
-@keyframes pulse-icon { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
-
-/* Скрываем подписи у открытых inline-карточек */
-.character-inline-card.opened .card-name,
-.character-inline-card.opened .card-hint,
-.artifact-inline-card.opened .card-name,
-.artifact-inline-card.opened .card-hint,
-.city-inline-card.opened .card-name,
-.city-inline-card.opened .card-hint,
-.place-inline-card.opened .card-name,
-.place-inline-card.opened .card-hint { display: none; }
-
-/* --- Кнопка "Вся вселенная" (используется на главной и, возможно, в вселенной) --- */
+/* --- КНОПКА "ВСЯ ВСЕЛЕННАЯ" --- */
 .universe-btn { display: inline-flex; align-items: center; gap: 12px; padding: 16px 42px; background: transparent; border: 2px solid var(--support-gold); color: var(--support-gold); text-decoration: none; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; border-radius: 2px; position: relative; overflow: hidden; transition: color 0.4s ease, border-color 0.4s ease, transform 0.3s ease; }
 .universe-btn::before { content: ''; position: absolute; inset: 0; background: var(--support-gold); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; z-index: 0; }
 .universe-btn:hover::before { transform: scaleX(1); }
