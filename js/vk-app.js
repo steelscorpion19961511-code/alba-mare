@@ -15,6 +15,9 @@
 
    Клавиатура (когда модалка закрыта): Escape — открыть меню,
    стрелка вниз или пробел — листать вниз, стрелка вверх — листать вверх.
+
+   Полноэкранный режим: модалка меню разворачивается почти на весь
+   экран (~2 см от краёв), шрифты укрупняются (класс .vk-fs на body).
    ========================================================== */
 
 (function () {
@@ -442,6 +445,75 @@
             .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
             .vk-app-modal .card-image { min-height: 120px; }
             .vk-modal-logo { height: 60px; }
+        }
+
+        /* ==========================================================
+           ПОЛНОЭКРАННЫЙ РЕЖИМ: модалка почти во весь экран
+           (~2 см от краёв ≈ 75px) и укрупнённые шрифты
+           ========================================================== */
+        .vk-fs .vk-app-overlay { padding: 75px; }
+        .vk-fs .vk-app-modal {
+            width: 100%;
+            max-width: none;
+            height: calc(100dvh - 150px);
+            max-height: none;
+            padding: 40px 48px 28px;
+        }
+
+        /* заголовки и подписи */
+        .vk-fs .vk-page-title { font-size: 36px; margin-bottom: 8px; }
+        .vk-fs .vk-page-sub   { font-size: 19px; margin-bottom: 24px; }
+
+        /* меню */
+        .vk-fs .vk-menu-item {
+            font-size: 24px;
+            padding: 16px 20px;
+            gap: 16px;
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .vk-fs .vk-menu-item .mi-icon { font-size: 26px; }
+
+        /* оглавление */
+        .vk-fs .vk-toc-list { gap: 12px 20px; }
+        .vk-fs .vk-toc-item { font-size: 20px; padding: 12px 16px; }
+        .vk-fs .vk-toc-num  { font-size: 22px; min-width: 34px; }
+        .vk-fs .vk-toc-mark { font-size: 18px; }
+
+        /* коллекция: вкладки и карточки */
+        .vk-fs .vk-app-modal .collection-tabs { margin-bottom: 32px; }
+        .vk-fs .tab-btn { font-size: 20px; padding: 12px 26px; }
+        .vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+        .vk-fs .card-name  { font-size: 22px; }
+        .vk-fs .card-role  { font-size: 12px; }
+        .vk-fs .card-quote { font-size: 16px; line-height: 1.5; }
+
+        /* книги цикла */
+        .vk-fs .vk-books-list { max-width: 560px; }
+        .vk-fs .vk-book-row  { padding: 16px 20px; }
+        .vk-fs .vk-book-num  { font-size: 26px; }
+        .vk-fs .vk-book-name { font-size: 22px; }
+
+        /* «О проекте» и заметки */
+        .vk-fs .vk-about { max-width: 900px; margin: 0 auto; }
+        .vk-fs .vk-about p { font-size: 21px; line-height: 1.75; margin-bottom: 18px; }
+        .vk-fs .vk-about-lead { font-size: 24px; }
+        .vk-fs .vk-note { font-size: 16px; }
+        .vk-fs .vk-modal-caption { font-size: 19px; margin-bottom: 22px; }
+
+        /* кнопки избранное/поделиться — чуть крупнее */
+        .vk-fs .vk-modal-actions { padding-top: 18px; margin-top: 20px; }
+        .vk-fs .vk-modal-actions button { font-size: 15px; padding: 14px 6px; }
+
+        /* крестик — подальше от края, чтобы не путался с системными элементами */
+        .vk-fs .vk-modal-close { top: 18px; right: 18px; }
+
+        /* на узких экранах в fullscreen отступы скромнее, чтобы модалка
+           не превращалась в узкую полоску между двумя сантиметрами воздуха */
+        @media (max-width: 640px) {
+            .vk-fs .vk-app-overlay { padding: 20px; }
+            .vk-fs .vk-app-modal { height: calc(100dvh - 40px); padding: 20px 16px 16px; }
         }
     `;
     document.head.appendChild(style);
