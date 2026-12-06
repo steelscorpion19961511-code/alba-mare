@@ -18,6 +18,22 @@
         .vk-mode .floating-controls { display: none !important; }
         .vk-mode { overflow-x: hidden; }
 
+        /* --- Август в подвале: компактнее внутри ВК --- */
+        .vk-mode .footer-character {
+            width: 150px;
+            bottom: calc(100% - 60px);
+            left: 4%;
+        }
+        /* В мобильном ВК — ещё меньше, чтобы не закрывал текст и кнопки */
+        @media (max-width: 760px) {
+            .vk-mode .footer-character {
+                width: 120px;
+                bottom: calc(100% - 48px);
+                left: 50%;
+                margin-left: -60px;
+            }
+        }
+
         /* --- Компакт-панель читалки --- */
         .vk-reader-bar {
             position: fixed;
@@ -98,6 +114,7 @@
         }
         .vk-menu-sheet {
             width: 100%;
+            max-height: 84vh;      /* фолбэк для старых браузеров */
             max-height: 84dvh;
             background: var(--bg-sand);
             border-radius: 18px 18px 0 0;
@@ -234,7 +251,10 @@
 
         // Синхронизируем вид кнопки «B» с текущей жирностью читалки
         var boldBtn = document.getElementById('vk-bold-btn');
-        if (boldBtn) boldBtn.classList.toggle('on', document.getElementById('reader-text').style.fontWeight === '700');
+        var reader = document.getElementById('reader-text');
+        if (boldBtn && reader) {
+            boldBtn.classList.toggle('on', reader.style.fontWeight === '700');
+        }
     }
     updateBarTitle();
 
@@ -266,6 +286,9 @@
     }
 
     bar.addEventListener('click', function (e) {
+        // Сначала меню — у кнопки ☰ нет data-vkact, ищем её отдельно
+        if (e.target.closest('.vk-bar-menu')) { openMenu(); return; }
+
         var btn = e.target.closest('[data-vkact]');
         if (!btn) return;
         var act = btn.dataset.vkact;
@@ -273,7 +296,6 @@
         if (act === 'fontplus'  && window.changeFontSize) changeFontSize(2);
         if (act === 'bold'      && window.toggleFontWeight) { toggleFontWeight(); updateBarTitle(); }
         if (act === 'fullscreen') toggleFullscreen();
-        if (btn.classList.contains('vk-bar-menu')) openMenu();
     });
 
     /* ========================================================
@@ -286,10 +308,10 @@
         { icon: '📚', text: 'Все книги цикла',        run: function () { showPage('books-page'); } },
         { icon: '🏆', text: 'Коллекция',              run: function () { showPage('collection-page'); } },
         { icon: '⭯', text: 'Начать книгу сначала',    run: function () {
-            if (window.startFromBeginning) { startFromBeginning(); closeMenu(); }
+            if (window.startFromBeginning) startFromBeginning();
         } },
         { icon: '✉️', text: 'Написать автору',        run: function () {
-            if (window.openContactModal) { closeMenu(); window.openContactModal(); }
+            if (window.openContactModal) window.openContactModal();
         } }
     ];
 
@@ -303,16 +325,15 @@
         { icon: '🌸', text: 'Подписка на Boosty',     href: 'https://boosty.to/ваш-ник' }
     ];
 
-    function itemHTML(item) {
-        var attr = item.href
-            ? ' href="' + item.href + '"'
-            : '';
-        return '<a class="vk-menu-item"' + attr + ' data-idx="1">' +
+    function itemHTML(item, idx) {
+        var attr = item.href ? ' href="' + item.href + '"' : '';
+        return '<a class="vk-menu-item"' + attr + ' data-vkidx="' + idx + '">' +
                '<span class="mi-icon">' + item.icon + '</span><span>' + item.text + '</span></a>';
     }
     function listHTML(items) {
-        return items.length ? items.map(itemHTML).join('')
-                            : '<p class="vk-note">Раздел скоро появится.</p>';
+        return items.length
+            ? items.map(itemHTML).join('')
+            : '<p class="vk-note">Раздел скоро появится.</p>';
     }
 
     function openMenu() {
@@ -364,19 +385,17 @@
                 return;
             }
 
-            // Действия из MENU (элементы без href)
+            // Пункт меню: по индексу находим действие или ссылку
             var mi = e.target.closest('.vk-menu-item');
             if (mi) {
-                if (!mi.getAttribute('href')) {
-                    e.preventDefault();
-                    // ищем совпавший пункт по тексту
-                    var txt = mi.textContent.trim();
-                    MENU.concat(ABOUT_TAB, SUPPORT_TAB).forEach(function (item) {
-                        if (item.text === txt && item.run) { closeMenu(); setTimeout(item.run, 50); }
-                    });
+                if (mi.getAttribute('href')) {
+                    closeMenu(); // ссылка откроется внутри iframe обычным переходом
                     return;
                 }
-                closeMenu(); // ссылка откроется внутри iframe обычным переходом
+                e.preventDefault();
+                var idx = parseInt(mi.dataset.vkidx);
+                var item = MENU[idx];
+                if (item && item.run) { closeMenu(); setTimeout(item.run, 50); }
                 return;
             }
 
@@ -407,19 +426,3 @@
         overlay = null;
     }
 })();
-
-/* --- Август в подвале: компактнее внутри ВК --- */
-.vk-mode .footer-character {
-    width: 150px;
-    bottom: calc(100% - 60px);
-    left: 4%;
-}
-/* В мобильном ВК — ещё меньше, чтобы не закрывал текст и кнопки */
-@media (max-width: 760px) {
-    .vk-mode .footer-character {
-        width: 120px;
-        bottom: calc(100% - 48px);
-        left: 50%;
-        margin-left: -60px;
-    }
-}
