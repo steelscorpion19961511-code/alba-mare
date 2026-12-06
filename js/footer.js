@@ -724,3 +724,16 @@ ym(114888044, 'init', {
     accurateTrackBounce: true,
     trackLinks: true
 });
+
+(function () {
+    /* --- VK Mini Apps: загрузка bridge + инициализация --- */
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js';
+    s.onload = function () {
+        if (window.vkBridge) vkBridge.send('VKWebAppInit');
+    };
+    document.head.appendChild(s);
+
+    var container = document.getElementById('site-footer');
+    if (!container) return;
+    // ... дальше всё как было
