@@ -7,8 +7,8 @@
    читалка до отрисовки — отдельной кнопки в ВК нет).
 
    Модалка — полностью самостоятельная. Данные берутся напрямую
-   из глобальных переменных читалки (bookChapters, BOOKS,
-   artifactsData...), при недоступности — из её разметки.
+   из глобальных переменных читалки (reader.js) и карточек (cards.js),
+   при недоступности — из её разметки.
    ========================================================== */
 
 (function () {
@@ -569,21 +569,31 @@
         };
     }
 
-    // Конфигурация коллекции — как в renderCards читалки
+    // Конфигурация коллекции — как в renderCards читалки.
+    // Данные берём напрямую через safe(): let/const верхнего уровня
+    // не видны как window.*, но видны в области видимости файла,
+    // подключённого глобально (без модулей).
     var COLL = [
-        { key: 'artifacts',  title: 'Артефакты',  data: 'artifactsData',  set: 'foundArtifacts',     roleRu: 'Артефакт', emptyRu: 'Продолжайте читать, чтобы найти этот артефакт.' },
-        { key: 'characters', title: 'Персонажи',  data: 'charactersData', set: 'unlockedCharacters', roleRu: '',         emptyRu: 'Продолжайте читать, чтобы встретить этого персонажа.' },
-        { key: 'cities',     title: 'Города',     data: 'citiesData',     set: 'unlockedCities',     roleRu: '',         emptyRu: 'Продолжайте читать, чтобы открыть этот город.' },
-        { key: 'places',     title: 'Места',      data: 'placesData',     set: 'unlockedPlaces',     roleRu: '',         emptyRu: 'Продолжайте читать, чтобы открыть это место.' }
+        { key: 'artifacts',  title: 'Артефакты', roleRu: 'Артефакт', emptyRu: 'Продолжайте читать, чтобы найти этот артефакт.',
+          data: function () { return safe(function () { return artifactsData; }); },
+          set:  function () { return safe(function () { return foundArtifacts; }); } },
+        { key: 'characters', title: 'Персонажи', roleRu: '', emptyRu: 'Продолжайте читать, чтобы встретить этого персонажа.',
+          data: function () { return safe(function () { return charactersData; }); },
+          set:  function () { return safe(function () { return unlockedCharacters; }); } },
+        { key: 'cities',     title: 'Города',    roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть этот город.',
+          data: function () { return safe(function () { return citiesData; }); },
+          set:  function () { return safe(function () { return unlockedCities; }); } },
+        { key: 'places',     title: 'Места',     roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть это место.',
+          data: function () { return safe(function () { return placesData; }); },
+          set:  function () { return safe(function () { return unlockedPlaces; }); } }
     ];
 
     function collectionConfig() {
         var out = [];
         COLL.forEach(function (c) {
-            var data = safe(function () { return eval(c.data); });
-            var set = safe(function () { return eval(c.set); });
+            var data = c.data();
             if (data && Object.keys(data).length) {
-                out.push({ key: c.key, title: c.title, data: data, set: set, roleRu: c.roleRu, emptyRu: c.emptyRu });
+                out.push({ key: c.key, title: c.title, data: data, set: c.set(), roleRu: c.roleRu, emptyRu: c.emptyRu });
             }
         });
         return out;
@@ -902,6 +912,7 @@
        ======================================================== */
     var modal = null;
     var currentPage = 'menu';
+    var escHandler = null;
 
     function renderPage(name) {
         if (!modal) return;
@@ -1005,9 +1016,13 @@
             if (e.target === modal || e.target.closest('.vk-modal-close')) crossAction();
         });
 
-        document.addEventListener('keydown', function escClose(ev) {
-            if (ev.key === 'Escape') { crossAction(); }
-        });
+        /* Escape: один слушатель на открытие модалки, снимается при закрытии —
+           иначе каждый повторный запуск меню добавлял бы ещё один */
+        if (escHandler) document.removeEventListener('keydown', escHandler);
+        escHandler = function (ev) {
+            if (ev.key === 'Escape') crossAction();
+        };
+        document.addEventListener('keydown', escHandler);
     }
 
     function closeAppModal() {
@@ -1016,6 +1031,10 @@
         modal = null;
         currentPage = 'menu';
         document.body.style.overflow = '';
+        if (escHandler) {
+            document.removeEventListener('keydown', escHandler);
+            escHandler = null;
+        }
     }
 
     /* ========================================================
