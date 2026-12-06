@@ -9,7 +9,16 @@
     if (!document.getElementById('reader-text')) return;      // не читалка — выходим
 
     /* ========================================================
-       КОМПАКТ-ПАНЕЛЬ + ШТОРКА: стили
+       АННОТАЦИЯ: правьте текст здесь, в одном месте
+       ======================================================== */
+    var ANNOTATION = {
+        title: 'Альба-Маре',
+        subtitle: 'Цикл «Свет, рождённый морем»',
+        text: 'История Августа — мальчика с гитарой, который потерял всё и отправился в путь вдоль северного моря. Книги цикла читаются бесплатно, без регистрации и рекламы: главы, коллекция находок и тайны, спрятанные в тексте.'
+    };
+
+    /* ========================================================
+       СТИЛИ: скрытие панелей + компакт-панель + книга-меню
        ======================================================== */
     var style = document.createElement('style');
     style.textContent = `
@@ -17,6 +26,15 @@
         .vk-mode #site-header { display: none !important; }
         .vk-mode .floating-controls { display: none !important; }
         .vk-mode { overflow-x: hidden; }
+
+        /* --- Подвал в ВК: только Август и копирайт по центру --- */
+        .vk-mode .footer-author-links,
+        .vk-mode .footer-policy-link,
+        .vk-mode .footer-sep { display: none !important; }
+        .vk-mode .footer-bottom {
+            justify-content: center;
+            text-align: center;
+        }
 
         /* --- Август в подвале: компактнее внутри ВК --- */
         .vk-mode .footer-character {
@@ -102,7 +120,10 @@
             color: var(--accent-sand);
         }
 
-        /* --- Шторка-меню --- */
+        /* ==========================================================
+           МОДАЛКА-КНИГА ПО ЦЕНТРУ ЭКРАНА
+           (в духе .services-book из footer.js)
+           ========================================================== */
         .vk-menu-overlay {
             position: fixed;
             inset: 0;
@@ -110,52 +131,94 @@
             backdrop-filter: blur(3px);
             z-index: 5000;
             display: flex;
-            align-items: flex-end;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
-        .vk-menu-sheet {
-            width: 100%;
-            max-height: 84vh;      /* фолбэк для старых браузеров */
-            max-height: 84dvh;
-            background: var(--bg-sand);
-            border-radius: 18px 18px 0 0;
-            box-shadow: 0 -12px 40px rgba(0,0,0,.45);
+        .vk-book {
+            position: relative;
+            display: flex;
+            width: min(960px, 100%);
+            max-height: min(88vh, 720px);
+            margin: auto;
+            background: var(--bg-paper);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 24px 60px rgba(10, 30, 40, 0.35);
+            animation: vk-book-in .25s ease-out;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        @keyframes vk-book-in {
+            from { opacity: 0; transform: scale(.96); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        /* Левая страница: обложка + аннотация */
+        .vk-book-left {
+            flex: 0 0 38%;
             display: flex;
             flex-direction: column;
-            animation: vk-sheet-up .25s ease-out;
+            justify-content: center;
+            padding: 30px 26px;
+            background: linear-gradient(160deg, #0f2b38 0%, #16404f 60%, #1a4d5e 100%);
+            color: #f4ead2;
+            box-sizing: border-box;
         }
-        .dark-mode .vk-menu-sheet { background: #0e2130; }
-        @keyframes vk-sheet-up {
-            from { transform: translateY(100%); }
-            to   { transform: translateY(0); }
+        .vk-book-left img {
+            display: block;
+            width: 150px;
+            max-height: 34vh;
+            object-fit: contain;
+            margin: 0 auto 16px;
+            pointer-events: none;
+            user-select: none;
+            image-rendering: -webkit-optimize-contrast;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,.25));
         }
-        .vk-menu-head {
-            padding: 16px 18px 10px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .dark-mode .vk-menu-head { border-bottom-color: #2a3f4d; }
-        .vk-menu-head h3 {
+        .vk-book-left h3 {
             font-family: 'Cinzel', serif;
-            font-size: 18px;
-            color: var(--accent-sea);
-            margin: 0;
+            font-size: 24px;
+            line-height: 1.3;
+            margin: 0 0 6px;
+            color: #f4ead2;
+            text-align: center;
         }
-        .vk-menu-close {
-            border: none; background: transparent;
-            font-size: 20px; color: var(--text-muted);
-            cursor: pointer; padding: 4px 8px;
+        .vk-book-left .vk-ann-sub {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 16px;
+            color: #d8c9a3;
+            text-align: center;
+            margin-bottom: 16px;
         }
-        .vk-menu-tabs {
-            display: flex; gap: 6px;
-            padding: 10px 12px 0;
-            overflow-x: auto;
+        .vk-book-left .vk-ann-text {
+            font-size: 14px;
+            line-height: 1.65;
+            color: rgba(244, 234, 210, 0.88);
+        }
+
+        /* Правая страница: вкладки и содержимое */
+        .vk-book-right {
+            flex: 1;
+            min-width: 0;
+            padding: 20px 26px 16px;
+            overflow-y: auto;
             scrollbar-width: none;
+            box-sizing: border-box;
         }
-        .vk-menu-tabs::-webkit-scrollbar { display: none; }
+        .vk-book-right::-webkit-scrollbar { display: none; }
+        .dark-mode .vk-book-right { background: transparent; }
+
+        .vk-book-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
         .vk-menu-tab {
-            flex: 0 0 auto;
             padding: 8px 14px;
             border-radius: 20px;
             border: 1px solid var(--border-color);
@@ -172,11 +235,7 @@
         }
         .dark-mode .vk-menu-tab { color: #b8c6d4; border-color: #2a3f4d; }
         .dark-mode .vk-menu-tab.active { color: #fff; }
-        .vk-menu-body {
-            padding: 14px 18px 16px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
+
         .vk-menu-item {
             display: flex;
             align-items: center;
@@ -198,19 +257,22 @@
         .vk-menu-item:last-child { border-bottom: none; }
         .vk-menu-item .mi-icon { flex: 0 0 26px; font-size: 19px; }
         .dark-mode .vk-menu-item { color: #b8c6d4; border-bottom-color: #2a3f4d; }
+
         .vk-note {
             font-family: 'Montserrat', sans-serif;
             font-size: 13.5px;
             line-height: 1.6;
             color: var(--text-muted);
         }
-        .vk-menu-actions {
+
+        .vk-book-actions {
             display: flex; gap: 10px;
-            padding: 12px 18px 18px;
+            margin-top: 14px;
+            padding-top: 14px;
             border-top: 1px solid var(--border-color);
         }
-        .dark-mode .vk-menu-actions { border-top-color: #2a3f4d; }
-        .vk-menu-actions button {
+        .dark-mode .vk-book-actions { border-top-color: #2a3f4d; }
+        .vk-book-actions button {
             flex: 1;
             padding: 12px 4px;
             border: 2px solid var(--support-gold);
@@ -220,6 +282,31 @@
             font-family: 'Montserrat', sans-serif;
             font-weight: 600; font-size: 13px;
             cursor: pointer;
+        }
+
+        .vk-book-close {
+            position: absolute;
+            top: 10px; right: 12px;
+            border: none; background: transparent;
+            font-size: 20px; color: var(--text-muted);
+            cursor: pointer; padding: 4px 8px;
+            z-index: 2;
+        }
+
+        /* Мобильный ВК: книга складывается в столбец */
+        @media (max-width: 820px) {
+            .vk-book {
+                flex-direction: column;
+                width: calc(100% - 16px);
+                max-height: calc(100vh - 32px);
+            }
+            .vk-book-left {
+                flex: none;
+                padding: 22px 18px 16px;
+            }
+            .vk-book-left img { width: 110px; max-height: 26vh; margin-bottom: 10px; }
+            .vk-book-left h3 { font-size: 20px; }
+            .vk-book-right { padding: 14px 16px; }
         }
     `;
     document.head.appendChild(style);
@@ -277,7 +364,6 @@
         } catch (e) { showFsToast(); }
     }
     function showFsToast() {
-        // В мобильном клиенте ВК полноэкранный API может быть закрыт — честно сообщаем
         var t = document.createElement('div');
         t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--bg-paper);border:2px solid var(--accent-sea);padding:12px 20px;border-radius:8px;z-index:6000;font-family:Montserrat,sans-serif;font-size:14px;';
         t.textContent = 'Полный экран недоступен в этом клиенте';
@@ -299,30 +385,27 @@
     });
 
     /* ========================================================
-       ШТОРКА-МЕНЮ: собирает всё приложение в одном месте
+       МОДАЛКА-КНИГА: аннотация + вкладки разделов
        ======================================================== */
     var overlay = null;
 
+    // Пункты вкладки «Меню»
     var MENU = [
-        { icon: '📖', text: 'Главы книги',            run: function () { showPage('toc-page'); } },
-        { icon: '📚', text: 'Все книги цикла',        run: function () { showPage('books-page'); } },
+        { icon: '📖', text: 'Оглавление книги',       run: function () { showPage('toc-page'); } },
         { icon: '🏆', text: 'Коллекция',              run: function () { showPage('collection-page'); } },
-        { icon: '⭯', text: 'Начать книгу сначала',    run: function () {
-            if (window.startFromBeginning) startFromBeginning();
-        } },
-        { icon: '✉️', text: 'Написать автору',        run: function () {
-            if (window.openContactModal) window.openContactModal();
-        } }
+        { icon: '📚', text: 'Все книги цикла',        run: function () { showPage('books-page'); } },
+        { icon: '⭯', text: 'Начать книгу сначала',    run: function () { if (window.startFromBeginning) startFromBeginning(); } },
+        { icon: '✉️', text: 'Написать автору',         run: function () { if (window.openContactModal) window.openContactModal(); } }
     ];
 
-    // Сюда втыкайте новые разделы приложения: ссылка или свой run
+    // Ссылочные разделы — правьте под свои адреса
     var ABOUT_TAB = [
         { icon: '🌐', text: 'О проекте — на сайте', href: 'index.html#about' },
-        { icon: '🖼️', text: 'Арт и вселенная',      href: 'universe.html' }
+        { icon: '🖼️', text: 'Арт и вселенная',       href: 'universe.html' }
     ];
     var SUPPORT_TAB = [
-        { icon: '💳', text: 'Поддержать автора',      href: 'index.html#support' },
-        { icon: '🌸', text: 'Подписка на Boosty',     href: 'https://boosty.to/ваш-ник' }
+        { icon: '💳', text: 'Поддержать автора',       href: 'index.html#support' },
+        { icon: '🌸', text: 'Подписка на Boosty',      href: 'https://boosty.to/ваш-ник' }
     ];
 
     function itemHTML(item, idx) {
@@ -341,33 +424,40 @@
         overlay = document.createElement('div');
         overlay.className = 'vk-menu-overlay';
         overlay.innerHTML =
-            '<div class="vk-menu-sheet">' +
-                '<div class="vk-menu-head">' +
-                    '<h3>Альба-Маре</h3>' +
-                    '<button class="vk-menu-close" type="button">✕</button>' +
+            '<div class="vk-book">' +
+                '<button class="vk-book-close" type="button" title="Закрыть">✕</button>' +
+                '<div class="vk-book-left">' +
+                    '<img src="images/decor/August.png" alt="">' +
+                    '<h3>' + ANNOTATION.title + '</h3>' +
+                    '<div class="vk-ann-sub">' + ANNOTATION.subtitle + '</div>' +
+                    '<div class="vk-ann-text">' + ANNOTATION.text + '</div>' +
                 '</div>' +
-                '<div class="vk-menu-tabs">' +
-                    '<button class="vk-menu-tab active" data-vktab="menu">Меню</button>' +
-                    '<button class="vk-menu-tab" data-vktab="about">О проекте</button>' +
-                    '<button class="vk-menu-tab" data-vktab="support">Поддержать</button>' +
-                '</div>' +
-                '<div class="vk-menu-body"></div>' +
-                '<div class="vk-menu-actions">' +
-                    '<button type="button" data-vkbtn="fav">☆ В избранное</button>' +
-                    '<button type="button" data-vkbtn="share">↗ Поделиться</button>' +
+                '<div class="vk-book-right">' +
+                    '<div class="vk-book-tabs">' +
+                        '<button class="vk-menu-tab active" data-vktab="menu">Меню</button>' +
+                        '<button class="vk-menu-tab" data-vktab="about">О проекте</button>' +
+                        '<button class="vk-menu-tab" data-vktab="support">Поддержать</button>' +
+                    '</div>' +
+                    '<div class="vk-menu-body"></div>' +
+                    '<div class="vk-book-actions">' +
+                        '<button type="button" data-vkbtn="fav">☆ В избранное</button>' +
+                        '<button type="button" data-vkbtn="share">↗ Поделиться</button>' +
+                    '</div>' +
                 '</div>' +
             '</div>';
         document.body.appendChild(overlay);
+        document.body.style.overflow = 'hidden';
 
         var body = overlay.querySelector('.vk-menu-body');
         var pages = {
             menu:    listHTML(MENU),
-            about:   '<p class="vk-note" style="margin-bottom:12px;">«Альба-Маре» — цикл «Свет, рождённый морем»: история Августа, музыка и северное море. Книги читаются бесплатно, без регистрации.</p>' + listHTML(ABOUT_TAB),
-            support: '<p class="vk-note" style="margin-bottom:12px;">Книга бесплатна, но поддержка помогает писать продолжение.</p>' + listHTML(SUPPORT_TAB)
+            about:   listHTML(ABOUT_TAB),
+            support: listHTML(SUPPORT_TAB)
         };
         body.innerHTML = pages.menu;
 
         overlay.addEventListener('click', function (e) {
+            // Вкладки на правой странице
             var tab = e.target.closest('[data-vktab]');
             if (tab) {
                 overlay.querySelectorAll('.vk-menu-tab').forEach(function (t) {
@@ -377,6 +467,7 @@
                 return;
             }
 
+            // Нативные кнопки ВК
             var btn = e.target.closest('[data-vkbtn]');
             if (btn && window.vkBridge) {
                 if (btn.dataset.vkbtn === 'fav')   vkBridge.send('VKWebAppAddToFavorites');
@@ -385,7 +476,7 @@
                 return;
             }
 
-            // Пункт меню: по индексу находим действие или ссылку
+            // Пункты меню: по индексу находим действие или ссылку
             var mi = e.target.closest('.vk-menu-item');
             if (mi) {
                 if (mi.getAttribute('href')) {
@@ -393,30 +484,17 @@
                     return;
                 }
                 e.preventDefault();
-                var idx = parseInt(mi.dataset.vkidx);
-                var item = MENU[idx];
+                var item = MENU[parseInt(mi.dataset.vkidx)];
                 if (item && item.run) { closeMenu(); setTimeout(item.run, 50); }
                 return;
             }
 
-            if (e.target === overlay || e.target.closest('.vk-menu-close')) closeMenu();
+            if (e.target === overlay || e.target.closest('.vk-book-close')) closeMenu();
         });
 
-        // Свайп шторки вниз — закрыть
-        var sheet = overlay.querySelector('.vk-menu-sheet');
-        var startY = null;
-        sheet.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
-        sheet.addEventListener('touchmove', function (e) {
-            if (startY === null) return;
-            var dy = e.touches[0].clientY - startY;
-            if (dy > 0) sheet.style.transform = 'translateY(' + dy + 'px)';
-        }, { passive: true });
-        sheet.addEventListener('touchend', function (e) {
-            if (startY === null) return;
-            var dy = e.changedTouches[0].clientY - startY;
-            sheet.style.transform = '';
-            if (dy > 80) closeMenu();
-            startY = null;
+        // Escape — закрыть
+        document.addEventListener('keydown', function escClose(ev) {
+            if (ev.key === 'Escape') { closeMenu(); document.removeEventListener('keydown', escClose); }
         });
     }
 
@@ -424,5 +502,18 @@
         if (!overlay) return;
         overlay.remove();
         overlay = null;
+        document.body.style.overflow = '';
     }
+
+    /* ========================================================
+       АВТОПОКАЗ КНИГИ ПРИ ВХОДЕ В ПРИЛОЖЕНИЕ
+       Один раз за сессию браузера, чтобы не надоедать
+       при каждом переходе между главами.
+       ======================================================== */
+    try {
+        if (!sessionStorage.getItem('vk-app-greeted')) {
+            sessionStorage.setItem('vk-app-greeted', '1');
+            openMenu();
+        }
+    } catch (e) { /* приватный режим — просто не показываем автопуск */ }
 })();
