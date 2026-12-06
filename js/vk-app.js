@@ -3,10 +3,9 @@
    Работает ТОЛЬКО внутри ВК (проверка vk_app_id в URL) и только
    на страницах читалки. Панели сайта скрывает, свои рисует сам.
 
-   Модалка меню (меню/оглавление/коллекция/книги) — полностью
-   САМОСТОЯТЕЛЬНАЯ. Данные читаются из разметки сайта в момент
-   отрисовки страницы; если селекторы изменятся — заполните
-   VK_FALLBACK ниже.
+   Модалка меню — полностью САМОСТОЯТЕЛЬНАЯ. Оглавление и
+   коллекция: если сайт отрисовывает их лениво, модалка сама
+   вызывает showPage(), дожидается списка и прячет оверлей.
    ========================================================== */
 
 (function () {
@@ -226,7 +225,6 @@
         }
         .vk-modal-close:hover { transform: scale(1.1); background: #9c3320; }
 
-        /* Лого в шапке модалки — ровно один экземпляр */
         .vk-modal-logo {
             display: block;
             height: 76px;
@@ -265,6 +263,8 @@
             margin-bottom: 16px;
         }
 
+        /* Кнопка «← В меню» — только на служебных страницах
+           (оглавление/коллекция/книги) */
         .vk-menu-back {
             display: block;
             width: 100%;
@@ -489,12 +489,9 @@
     document.head.appendChild(style);
 
     /* ========================================================
-       СБОР ДАННЫХ ИЗ РАЗМЕТКИ ЧИТАЛКИ.
-       Вызывается при отрисовке каждой страницы — чтобы catching
-       данные, которые сайт отрисовал позже.
+       СБОР ДАННЫХ ИЗ РАЗМЕТКИ ЧИТАЛКИ
        ======================================================== */
     function collectChapters() {
-        // Основной селектор — тот, что виден в оверлее оглавления
         var els = document.querySelectorAll('.toc-item');
         if (!els.length) els = document.querySelectorAll('.toc-link, .chapter-item, [data-chapter]');
         var out = [];
@@ -667,19 +664,19 @@
         }, 50);
     }
 
-    /* «Написать автору»: нашу модалку НЕ закрываем, а опускаем под
-       модалку контактов. Когда ту закроют — меню возвращается. */
+    /* «Написать автору»: наша модалка уходит вниз, поверх
+       открывается модалка контактов, после её закрытия меню
+       возвращается на передний план. */
     function openContactUnderMenu() {
         if (!modal) return;
         var ours = modal;
-        ours.style.zIndex = 4450; // ниже модалки контактов (5000)
+        ours.style.zIndex = 4450;
 
-        // Список видимых оверлеев сайта ДО открытия контактов
         function visibleOverlays() {
             return Array.prototype.filter.call(
                 document.querySelectorAll('[class*="overlay"], [class*="modal"]'),
                 function (el) {
-                    if (el === ours || (el.id === 'vk-app-overlay-root')) return false;
+                    if (el === ours) return false;
                     return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
                 }
             );
@@ -688,7 +685,6 @@
 
         if (window.openContactModal) window.openContactModal();
 
-        // Следим: как только модалка контактов закрылась — поднимаем меню
         var t = setInterval(function () {
             var now = visibleOverlays();
             var contactStillOpen = now.some(function (el) {
@@ -708,23 +704,31 @@
 
     /* ========================================================
        МОДАЛКА ПРИЛОЖЕНИЯ
+       Страницы: menu / toc / collection / books / about / support
        ======================================================== */
     var modal = null;
-    var data = null;
+    var currentPage = 'menu';
+    var tocAttempts = 0;
+    var collAttempts = 0;
 
-    function ensureData() {
-        data = {
-            chapters: collectChapters(),
-            cards: collectCards(),
-            books: collectBooks()
-        };
-        data.chapters.forEach(function (ch, i) { ch._i = i; });
+    /* Заставляем сайт отрисовать страницу, ждём, прячем оверлей */
+    function triggerSiteRender(pageId, attemptVar, attemptMax, delay) {
+        if (attemptVar >= attemptMax) return false;
+        try { if (window.showPage) window.showPage(pageId); } catch (e) {}
+        setTimeout(function () {
+            var bo = document.getElementById('book-overlay');
+            if (bo && !bo.hidden) {
+                if (window.hideAllPages) { try { window.hideAllPages(); } catch (e) {} }
+                else { bo.hidden = true; }
+            }
+            if (modal) renderPage(currentPage);
+        }, delay || 300);
+        return true;
     }
 
-    function pageToc() {
-        ensureData();
+    function buildToc(chapters) {
         var cur = currentChapterTitle().toLowerCase();
-        var rows = data.chapters.map(function (ch) {
+        var rows = chapters.map(function (ch) {
             var cls = 'vk-toc-item' +
                 (cur && ch.title.toLowerCase() === cur ? ' vk-current' : '');
             var marks =
@@ -736,14 +740,13 @@
                        marks +
                    '</button>';
         }).join('');
-        return '<h3 class="vk-page-title">Оглавление</h3>' +
-               '<div class="vk-page-sub">Выберите главу для чтения</div>' +
-               '<div class="vk-toc-list">' + (rows || '<p class="vk-note">Оглавление пока недоступно.</p>') + '</div>';
+        return '<div class="vk-toc-list">' +
+               (rows || '<p class="vk-note">Оглавление пока недоступно.</p>') +
+               '</div>';
     }
 
-    function pageCollection() {
-        ensureData();
-        var cards = data.cards.map(function (c, i) {
+    function buildCards(cards) {
+        var html = cards.map(function (c, i) {
             var inner = c.img
                 ? '<img src="' + esc(c.img) + '" alt="">'
                 : '<span>' + esc(c.icon || '✦') + '</span>';
@@ -752,14 +755,13 @@
                        '<span class="vk-card-name">' + esc(c.name || 'Находка') + '</span>' +
                    '</button>';
         }).join('');
-        return '<h3 class="vk-page-title">Коллекция</h3>' +
-               '<div class="vk-page-sub">Находки, спрятанные в тексте</div>' +
-               '<div class="vk-cards-grid">' + (cards || '<p class="vk-note">Коллекция пока пуста — читайте главы, чтобы находить сокровища.</p>') + '</div>';
+        return '<div class="vk-cards-grid">' +
+               (html || '<p class="vk-note">Коллекция пока пуста — читайте главы, чтобы находить сокровища.</p>') +
+               '</div>';
     }
 
-    function pageBooks() {
-        ensureData();
-        var rows = data.books.map(function (b, i) {
+    function buildBooks(books) {
+        var rows = books.map(function (b, i) {
             return '<button type="button" class="vk-book-row" data-book="' + i + '">' +
                        '<span class="vk-book-ico">📖</span>' +
                        '<span><span class="vk-book-name">' + esc(b.title) + '</span>' +
@@ -767,9 +769,9 @@
                        '</span>' +
                    '</button>';
         }).join('');
-        return '<h3 class="vk-page-title">Книги цикла</h3>' +
-               '<div class="vk-page-sub">Свет, рождённый морем</div>' +
-               '<div class="vk-books-list">' + (rows || '<p class="vk-note">Список книг пока недоступен.</p>') + '</div>';
+        return '<div class="vk-books-list">' +
+               (rows || '<p class="vk-note">Список книг пока недоступен.</p>') +
+               '</div>';
     }
 
     function pageAbout() {
@@ -791,7 +793,6 @@
                '</div>';
     }
 
-    /* Пункты меню БЕЗ лого — лого рисуется в шапке модалки */
     function pageMenu() {
         return '<button type="button" class="vk-menu-item" data-page="toc">' +
                    '<span class="mi-icon">📖</span><span>Оглавление книги</span></button>' +
@@ -809,35 +810,100 @@
                    '<span class="mi-icon">💳</span><span>Поддержать проект</span></button>';
     }
 
-    var PAGES = {
-        menu: pageMenu,
-        toc: pageToc,
-        collection: pageCollection,
-        books: pageBooks,
-        about: pageAbout,
-        support: pageSupport
-    };
-
     function renderPage(name) {
         if (!modal) return;
+        currentPage = name;
+
         var body = modal.querySelector('.vk-app-body');
         var head = modal.querySelector('.vk-app-head');
+        var modalEl = modal.querySelector('.vk-app-modal');
+        var backBtn = '<button type="button" class="vk-menu-back">← В меню</button>';
 
         if (name === 'menu') {
             head.innerHTML =
                 '<img class="vk-modal-logo" src="images/decor/logo.png" alt="Альба-Маре">' +
                 '<div class="vk-modal-caption">Свет, рождённый морем</div>';
-            body.innerHTML = PAGES.menu();
-        } else {
+            body.innerHTML = pageMenu();
+
+        } else if (name === 'toc') {
             head.innerHTML = '';
-            body.innerHTML = '<button type="button" class="vk-menu-back">← В меню</button>' + PAGES[name]();
+            var chapters = collectChapters();
+            chapters.forEach(function (ch, i) { ch._i = i; });
+            if (chapters.length) {
+                body.innerHTML = backBtn +
+                    '<h3 class="vk-page-title">Оглавление</h3>' +
+                    '<div class="vk-page-sub">Выберите главу для чтения</div>' +
+                    buildToc(chapters);
+                tocAttempts = 0;
+            } else if (window.showPage && tocAttempts < 3) {
+                // Сайт рисует оглавление лениво — дёргаем его тихо и ждём
+                tocAttempts++;
+                body.innerHTML = backBtn +
+                    '<h3 class="vk-page-title">Оглавление</h3>' +
+                    '<p class="vk-note" style="text-align:center;">Загружаю оглавление…</p>';
+                triggerSiteRender('toc-page', tocAttempts, 3, 300);
+            } else {
+                body.innerHTML = backBtn +
+                    '<h3 class="vk-page-title">Оглавление</h3>' +
+                    '<p class="vk-note" style="text-align:center;">Оглавление пока недоступно.</p>';
+            }
+
+        } else if (name === 'collection') {
+            head.innerHTML = '';
+            var cards = collectCards();
+            if (cards.length) {
+                body.innerHTML = backBtn +
+                    '<h3 class="vk-page-title">Коллекция</h3>' +
+                    '<div class="vk-page-sub">Находки, спрятанные в тексте</div>' +
+                    buildCards(cards);
+                collAttempts = 0;
+            } else if (window.showPage && collAttempts < 3) {
+                collAttempts++;
+                body.innerHTML = backBtn +
+                    '<h3 class="vk-page-title">Коллекция</h3>' +
+                    '<p class="vk-note" style="text-align:center;">Загружаю коллекцию…</p>';
+                triggerSiteRender('collection-page', collAttempts, 3, 300);
+            } else {
+                body.innerHTML = backBtn +
+                    '<h3 class="vk-page-title">Коллекция</h3>' +
+                    '<div class="vk-page-sub">Находки, спрятанные в тексте</div>' +
+                    '<p class="vk-note" style="text-align:center;">Коллекция пока пуста — читайте главы, чтобы находить сокровища.</p>';
+            }
+
+        } else if (name === 'books') {
+            head.innerHTML = '';
+            body.innerHTML = backBtn +
+                '<h3 class="vk-page-title">Книги цикла</h3>' +
+                '<div class="vk-page-sub">Свет, рождённый морем</div>' +
+                buildBooks(collectBooks());
+
+        } else if (name === 'about') {
+            head.innerHTML = '';
+            body.innerHTML = pageAbout(); // крестик вернёт в меню
+
+        } else if (name === 'support') {
+            head.innerHTML = '';
+            body.innerHTML = pageSupport(); // крестик вернёт в меню
         }
-        modal.querySelector('.vk-app-modal').scrollTop = 0;
+
+        modalEl.scrollTop = 0;
+    }
+
+    /* Куда ведёт крестик / Escape:
+       из «О проекте» и «Поддержать» — в меню,
+       с остальных страниц — закрыть модалку */
+    function crossAction() {
+        if (currentPage === 'about' || currentPage === 'support') {
+            renderPage('menu');
+        } else {
+            closeAppModal();
+        }
     }
 
     function openAppModal(page) {
         if (modal) return;
-        ensureData();
+        tocAttempts = 0;
+        collAttempts = 0;
 
         modal = document.createElement('div');
         modal.className = 'vk-app-overlay';
@@ -874,13 +940,13 @@
             }
 
             var ch = e.target.closest('[data-ch]');
-            if (ch) { openChapter(data.chapters[parseInt(ch.dataset.ch, 10)]); return; }
+            if (ch) { openChapter(collectChaptersCache()[parseInt(ch.dataset.ch, 10)]); return; }
 
             var cd = e.target.closest('[data-card]');
-            if (cd) { openCard(data.cards[parseInt(cd.dataset.card, 10)]); return; }
+            if (cd) { openCard(collectCardsCache()[parseInt(cd.dataset.card, 10)]); return; }
 
             var bk = e.target.closest('[data-book]');
-            if (bk) { openBook(data.books[parseInt(bk.dataset.book, 10)]); return; }
+            if (bk) { openBook(collectBooks()[parseInt(bk.dataset.book, 10)]); return; }
 
             var btn = e.target.closest('[data-vkbtn]');
             if (btn && window.vkBridge) {
@@ -890,18 +956,33 @@
                 return;
             }
 
-            if (e.target === modal || e.target.closest('.vk-modal-close')) closeAppModal();
+            if (e.target === modal || e.target.closest('.vk-modal-close')) crossAction();
         });
 
         document.addEventListener('keydown', function escClose(ev) {
-            if (ev.key === 'Escape') { closeAppModal(); document.removeEventListener('keydown', escClose); }
+            if (ev.key === 'Escape') { crossAction(); }
         });
+    }
+
+    /* Кэш на момент клика — чтобы индексы кнопок совпадали
+       с данными, из которых они отрисованы */
+    var tocCache = null, cardCache = null;
+    function collectChaptersCache() {
+        if (!tocCache) { tocCache = collectChapters(); tocCache.forEach(function (c, i) { c._i = i; }); }
+        return tocCache;
+    }
+    function collectCardsCache() {
+        if (!cardCache) cardCache = collectCards();
+        return cardCache;
     }
 
     function closeAppModal() {
         if (!modal) return;
         modal.remove();
         modal = null;
+        currentPage = 'menu';
+        tocCache = null;
+        cardCache = null;
         document.body.style.overflow = '';
     }
 
