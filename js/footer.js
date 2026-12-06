@@ -1,6 +1,8 @@
 /* ==========================================================
    Альба-Маре — единый подвал сайта (footer.js)
-   Разметка, стили и логика — всё в одном файле.
+   Разметка и логика подвала, модалки, матрица, VK bridge,
+   интерактив страниц (бывший main.js, без смайликов), Метрика.
+   Один файл — один запрос.
    ========================================================== */
 
 (function () {
@@ -23,16 +25,12 @@
     document.head.appendChild(s);
 
     var container = document.getElementById('site-footer');
-    if (!container) return;
-
-    container.innerHTML = `
+    if (container) {
+        container.innerHTML = `
     <style>
-    
         /* ==========================================================
            СТИЛИ ПОДВАЛА
            ========================================================== */
-
-
         .site-footer {
             position: relative;
             background-color: var(--bg-sand);
@@ -45,15 +43,11 @@
             max-width: 1200px;
             margin: 0 auto;
         }
-
-        /* Читалка: подвал растягиваем на всю ширину */
         .reader-page .site-footer {
             margin-left: -20px;
             margin-right: -20px;
             margin-bottom: -40px;
         }
-
-        /* --- СЕТКА --- */
         .footer-grid {
             display: flex;
             align-items: center;
@@ -68,8 +62,6 @@
             gap: 10px;
             flex-wrap: wrap;
         }
-
-        /* --- КОПИРАЙТ --- */
         .footer-copy {
             font-family: 'Cormorant Garamond', serif;
             font-size: 16px;
@@ -79,15 +71,12 @@
         }
         .footer-note { font-style: italic; opacity: .8; }
         .footer-sep { color: var(--border-color); }
-
         .footer-author-links {
             flex: 0 0 auto;
             display: flex;
             align-items: center;
             gap: 10px;
         }
-
-        /* --- КНОПКИ: красная «кожа» --- */
         .author-link {
             display: inline-flex;
             align-items: center;
@@ -140,8 +129,6 @@
             margin: 0;
             vertical-align: middle;
         }
-
-        /* --- ССЫЛКИ В СТРОКЕ ПОДВАЛА --- */
         .footer-policy-link {
             font-size: 12px;
             color: var(--text-muted);
@@ -153,8 +140,6 @@
             color: var(--accent-sea);
             border-bottom-color: var(--accent-sea);
         }
-
-        /* --- АВГУСТ --- */
         .footer-character {
             position: absolute;
             left: 3%;
@@ -186,15 +171,11 @@
         /* ==========================================================
            МОДАЛКА ЗАКАЗА САЙТОВ: КНИГА С ПРАЙСОМ
            ========================================================== */
-
-        /* Оверлей скроллится (на мобильных), если книга не влезает */
         #services-modal-overlay {
             overflow-y: auto;
             padding: 24px 16px;
             -webkit-overflow-scrolling: touch;
         }
-
-        /* Книга: высота ограничена экраном, как раньше */
         .services-book {
             position: relative;
             display: flex;
@@ -208,7 +189,6 @@
         }
         .services-book .sb-left { border-radius: 10px 0 0 10px; }
         .services-book .sb-right { border-radius: 0 10px 10px 0; }
-
         .sb-left {
             flex: 0 0 38%;
             display: flex;
@@ -220,7 +200,6 @@
             position: relative;
             overflow: hidden;
         }
-        /* Матрица: зелёный двоичный код за содержимым обложки */
         .sb-canvas {
             position: absolute;
             top: 0; left: 0;
@@ -234,7 +213,6 @@
             position: relative;
             z-index: 1;
         }
-
         .sb-left .sb-img {
             display: block;
             width: 340px;
@@ -249,12 +227,10 @@
             transform-origin: 50% 85%;
             animation: sb-sway 4s ease-in-out infinite;
         }
-        /* Покачивание — как у отзывов */
         @keyframes sb-sway {
             0%, 100% { transform: rotate(-2.5deg); }
             50%      { transform: rotate(2.5deg); }
         }
-
         .sb-left .sb-title {
             font-family: 'Cinzel', serif;
             font-size: 26px;
@@ -275,19 +251,14 @@
             color: rgba(244, 234, 210, 0.85);
             margin-bottom: 26px;
         }
-
-        /* Правая страница: прокрутка колесиком БЕЗ ползунка */
         .sb-right {
             flex: 1;
             padding: 34px 38px;
             overflow-y: auto;
-            scrollbar-width: none;          /* Firefox */
-            -ms-overflow-style: none;       /* старые браузеры */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
-        .sb-right::-webkit-scrollbar {
-            display: none;                  /* Chrome, Safari, Edge */
-        }
-
+        .sb-right::-webkit-scrollbar { display: none; }
         .sb-right h4 {
             font-family: 'Cormorant Garamond', serif;
             font-size: 22px;
@@ -351,7 +322,7 @@
             .services-book {
                 flex-direction: column;
                 width: calc(100% - 16px);
-                max-height: none; /* на мобильных вся книга листается оверлеем */
+                max-height: none;
             }
             .services-book .sb-left { border-radius: 10px 10px 0 0; }
             .services-book .sb-right { border-radius: 0 0 10px 10px; }
@@ -366,7 +337,7 @@
         }
 
         /* ==========================================================
-           ФИКСЫ МОДАЛОК: ничего не вылезает на мобильных
+           ФИКСЫ МОДАЛОК
            ========================================================== */
         .review-modal {
             box-sizing: border-box;
@@ -426,13 +397,10 @@
     </style>
 
     <footer class="site-footer">
-        <!-- Август сидит на границе подвала -->
         <img src="images/decor/August1.png" alt="" class="footer-character" aria-hidden="true">
 
         <div class="footer-inner">
             <div class="footer-grid">
-
-                <!-- Одна строка: копирайт, политика и заказ сайтов -->
                 <div class="footer-bottom">
                     <span class="footer-copy">© 2026 Иванов&nbsp;Д.&nbsp;Ю.</span>
                     <span class="footer-sep">·</span>
@@ -441,7 +409,6 @@
                     <a href="#" id="open-services-btn" class="footer-policy-link">Создание сайтов на заказ</a>
                 </div>
 
-                <!-- Кнопки: справа -->
                 <div class="footer-author-links">
                     <a class="author-link vk" href="https://vk.com/jukero" target="_blank" rel="noopener">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -451,12 +418,11 @@
                     </a>
                     <a class="author-link mail" href="#" id="open-contact-btn">Написать автору</a>
                 </div>
-
             </div>
         </div>
     </footer>
 
-    <!-- Модалка заказа сайтов: раскрытая книга с прайсом -->
+    <!-- Модалка заказа сайтов -->
     <div class="review-modal-overlay" id="services-modal-overlay" hidden>
         <div class="services-book">
             <button class="review-modal-close" type="button" data-close-services title="Закрыть">✕</button>
@@ -551,9 +517,10 @@
             <button type="button" class="btn btn-red" style="width: 100%; margin-top: 22px;" data-close-policy>Понятно</button>
         </div>
     </div>`;
+    }
 
     /* ==========================================================
-       ЛОГИКА: универсальный обработчик модалок
+       ЛОГИКА ПОДВАЛА: универсальный обработчик модалок
        ========================================================== */
 
     function bindModal(overlayId, closeAttr, hooks) {
@@ -586,11 +553,7 @@
         return api;
     }
 
-    /* ==========================================================
-       МАТРИЦА: падающий двоичный код на обложке книги
-       Анимация работает только пока модалка открыта.
-       ========================================================== */
-
+    /* --- Матрица на обложке модалки заказа --- */
     var matrixTimer = null;
 
     function startMatrix() {
@@ -615,7 +578,6 @@
                 var x = i * fontSize + fontSize / 2;
                 var headY = drops[i] * fontSize;
 
-                // Хвост из затухающих символов + яркая «голова»
                 for (var k = 8; k >= 0; k--) {
                     var y = headY - k * fontSize;
                     if (y < 0 || y > canvas.height) continue;
@@ -650,10 +612,10 @@
 
     // Колесико над любой частью книги прокручивает прайс
     var servicesOverlay = document.getElementById('services-modal-overlay');
-    var sbRight = document.querySelector('#services-modal-overlay .sb-right');
+    var sbRight = servicesOverlay ? servicesOverlay.querySelector('.sb-right') : null;
     if (servicesOverlay && sbRight) {
         servicesOverlay.addEventListener('wheel', function (e) {
-            if (sbRight.contains(e.target)) return; // над прайсом — обычная прокрутка
+            if (sbRight.contains(e.target)) return;
             if (sbRight.scrollHeight > sbRight.clientHeight) {
                 e.preventDefault();
                 sbRight.scrollTop += e.deltaY;
@@ -689,10 +651,7 @@
         window.openContactModal('Заказ сайта');
     });
 
-    /* ==========================================================
-       ОТПРАВКА ФОРМЫ БЕЗ ПЕРЕЗАГРУЗКИ (fetch)
-       ========================================================== */
-
+    /* --- Отправка формы обратной связи без перезагрузки --- */
     var contactOverlay = document.getElementById('contact-modal-overlay');
     var contactForm = contactOverlay ? contactOverlay.querySelector('.contact-form') : null;
 
@@ -724,9 +683,244 @@
             });
         });
     }
+
+    /* ==========================================================
+       ИНТЕРАКТИВ СТРАНИЦ (бывший main.js, без смайликов)
+       ========================================================== */
+
+    // AOS: проявление секций
+    function initAOS() {
+        if (window.AOS && typeof window.AOS.init === 'function') {
+            window.AOS.init({ once: true, duration: 700, offset: 80 });
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAOS);
+    } else initAOS();
+
+    // Кнопка «Наверх»
+    var topBtn = document.getElementById('scrollToTopBtn');
+    if (topBtn) {
+        var onScroll = function () { topBtn.classList.toggle('show', window.scrollY > 300); };
+        window.addEventListener('scroll', onScroll); onScroll();
+        topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    }
+
+    // ЗВЁЗДОЧКИ: делегирование — работает при любой разметке
+    var selectedRating = 0;
+    function getRatingInput() {
+        return document.getElementById('rating-value') || document.querySelector('input[name="rating"]');
+    }
+    function getStars() {
+        var box = document.querySelector('.star-rating');
+        return box ? box.querySelectorAll('.star') : [];
+    }
+    function paintStars(n, cls) {
+        var stars = getStars();
+        for (var i = 0; i < stars.length; i++) stars[i].classList.toggle(cls, (i + 1) <= n);
+    }
+
+    document.addEventListener('mouseover', function (e) {
+        var s = e.target.closest ? e.target.closest('.star-rating .star') : null;
+        if (!s) return;
+        var all = Array.prototype.slice.call(getStars());
+        paintStars(all.indexOf(s) + 1, 'hover');
+    });
+    document.addEventListener('mouseout', function (e) {
+        if (e.target.closest && e.target.closest('.star-rating')) paintStars(0, 'hover');
+    });
+    document.addEventListener('click', function (e) {
+        var s = e.target.closest ? e.target.closest('.star-rating .star') : null;
+        if (!s) return;
+        var all = Array.prototype.slice.call(getStars());
+        var n = all.indexOf(s) + 1;
+        selectedRating = n;
+        var input = getRatingInput();
+        if (input) input.value = '★'.repeat(n) + ' (' + n + ' из 5)';
+        paintStars(n, 'active');
+    });
+
+    function resetStars() {
+        selectedRating = 0;
+        var input = getRatingInput();
+        if (input) input.value = '';
+        paintStars(0, 'active');
+    }
+
+    // Счётчик символов + лимит ввода
+    var msg = document.getElementById('review-message');
+    var counter = document.getElementById('char-counter');
+    var MAX_LEN = 1000;
+    if (msg) msg.maxLength = MAX_LEN;
+    function updateCounter() {
+        if (!msg || !counter) return;
+        var len = msg.value.length;
+        counter.textContent = len + ' / ' + MAX_LEN;
+        counter.classList.toggle('limit-near', len >= 800 && len < MAX_LEN);
+        counter.classList.toggle('limit-reached', len >= MAX_LEN);
+    }
+    if (msg) msg.addEventListener('input', updateCounter);
+    updateCounter();
+
+    // Форма отзыва → Formspree + модалка «Спасибо»
+    var reviewForm = document.querySelector('.review-form');
+    var thanksModal = document.getElementById('thanks-modal');
+    function closeThanksModal() {
+        if (thanksModal) thanksModal.classList.remove('active');
+        if (reviewForm) reviewForm.reset();
+        updateCounter();
+        resetStars();
+    }
+    window.closeThanksModal = closeThanksModal;
+
+    if (thanksModal) {
+        thanksModal.addEventListener('click', function (e) {
+            if (e.target.classList.contains('thanks-modal-overlay')) closeThanksModal();
+        });
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeThanksModal();
+    });
+
+    if (reviewForm) {
+        reviewForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!selectedRating) {
+                alert('Пожалуйста, выберите оценку — нажмите на звёздочки.');
+                return;
+            }
+            var btn = reviewForm.querySelector('button[type="submit"]');
+            if (btn) { btn.disabled = true; btn.textContent = 'Отправка...'; }
+            fetch(reviewForm.action, {
+                method: 'POST',
+                body: new FormData(reviewForm),
+                headers: { 'Accept': 'application/json' }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('Ответ: ' + res.status);
+                closeThanksModal();
+                if (thanksModal) thanksModal.classList.add('active');
+            }).catch(function () {
+                alert('Не удалось отправить отзыв. Попробуйте позже.');
+            }).finally(function () {
+                if (btn) { btn.disabled = false; btn.textContent = 'Отправить отзыв'; }
+            });
+        });
+    }
+
+    // Карточки отзывов: рендер из reviews.json
+    function escapeHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function starsHtml(rating) {
+        var n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+        if (!n) return '<div class="review-icon">📖</div>';
+        var s = '';
+        for (var i = 1; i <= 5; i++) s += '<span class="star' + (i <= n ? ' filled' : '') + '">★</span>';
+        return '<div class="review-stars">' + s + '</div>';
+    }
+
+    function renderReviews(list) {
+        var track = document.getElementById('reviews-track');
+        if (!track) return;
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+            var r = list[i];
+            var author = r.name || r.author || 'Читатель';
+            var date = r.date || '';
+            var text = r.text || r.message || '';
+            html += '<div class="review-card">'
+                + starsHtml(r.rating)
+                + '<p class="review-text">«' + escapeHtml(text) + '»</p>'
+                + '<div class="review-author"><span>' + escapeHtml(author) + '</span>'
+                + (date ? '<small>' + escapeHtml(date) + '</small>' : '')
+                + '</div>'
+                + '</div>';
+        }
+        track.innerHTML = html;
+    }
+
+    (function loadReviews() {
+        var track = document.getElementById('reviews-track');
+        if (!track) return;
+        fetch('reviews.json?_=' + Date.now(), { cache: 'no-store' })
+            .then(function (res) { if (!res.ok) throw new Error('Ответ: ' + res.status); return res.json(); })
+            .then(function (data) {
+                if (Array.isArray(data) && data.length) renderReviews(data);
+                else renderReviews([{ text: 'Отзывы скоро появятся. Станьте первым!', name: '', date: '' }]);
+            })
+            .catch(function () {
+                renderReviews([{ text: 'Отзывы скоро появятся. Станьте первым!', name: '', date: '' }]);
+            });
+    })();
+
+    // Карусель отзывов (стрелки ❮ ❯)
+    window.scrollReviews = function (dir) {
+        var track = document.getElementById('reviews-track');
+        if (!track) return;
+        var card = track.firstElementChild;
+        var step = card ? card.getBoundingClientRect().width + 20 : 320;
+        track.scrollBy({ left: dir * step, behavior: 'smooth' });
+    };
+
+    // Копирование карты + подсказка «Скопировано!»
+    function showTooltip(box) {
+        if (!box) return;
+        var tip = box.querySelector('.copy-tooltip');
+        if (tip) { tip.classList.add('show'); setTimeout(function () { tip.classList.remove('show'); }, 1800); }
+    }
+    window.copyText = function (text, e) {
+        var box = (e && e.currentTarget) || document.querySelector('.copy-box');
+        function fallback() {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(ta); showTooltip(box);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { showTooltip(box); }, fallback);
+        } else fallback();
+    };
+
+    // Кнопка «Продолжить чтение» на главной
+    (function () {
+        var btn = document.getElementById('resume-reading-btn');
+        if (!btn) return;
+        var BOOKS = {
+            1: { listFile: 'chapters/book1/list.json', progressKey: 'alba-mare-progress-1' },
+            2: { listFile: 'chapters/book2/list.json', progressKey: 'alba-mare-progress-2' },
+            3: { listFile: 'chapters/book3/list.json', progressKey: 'alba-mare-progress-3' }
+        };
+        var bookNum = parseInt(localStorage.getItem('alba-mare-current-book') || '1');
+        if (!(bookNum in BOOKS)) bookNum = 1;
+        var saved = parseInt(localStorage.getItem(BOOKS[bookNum].progressKey) || '0');
+        if (!(saved > 0)) return; // новичок — оставляем «Читать первую книгу»
+
+        fetch(BOOKS[bookNum].listFile)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!Array.isArray(data)) return;
+                var chapters = data.filter(function (ch) {
+                    var f = String(ch.file || '').toLowerCase();
+                    var id = String(ch.id || '').toLowerCase();
+                    return f.indexOf('_en') === -1 && id.indexOf('_en') === -1;
+                });
+                if (saved >= chapters.length) saved = chapters.length - 1;
+                var ch = chapters[saved];
+                if (!ch) return;
+                var title = String(ch.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
+                btn.textContent = 'Продолжить: глава ' + (saved + 1) + ' — «' + title + '»';
+                btn.href = 'reader.html?chapter=' + saved;
+            })
+            .catch(function () { /* без сети остаётся обычная кнопка */ });
+    })();
+
 })();
 
-// --- Яндекс.Метрика (только JS, без HTML-тегов) ---
+/* --- Яндекс.Метрика (только JS, без HTML-тегов) --- */
 (function (m, e, t, r, i, k, a) {
     m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
     m[i].l = 1 * new Date();
