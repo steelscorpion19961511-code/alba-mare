@@ -4,9 +4,9 @@
    на страницах читалки. Панели сайта скрывает, свои рисует сам.
 
    Модалка меню (меню/оглавление/коллекция/книги) — полностью
-   САМОСТОЯТЕЛЬНАЯ: свои стили и вёрстка, без вызовов оверлея
-   читалки. Данные читаются из разметки сайта при открытии;
-   если селекторы изменятся — заполните VK_FALLBACK ниже.
+   САМОСТОЯТЕЛЬНАЯ. Данные читаются из разметки сайта в момент
+   отрисовки страницы; если селекторы изменятся — заполните
+   VK_FALLBACK ниже.
    ========================================================== */
 
 (function () {
@@ -14,14 +14,12 @@
     if (!document.getElementById('reader-text')) return;      // не читалка — выходим
 
     /* ========================================================
-       РЕЗЕРВНЫЕ ДАННЫЕ
-       Используются, только если не удалось прочитать разметку.
-       Формат: { n: 1, title: 'Название главы' }
+       РЕЗЕРВНЫЕ ДАННЫЕ (используются, если разметка не прочиталась)
        ======================================================== */
     var VK_FALLBACK = {
-        chapters: [],   // например: [{ n: 1, title: 'Альба-Маре' }, ...]
-        books: [],      // например: [{ title: 'Август Фьорд', sub: 'Книга 1' }, ...]
-        cards: []       // например: [{ name: 'Компас', icon: '🧭' }, ...]
+        chapters: [],   // [{ n: 1, title: 'Альба-Маре' }, ...]
+        books: [],      // [{ title: 'Август Фьорд', sub: 'Книга 1' }, ...]
+        cards: []       // [{ name: 'Компас', icon: '🧭' }, ...]
     };
 
     /* ========================================================
@@ -179,9 +177,6 @@
 
         /* ==========================================================
            МОДАЛКА ПРИЛОЖЕНИЯ (полностью своя)
-           Геометрия и рамка — как у модалок сайта из components.css:
-           бумага, песочная окантовка 2px, скругление 12px,
-           анимация перелистывания страницы.
            ========================================================== */
         .vk-app-overlay {
             position: fixed;
@@ -218,7 +213,6 @@
         }
         .dark-mode .vk-app-modal { background: #1a2f3a; border-color: #2a3f4d; }
 
-        /* Красный крестик — как у модалок сайта */
         .vk-modal-close {
             position: absolute;
             top: 10px; right: 12px; z-index: 3;
@@ -232,7 +226,7 @@
         }
         .vk-modal-close:hover { transform: scale(1.1); background: #9c3320; }
 
-        /* Лого на главной странице модалки */
+        /* Лого в шапке модалки — ровно один экземпляр */
         .vk-modal-logo {
             display: block;
             height: 76px;
@@ -254,7 +248,6 @@
         }
         .dark-mode .vk-modal-caption { color: #8fa3ae; }
 
-        /* Заголовок внутренней страницы */
         .vk-page-title {
             font-family: 'Cinzel', serif;
             font-size: 26px;
@@ -272,7 +265,6 @@
             margin-bottom: 16px;
         }
 
-        /* Кнопка «← В меню» */
         .vk-menu-back {
             display: block;
             width: 100%;
@@ -293,7 +285,6 @@
         .vk-menu-back:hover { color: var(--accent-sea); border-color: var(--accent-sea); }
         .dark-mode .vk-menu-back { color: #8fa3ae; border-color: #2a3f4d; }
 
-        /* Пункты меню — строки с окантовкой */
         .vk-menu-item {
             display: flex;
             align-items: center;
@@ -324,7 +315,7 @@
         .dark-mode .vk-menu-item { background: #112233; border-color: #2a3f4d; color: #b8c6d4; }
         .dark-mode .vk-menu-item:hover { border-color: var(--accent-sand); }
 
-        /* ---------- Оглавление внутри модалки ---------- */
+        /* ---------- Оглавление ---------- */
         .vk-toc-list {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -365,7 +356,7 @@
         .dark-mode .vk-toc-item:hover { border-color: var(--accent-sand); }
         .dark-mode .vk-toc-item.vk-current { border-color: var(--accent-sand); box-shadow: 0 0 0 1px var(--accent-sand) inset; }
 
-        /* ---------- Коллекция внутри модалки ---------- */
+        /* ---------- Коллекция ---------- */
         .vk-cards-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -411,7 +402,7 @@
         .dark-mode .vk-card .vk-card-img { background: #0e2130; }
         .dark-mode .vk-card .vk-card-name { color: var(--accent-sand); border-top-color: #2a3f4d; }
 
-        /* ---------- Книги цикла внутри модалки ---------- */
+        /* ---------- Книги цикла ---------- */
         .vk-books-list { max-width: 420px; margin: 0 auto; }
         .vk-book-row {
             display: flex;
@@ -467,7 +458,7 @@
         }
         .vk-support-placeholder { padding: 14px 0 6px; text-align: center; }
 
-        /* Нативные кнопки ВК на главной странице */
+        /* Нативные кнопки ВК */
         .vk-modal-actions {
             display: flex; gap: 10px;
             margin-top: 14px;
@@ -487,7 +478,6 @@
             cursor: pointer;
         }
 
-        /* Мобильный ВК */
         @media (max-width: 640px) {
             .vk-app-modal { padding: 18px 14px 14px; height: calc(100dvh - 32px); }
             .vk-toc-list { grid-template-columns: 1fr; }
@@ -499,14 +489,16 @@
     document.head.appendChild(style);
 
     /* ========================================================
-       СБОР ДАННЫХ ИЗ РАЗМЕТКИ ЧИТАЛКИ
-       Читаем то, что сайт уже отрисовал в скрытых страницах.
-       Сохраняем ссылки на элементы — они используются как
-       резервный способ открыть главу/карточку/книгу.
+       СБОР ДАННЫХ ИЗ РАЗМЕТКИ ЧИТАЛКИ.
+       Вызывается при отрисовке каждой страницы — чтобы catching
+       данные, которые сайт отрисовал позже.
        ======================================================== */
     function collectChapters() {
+        // Основной селектор — тот, что виден в оверлее оглавления
+        var els = document.querySelectorAll('.toc-item');
+        if (!els.length) els = document.querySelectorAll('.toc-link, .chapter-item, [data-chapter]');
         var out = [];
-        document.querySelectorAll('.toc-item').forEach(function (el, i) {
+        els.forEach(function (el, i) {
             var num = el.querySelector('.toc-number');
             var title = el.querySelector('.toc-title');
             out.push({
@@ -522,8 +514,10 @@
     }
 
     function collectCards() {
+        var els = document.querySelectorAll('.cards-grid > *');
+        if (!els.length) els = document.querySelectorAll('.card-item, .universe-card, .cards-list > *');
         var out = [];
-        document.querySelectorAll('.cards-grid > *').forEach(function (el) {
+        els.forEach(function (el) {
             var name = el.querySelector('.card-name, .card-title, h3, h4');
             var img = el.querySelector('img');
             var ico = el.querySelector('.card-icon');
@@ -538,8 +532,10 @@
     }
 
     function collectBooks() {
+        var els = document.querySelectorAll('.books-list > *');
+        if (!els.length) els = document.querySelectorAll('.book-card, .books-grid > *');
         var out = [];
-        document.querySelectorAll('.books-list > *').forEach(function (el, i) {
+        els.forEach(function (el, i) {
             var t = el.querySelector('h3, h4, .book-title, .left-title');
             var s = el.querySelector('p, .book-subtitle, .left-subtitle');
             out.push({
@@ -551,7 +547,6 @@
         return out.length ? out : VK_FALLBACK.books.slice();
     }
 
-    /* Текущая глава — для подсветки. Сверяем с заголовком панели */
     function currentChapterTitle() {
         var el = document.getElementById('chapter-progress-top');
         return el ? el.textContent.trim() : '';
@@ -573,7 +568,6 @@
         '</span>';
     document.body.appendChild(bar);
 
-    /* --- Область прокрутки главы в фиксированной рамке --- */
     var readerScroller = document.querySelector('.book-reading');
 
     window.updateProgressBar = function () {
@@ -648,14 +642,8 @@
     });
 
     /* ========================================================
-       МОДАЛКА ПРИЛОЖЕНИЯ — СВОЯ, БЕЗ ОВЕРЛЕЯ ЧИТАЛКИ
-       Страницы: menu / toc / collection / books / about / support
+       ДЕЙСТВИЯ
        ======================================================== */
-    var modal = null;
-    var data = null; // кэш данных, собирается при каждом открытии
-
-    /* Открыть главу: сначала пробуем глобальные функции читалки,
-       затем — резервный клик по её же элементу оглавления */
     function openChapter(ch) {
         closeAppModal();
         setTimeout(function () {
@@ -679,12 +667,62 @@
         }, 50);
     }
 
+    /* «Написать автору»: нашу модалку НЕ закрываем, а опускаем под
+       модалку контактов. Когда ту закроют — меню возвращается. */
+    function openContactUnderMenu() {
+        if (!modal) return;
+        var ours = modal;
+        ours.style.zIndex = 4450; // ниже модалки контактов (5000)
+
+        // Список видимых оверлеев сайта ДО открытия контактов
+        function visibleOverlays() {
+            return Array.prototype.filter.call(
+                document.querySelectorAll('[class*="overlay"], [class*="modal"]'),
+                function (el) {
+                    if (el === ours || (el.id === 'vk-app-overlay-root')) return false;
+                    return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+                }
+            );
+        }
+        var before = visibleOverlays();
+
+        if (window.openContactModal) window.openContactModal();
+
+        // Следим: как только модалка контактов закрылась — поднимаем меню
+        var t = setInterval(function () {
+            var now = visibleOverlays();
+            var contactStillOpen = now.some(function (el) {
+                return before.indexOf(el) === -1;
+            });
+            if (!contactStillOpen) {
+                clearInterval(t);
+                if (ours.isConnected) ours.style.zIndex = '';
+            }
+        }, 250);
+    }
+
     function esc(s) {
         return String(s == null ? '' : s)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    /* ========================================================
+       МОДАЛКА ПРИЛОЖЕНИЯ
+       ======================================================== */
+    var modal = null;
+    var data = null;
+
+    function ensureData() {
+        data = {
+            chapters: collectChapters(),
+            cards: collectCards(),
+            books: collectBooks()
+        };
+        data.chapters.forEach(function (ch, i) { ch._i = i; });
+    }
+
     function pageToc() {
+        ensureData();
         var cur = currentChapterTitle().toLowerCase();
         var rows = data.chapters.map(function (ch) {
             var cls = 'vk-toc-item' +
@@ -692,7 +730,7 @@
             var marks =
                 (ch.bookmark ? '<span class="vk-toc-mark">⭐</span>' : '') +
                 (ch.done ? '<span class="vk-toc-mark">✔️</span>' : '');
-            return '<button type="button" class="' + cls + '" data-ch="' + (ch._i) + '">' +
+            return '<button type="button" class="' + cls + '" data-ch="' + ch._i + '">' +
                        '<span class="vk-toc-num">' + esc(ch.n) + '.</span>' +
                        '<span class="vk-toc-name">' + esc(ch.title) + '</span>' +
                        marks +
@@ -704,6 +742,7 @@
     }
 
     function pageCollection() {
+        ensureData();
         var cards = data.cards.map(function (c, i) {
             var inner = c.img
                 ? '<img src="' + esc(c.img) + '" alt="">'
@@ -719,6 +758,7 @@
     }
 
     function pageBooks() {
+        ensureData();
         var rows = data.books.map(function (b, i) {
             return '<button type="button" class="vk-book-row" data-book="' + i + '">' +
                        '<span class="vk-book-ico">📖</span>' +
@@ -751,10 +791,9 @@
                '</div>';
     }
 
+    /* Пункты меню БЕЗ лого — лого рисуется в шапке модалки */
     function pageMenu() {
-        return '<img class="vk-modal-logo" src="images/decor/logo.png" alt="Альба-Маре">' +
-               '<div class="vk-modal-caption">Свет, рождённый морем</div>' +
-               '<button type="button" class="vk-menu-item" data-page="toc">' +
+        return '<button type="button" class="vk-menu-item" data-page="toc">' +
                    '<span class="mi-icon">📖</span><span>Оглавление книги</span></button>' +
                '<button type="button" class="vk-menu-item" data-page="collection">' +
                    '<span class="mi-icon">🏆</span><span>Коллекция</span></button>' +
@@ -798,13 +837,7 @@
 
     function openAppModal(page) {
         if (modal) return;
-        // Свежие данные при каждом открытии — прогресс и коллекция актуальны
-        data = {
-            chapters: collectChapters(),
-            cards: collectCards(),
-            books: collectBooks()
-        };
-        data.chapters.forEach(function (ch, i) { ch._i = i; });
+        ensureData();
 
         modal = document.createElement('div');
         modal.className = 'vk-app-overlay';
@@ -824,37 +857,31 @@
         renderPage(page || 'menu');
 
         modal.addEventListener('click', function (e) {
-            // Навигация
             var back = e.target.closest('.vk-menu-back');
             if (back) { renderPage('menu'); return; }
 
             var pg = e.target.closest('[data-page]');
             if (pg) { renderPage(pg.dataset.page); return; }
 
-            // Действия
             var act = e.target.closest('[data-action]');
             if (act) {
+                if (act.dataset.action === 'contact') { openContactUnderMenu(); return; }
                 closeAppModal();
                 setTimeout(function () {
                     if (act.dataset.action === 'restart' && window.startFromBeginning) window.startFromBeginning();
-                    if (act.dataset.action === 'contact' && window.openContactModal) window.openContactModal();
                 }, 50);
                 return;
             }
 
-            // Глава
             var ch = e.target.closest('[data-ch]');
             if (ch) { openChapter(data.chapters[parseInt(ch.dataset.ch, 10)]); return; }
 
-            // Карточка коллекции
             var cd = e.target.closest('[data-card]');
             if (cd) { openCard(data.cards[parseInt(cd.dataset.card, 10)]); return; }
 
-            // Книга
             var bk = e.target.closest('[data-book]');
             if (bk) { openBook(data.books[parseInt(bk.dataset.book, 10)]); return; }
 
-            // Нативные кнопки ВК
             var btn = e.target.closest('[data-vkbtn]');
             if (btn && window.vkBridge) {
                 if (btn.dataset.vkbtn === 'fav')   vkBridge.send('VKWebAppAddToFavorites');
