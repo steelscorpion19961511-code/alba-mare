@@ -1,11 +1,13 @@
-/* =========================================
-   ALBA-MARE — стили страницы читалки (reader.html)
-   Вынесено из инлайн-блока <style>. Файл подключается
-   ПОСЛЕ style.css, поэтому его правила перекрывают базовые.
-   ========================================= */
+/* ==========================================================
+   Альба-Маре — reader.css
+   Стили страницы читалки. Подключается после base.css и
+   components.css (порядок в <head>), поэтому перекрывает базовые.
+   Скрывающиеся панели и логика — в js/reader.js,
+   интерфейс ВК-приложения — в js/vk-app.js (свои стили).
+   ========================================================== */
 
 /* ========================================= */
-/* УНИКАЛЬНЫЕ СТИЛИ ДЛЯ СТРАНИЦЫ ЧИТАЛКИ */
+/* ПРОГРЕСС ЧТЕНИЯ И СКРЫТЫЕ АРТЕФАКТЫ       */
 /* ========================================= */
 
 #progress-container { position: sticky; top: 0; width: 100%; height: 4px; background: rgba(0,0,0,0.1); z-index: 3002; }
@@ -193,120 +195,11 @@
 .dark-mode .card-quote { border-top-color: #2a3f4d; color: #8899a6; }
 .dark-mode .card-role { color: var(--accent-sand); }
 
-/* Закрытая карточка коллекции: возвращаем старое отображение */
-.card-item.locked .card-frame {
-    opacity: 0.55;
-    filter: grayscale(100%);
-    background: var(--bg-sand);
-    border-color: var(--border-color);
-}
-.card-item.locked .card-image {
-    background-color: #ccc;
-    background-image: none !important;
-}
-.card-item.locked .card-image::after {
-    content: '?';
-    font-size: 32px;
-    color: #888;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-}
-.card-item.locked .card-name,
-.card-item.locked .card-role,
-.card-item.locked .card-quote {
-    color: var(--text-muted);
-    opacity: 0.7;
-}
-
-.dark-mode .card-item.locked .card-frame { background: #1a2f3a; border-color: #2a3f4d; }
-.dark-mode .card-item.locked .card-image { background-color: #333; }
-.dark-mode .card-item.locked .card-image::after { color: #666; }
-
-.chapter-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border-color); margin-bottom: 30px; }
-.chapter-nav button { background: none; border: none; font-size: 18px; color: var(--accent-sea); cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 600; }
-.chapter-nav button:hover { color: var(--accent-red); }
-.chapter-nav button:disabled { color: var(--border-color); cursor: not-allowed; }
-
-.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 26, 38, 0.7); backdrop-filter: blur(5px); z-index: 4000; justify-content: center; align-items: center; }
-.modal-content { background: var(--bg-paper); padding: 40px; border-radius: 8px; max-width: 500px; width: 90%; text-align: center; position: relative; border: 1px solid var(--accent-sand); }
-.close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: var(--text-muted); }
-.close-modal:hover { color: var(--accent-red); }
-.modal-content h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--accent-sea); margin-bottom: 20px; }
-
-.book-progress-label {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--accent-sea);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    padding: 0 8px;
-}
-.dark-mode .book-progress-label { color: var(--accent-sand); }
-
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
 /* ========================================= */
-/* --- ПАНЕЛЬ ИНСТРУМЕНТОВ (инлайн: главнее внешнего style.css) --- */
+/* --- ЗАКРЫТАЯ КАРТОЧКА = РУБАШКА «АЛЬБА-МАРЕ» ---
+   Дизайн оборота как во вселенной. Один блок на
+   обе темы: перекрывать больше нечего.       */
 /* ========================================= */
-.floating-controls {
-    position: fixed !important;
-    top: 180px !important;
-    right: 80px !important;
-    transform: none !important;
-    z-index: 3000;
-    background: rgba(252, 250, 245, 0.95);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 12px 16px;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    width: max-content;
-}
-.fc-top { display: flex; align-items: center; gap: 20px; }
-.fc-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.chapter-progress-label { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; color: var(--accent-sea); white-space: nowrap; line-height: 1.2; }
-.fc-icons { display: flex; align-items: center; gap: 6px; }
-.floating-controls .tool-btn { background: transparent; border: 1px solid transparent; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 18px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; width: 38px; height: 38px; }
-.floating-controls .tool-btn:hover { background: var(--bg-paper); border-color: var(--border-color); color: var(--accent-sea); transform: scale(1.1); }
-.fc-fonts { display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 10px; }
-.fc-fonts button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-paper); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-.fc-fonts button:hover { background: var(--accent-sand); color: #fff; border-color: var(--accent-sand); }
-.dark-mode .floating-controls { background: rgba(17, 34, 51, 0.95); border-color: #2a3f4d; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
-.dark-mode .book-progress-label, .dark-mode .chapter-progress-label { color: var(--accent-sand); }
-.dark-mode .floating-controls .tool-btn { color: #8899a6; }
-.dark-mode .floating-controls .tool-btn:hover { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
-.dark-mode .fc-fonts { border-top-color: #2a3f4d; }
-.dark-mode .fc-fonts button { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
-.dark-mode .fc-fonts button:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
-
-/* --- ФОН СТРАНИЦЫ = ЦВЕТ ПОДВАЛА --- */
-html { background-color: var(--bg-sand); }
-body { background-color: var(--bg-sand); padding-bottom: 0; }
-.dark-mode, html.dark-mode { background-color: #0e2130; }
-
-/* ========= ПАНЕЛЬ ИНСТРУМЕНТОВ: прячется при чтении вниз ========= */
-.floating-controls {
-    transition: transform .35s ease, opacity .35s ease;
-}
-.floating-controls.hidden-down {
-    transform: translateY(-16px);
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* =========================================================
-   ЗАКРЫТАЯ КАРТОЧКА КОЛЛЕКЦИИ = красивая рубашка «Альба-Маре»
-   Дизайн оборота перенесён из universe.css. Блок стоит в конце
-   файла и перекрывает прежнее серое отображение (включая тёмную тему).
-   ========================================================= */
 
 /* пластина: ночная синева с золотым сиянием и внутренней тенью */
 .card-item.locked .card-frame,
@@ -337,13 +230,14 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     z-index: 2;
 }
 
-/* область портрета делаем прозрачной — сквозь неё виден фон рубашки */
+/* область портрета прозрачна — сквозь неё виден фон рубашки */
 .card-item.locked .card-image,
 .dark-mode .card-item.locked .card-image {
     background-color: transparent;
+    background-image: none !important;
 }
 
-/* знак вопроса → золотой орнамент */
+/* орнамент вместо знака вопроса */
 .card-item.locked .card-image::after,
 .dark-mode .card-item.locked .card-image::after {
     content: '✦ ✦ ✦';
@@ -389,11 +283,98 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     display: none;
 }
 
-/* =========================================================
-   ЗОЛОТЫЕ ИСКРЫ на закрытой карточке
-   Как дневные искры со страницы (particles.js), но живут
-   внутри рубашки карты и всплывают снизу вверх.
-   ========================================================= */
+/* ========================================= */
+/* --- НАВИГАЦИЯ ПО ГЛАВАМ, МОДАЛКА, МЕТКИ --- */
+/* ========================================= */
+
+.chapter-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border-color); margin-bottom: 30px; }
+.chapter-nav button { background: none; border: none; font-size: 18px; color: var(--accent-sea); cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 600; }
+.chapter-nav button:hover { color: var(--accent-red); }
+.chapter-nav button:disabled { color: var(--border-color); cursor: not-allowed; }
+
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 26, 38, 0.7); backdrop-filter: blur(5px); z-index: 4000; justify-content: center; align-items: center; }
+.modal-content { background: var(--bg-paper); padding: 40px; border-radius: 8px; max-width: 500px; width: 90%; text-align: center; position: relative; border: 1px solid var(--accent-sand); }
+.close-modal { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: var(--text-muted); }
+.close-modal:hover { color: var(--accent-red); }
+.modal-content h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--accent-sea); margin-bottom: 20px; }
+
+.book-progress-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-sea);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0 8px;
+}
+.dark-mode .book-progress-label { color: var(--accent-sand); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ========================================= */
+/* --- ПАНЕЛЬ ИНСТРУМЕНТОВ ---
+   Позиционирование и внешний вид — здесь,
+   прятание при скролле (класс .hidden-down)
+   вешает js/reader.js.                       */
+/* ========================================= */
+.floating-controls {
+    position: fixed !important;
+    top: 180px !important;
+    right: 80px !important;
+    transform: none !important;
+    z-index: 3000;
+    background: rgba(252, 250, 245, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    width: max-content;
+    transition: transform .35s ease, opacity .35s ease;
+}
+.fc-top { display: flex; align-items: center; gap: 20px; }
+.fc-info { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.chapter-progress-label { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; color: var(--accent-sea); white-space: nowrap; line-height: 1.2; }
+.fc-icons { display: flex; align-items: center; gap: 6px; }
+.floating-controls .tool-btn { background: transparent; border: 1px solid transparent; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 18px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; width: 38px; height: 38px; }
+.floating-controls .tool-btn:hover { background: var(--bg-paper); border-color: var(--border-color); color: var(--accent-sea); transform: scale(1.1); }
+.fc-fonts { display: flex; align-items: center; justify-content: center; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 10px; }
+.fc-fonts button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-paper); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.fc-fonts button:hover { background: var(--accent-sand); color: #fff; border-color: var(--accent-sand); }
+
+/* прятание при чтении: класс вешает reader.js при скролле вниз */
+.floating-controls.hidden-down {
+    transform: translateY(-16px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.dark-mode .floating-controls { background: rgba(17, 34, 51, 0.95); border-color: #2a3f4d; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+.dark-mode .book-progress-label, .dark-mode .chapter-progress-label { color: var(--accent-sand); }
+.dark-mode .floating-controls .tool-btn { color: #8899a6; }
+.dark-mode .floating-controls .tool-btn:hover { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
+.dark-mode .fc-fonts { border-top-color: #2a3f4d; }
+.dark-mode .fc-fonts button { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
+.dark-mode .fc-fonts button:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
+
+/* ========================================= */
+/* --- ФОН СТРАНИЦЫ = ЦВЕТ ПОДВАЛА --- */
+/* ========================================= */
+html { background-color: var(--bg-sand); }
+body { background-color: var(--bg-sand); padding-bottom: 0; }
+.dark-mode, html.dark-mode { background-color: #0e2130; }
+
+/* ========================================= */
+/* --- ЗОЛОТЫЕ ИСКРЫ на закрытой карточке ---
+   Живут внутри рубашки карты и всплывают снизу
+   вверх. Разметку слоя создаёт addCardSparks()
+   в js/reader.js; стили страницы — в atmosphere.js. */
+/* ========================================= */
 .card-spark-layer {
     position: absolute;
     inset: 0;
