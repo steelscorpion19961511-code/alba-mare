@@ -3,7 +3,6 @@
    Разметка, стили и логика — всё в одном файле.
    ========================================================== */
 
-
 (function () {
     /* --- VK Mini Apps: загрузка bridge + инициализация --- */
     var s = document.createElement('script');
@@ -25,12 +24,14 @@
 
     var container = document.getElementById('site-footer');
     if (!container) return;
-    /* ... дальше всё как было ... */
-       
+
+    container.innerHTML = `
     <style>
+    
         /* ==========================================================
            СТИЛИ ПОДВАЛА
            ========================================================== */
+
 
         .site-footer {
             position: relative;
