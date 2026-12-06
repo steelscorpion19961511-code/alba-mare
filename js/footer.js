@@ -3,20 +3,30 @@
    Разметка, стили и логика — всё в одном файле.
    ========================================================== */
 
+
 (function () {
     /* --- VK Mini Apps: загрузка bridge + инициализация --- */
     var s = document.createElement('script');
     s.src = 'https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js';
     s.onload = function () {
-        if (window.vkBridge) vkBridge.send('VKWebAppInit');
+        if (!window.vkBridge) return;
+        vkBridge.send('VKWebAppInit');
+
+        var inVK = location.search.indexOf('vk_app_id=') !== -1;
+        if (inVK) {
+            document.body.classList.add('vk-mode');
+
+            var vkScript = document.createElement('script');
+            vkScript.src = 'js/vk-app.js';
+            document.body.appendChild(vkScript);
+        }
     };
     document.head.appendChild(s);
 
     var container = document.getElementById('site-footer');
     if (!container) return;
-
-
-    container.innerHTML = `
+    /* ... дальше всё как было ... */
+       
     <style>
         /* ==========================================================
            СТИЛИ ПОДВАЛА
