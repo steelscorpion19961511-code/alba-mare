@@ -17,14 +17,11 @@ const artifactsData = {
     'boock':     { image: 'images/artifacts/boock.jpg', titleRu: 'Книга старейшины', roleRu: ' ', descRu: 'Содержит традиции, сказки и историю севера' }
 };
 
- 
- 
-
 // --- ПЕРСОНАЖИ (data-id в главе: data-type="character") ---
 const charactersData = {
     'matteo': { image: 'images/characters/matteo.jpg', nameRu: 'Маттео', roleRu: 'Торговец и Наставник', quoteRu: '«Инструмент — это просто дерево и струны. Главное — внутри»' },
-    'mira':   { image: ' ', nameRu: 'Мира',  roleRu: 'Странница',        quoteRu: '«Дом — это не стены. Это те, кто ждёт тебя»' },
-    'einar':  { image: ' ', nameRu: 'Эйнар', roleRu: 'Северный охотник', quoteRu: '«Тишина иногда громче любого крика»' }
+    'mira':   { nameRu: 'Мира',  roleRu: 'Странница',        quoteRu: '«Дом — это не стены. Это те, кто ждёт тебя»' },
+    'einar':  { nameRu: 'Эйнар', roleRu: 'Северный охотник', quoteRu: '«Тишина иногда громче любого крика»' }
 };
 
 // --- ГОРОДА (data-id в главе: data-type="city") ---
@@ -127,11 +124,50 @@ const placesData = {
             cursor: default;
             pointer-events: none;
         }
+        /* открытая inline-карточка: двойная рамка с точками — как у
+           коллекции, но поверх фотографии, поэтому z-index выше img */
         .character-inline-card.opened::before,
         .artifact-inline-card.opened::before,
         .city-inline-card.opened::before,
         .place-inline-card.opened::before {
-            content: none;
+            content: '';
+            position: absolute;
+            inset: 5px;
+            z-index: 4;
+            pointer-events: none;
+            border: 1px solid rgba(212, 175, 55, .55);
+            border-radius: 5px;
+            background-image:
+                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
+                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
+                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
+                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px);
+            background-size: 20px 20px;
+            background-position:
+                8px 8px,
+                calc(100% - 8px) 8px,
+                8px calc(100% - 8px),
+                calc(100% - 8px) calc(100% - 8px);
+            background-repeat: no-repeat;
+        }
+        /* перелив поверх фотографии у открытой inline-карточки */
+        .character-inline-card.opened::after,
+        .artifact-inline-card.opened::after,
+        .city-inline-card.opened::after,
+        .place-inline-card.opened::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -70%;
+            height: 60%;
+            z-index: 5;
+            pointer-events: none;
+            background: linear-gradient(180deg,
+                rgba(255, 240, 200, 0) 0%,
+                rgba(255, 240, 200, .28) 50%,
+                rgba(255, 240, 200, 0) 100%);
+            animation: card-sheen 5.2s ease-in-out infinite;
         }
         .character-inline-card.opened img,
         .artifact-inline-card.opened img,
@@ -348,4 +384,5 @@ const placesData = {
     s.textContent = css;
     document.head.appendChild(s);
 })();
+
 
