@@ -555,9 +555,8 @@ function renderTOC() {
 
 // ==========================================
 // 12. МОДАЛКА «С ВОЗВРАЩЕНИЕМ»
-//     Раньше жила в js/modals.js — теперь здесь.
 //     Разметка вставляется скриптом, поэтому в
-//     reader.html её нет.
+//     reader.html её нет. Одна кнопка: «Продолжить».
 // ==========================================
 (function () {
     function initResumeModal() {
@@ -567,9 +566,8 @@ function renderTOC() {
                     <span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
                     <h3>С возвращением!</h3>
                     <p id="resume-text">Вы остановились на главе 2. Продолжить чтение?</p>
-                    <div style="display: flex; gap: 10px; justify-content: center;">
+                    <div style="display: flex; justify-content: center;">
                         <button class="btn" onclick="resumeReading()">Продолжить</button>
-                        <button class="btn" style="background: transparent; border-color: var(--border-color); color: var(--text-muted);" onclick="startFromBeginning()">Начать сначала</button>
                     </div>
                 </div>
             </div>
@@ -594,13 +592,6 @@ function renderTOC() {
             const modal = document.getElementById('resume-modal');
             currentChapter = parseInt(modal.dataset.chapter);
             modal.style.display = 'none';
-            renderChapter();
-        };
-
-        window.startFromBeginning = function () {
-            const modal = document.getElementById('resume-modal');
-            modal.style.display = 'none';
-            currentChapter = 0;
             renderChapter();
         };
     }
