@@ -1,7 +1,8 @@
 /* ==========================================================
    Альба-Маре — reader.css
    Стили страницы читалки. Подключается после base.css и
-   components.css (порядок в <head>), поэтому перекрывает базовые.
+   components.css. Карточки вселенной — в css/cards.css
+   (подключается после этого файла).
    Скрывающиеся панели и логика — в js/reader.js,
    интерфейс ВК-приложения — в js/vk-app.js (свои стили).
    ========================================================== */
@@ -66,118 +67,6 @@
 .books-list .book-switcher-btn .book-label { font-size: 13px; }
 
 /* ========================================= */
-/* --- INLINE-КАРТОЧКИ В ТЕКСТЕ (3:4) ---
-   Закрытая карточка = рубашка «Альба-Маре»,
-   та же, что у коллекционных карт. Отдельный
-   дизайн больше не нужен.                   */
-/* ========================================= */
-.character-inline-card,
-.artifact-inline-card,
-.city-inline-card,
-.place-inline-card {
-    float: left;
-    width: 170px;
-    height: 227px;
-    margin: 0 20px 15px 0;
-    background:
-        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
-        linear-gradient(160deg, #14324a, #0e2130);
-    border: 2px solid rgba(212, 175, 55, .35);
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow:
-        inset 0 0 0 1px rgba(212, 175, 55, .3),
-        inset 0 0 34px rgba(0, 0, 0, .4),
-        0 4px 12px rgba(0, 0, 0, .2);
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
-    position: relative;
-    display: block;
-    box-sizing: border-box;
-    z-index: 1;
-}
-
-/* тонкая внутренняя золотая рамка — как на обороте коллекционной карты */
-.character-inline-card::before,
-.artifact-inline-card::before,
-.city-inline-card::before,
-.place-inline-card::before {
-    content: '';
-    position: absolute;
-    inset: 7px;
-    border: 1px solid rgba(212, 175, 55, .4);
-    border-radius: 5px;
-    pointer-events: none;
-    z-index: 3;
-}
-
-.character-inline-card:hover,
-.artifact-inline-card:hover,
-.city-inline-card:hover,
-.place-inline-card:hover {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow:
-        inset 0 0 0 1px rgba(212, 175, 55, .3),
-        inset 0 0 34px rgba(0, 0, 0, .4),
-        0 8px 20px rgba(0, 0, 0, .25);
-    border-color: var(--support-gold);
-}
-
-.inline-card-closed-text {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 14px;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 14px;
-    font-style: italic;
-    color: rgba(212, 175, 55, .85);
-    text-align: center;
-    line-height: 1.35;
-    z-index: 2;
-}
-
-.character-inline-card.opened,
-.artifact-inline-card.opened,
-.city-inline-card.opened,
-.place-inline-card.opened {
-    background: transparent;
-    border-color: var(--support-gold);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);   /* сброс тени рубашки */
-    cursor: default;
-    pointer-events: none;
-}
-
-.character-inline-card.opened::before,
-.artifact-inline-card.opened::before,
-.city-inline-card.opened::before,
-.place-inline-card.opened::before {
-    content: none;   /* убираем внутреннюю рамку рубашки */
-}
-
-.character-inline-card.opened img,
-.artifact-inline-card.opened img,
-.city-inline-card.opened img,
-.place-inline-card.opened img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    position: absolute;
-    inset: 0;
-}
-
-.character-inline-card.opened .card-overlay,
-.artifact-inline-card.opened .card-overlay,
-.city-inline-card.opened .card-overlay,
-.place-inline-card.opened .card-overlay {
-    display: none;
-}
-
-/* ========================================= */
 /* --- ОГЛАВЛЕНИЕ / КОЛЛЕКЦИЯ (внутри оверлея) --- */
 /* ========================================= */
 
@@ -209,182 +98,6 @@
 .tab-btn.active::after { content: ''; position: absolute; bottom: -12px; left: 0; width: 100%; height: 3px; background: var(--accent-sea); border-radius: 2px; }
 .tab-content { display: none; max-width: 900px; margin: 0 auto; }
 .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
-
-/* ========================================= */
-/* --- КОЛЛЕКЦИЯ: карточки 3:4 --- */
-/* ========================================= */
-.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px; }
-.card-item { display: flex; flex-direction: column; align-items: stretch; text-align: center; transition: all 0.3s; position: relative; }
-.card-frame { background: var(--bg-sand); border: 2px solid var(--border-color); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; position: relative; aspect-ratio: 3 / 4; }
-.card-image { width: 100%; height: 100%; background-color: transparent; background-size: cover; background-position: center; background-repeat: no-repeat; position: relative; display: block; flex: 1; }
-.card-caption { padding: 8px 4px 0; }
-.card-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--accent-sea); line-height: 1.2; margin-bottom: 4px; }
-.card-role { font-size: 9px; text-transform: uppercase; color: var(--accent-red); letter-spacing: 1px; font-weight: 600; margin-bottom: 6px; display: block; }
-.card-quote { font-size: 12px; font-style: italic; color: var(--text-muted); border-top: 1px dashed var(--border-color); padding-top: 6px; margin-top: 6px; line-height: 1.4; }
-
-.dark-mode .card-frame { background: #1a2f3a; border-color: #2a3f4d; }
-.dark-mode .card-name { color: var(--accent-sand); }
-.dark-mode .card-quote { border-top-color: #2a3f4d; color: #8899a6; }
-.dark-mode .card-role { color: var(--accent-sand); }
-
-/* ========================================= */
-/* --- ЗАКРЫТАЯ КАРТОЧКА = РУБАШКА «АЛЬБА-МАРЕ» ---
-   Дизайн оборота как во вселенной. Один блок на
-   обе темы: перекрывать больше нечего.       */
-/* ========================================= */
-
-/* пластина: ночная синева с золотым сиянием и внутренней тенью */
-.card-item.locked .card-frame,
-.dark-mode .card-item.locked .card-frame {
-    opacity: 1;
-    filter: none;
-    background:
-        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
-        linear-gradient(160deg, #14324a, #0e2130);
-    border-color: rgba(212, 175, 55, .35);
-    box-shadow:
-        inset 0 0 0 1px rgba(212, 175, 55, .3),
-        inset 0 0 34px rgba(0, 0, 0, .4),
-        0 8px 20px rgba(0, 0, 0, .15);
-    position: relative;
-    overflow: hidden;
-}
-
-/* тонкая внутренняя золотая рамка — как на обороте во вселенной */
-.card-item.locked .card-frame::before,
-.dark-mode .card-item.locked .card-frame::before {
-    content: '';
-    position: absolute;
-    inset: 8px;
-    border: 1px solid rgba(212, 175, 55, .4);
-    border-radius: 6px;
-    pointer-events: none;
-    z-index: 2;
-}
-
-/* область портрета прозрачна — сквозь неё виден фон рубашки */
-.card-item.locked .card-image,
-.dark-mode .card-item.locked .card-image {
-    background-color: transparent;
-    background-image: none !important;
-}
-
-/* орнамент вместо знака вопроса */
-.card-item.locked .card-image::after,
-.dark-mode .card-item.locked .card-image::after {
-    content: '✦ ✦ ✦';
-    font-size: 13px;
-    letter-spacing: 8px;
-    text-indent: 8px;
-    color: rgba(212, 175, 55, .7);
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* подпись превращается в название и подсказку рубашки */
-.card-item.locked .card-name {
-    font-size: 0;
-    margin: 0;
-}
-.card-item.locked .card-name::before {
-    content: 'Альба-Маре';
-    font-family: 'Cinzel', serif;
-    font-size: 15px;
-    letter-spacing: 3px;
-    color: var(--accent-sand);
-    display: block;
-}
-.card-item.locked .card-role {
-    font-size: 0;
-    margin: 0;
-}
-.card-item.locked .card-role::before {
-    content: 'Найди в главах';
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
-    color: #8aa0b5;
-    display: block;
-}
-.card-item.locked .card-quote {
-    display: none;
-}
-
-/* ========================================= */
-/* --- ОТКРЫТАЯ КАРТОЧКА: рамка + перелив ---
-   Двойная золотая рамка и полоса света,
-   плывущая сверху вниз. Работает в обеих темах
-   и на всех страницах, где есть card-item.  */
-/* ========================================= */
-
-/* внешняя граница + мягкое золотое свечение вокруг */
-.card-item.unlocked .card-frame {
-    border-color: var(--support-gold);
-    box-shadow:
-        0 8px 20px rgba(0, 0, 0, 0.08),
-        0 0 22px rgba(212, 175, 55, .14);
-}
-
-/* внутренняя тонкая линия с золотыми точками по углам */
-.card-item.unlocked .card-frame::before {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    z-index: 2;
-    pointer-events: none;
-    border: 1px solid rgba(212, 175, 55, .5);
-    border-radius: 4px;
-    background-image:
-        radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-        radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-        radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-        radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px);
-    background-size: 20px 20px;
-    background-position:
-        8px 8px,
-        calc(100% - 8px) 8px,
-        8px calc(100% - 8px),
-        calc(100% - 8px) calc(100% - 8px);
-    background-repeat: no-repeat;
-}
-
-/* перелив: светлая полоса плывёт сверху вниз */
-.card-item.unlocked .card-frame::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -70%;
-    height: 60%;
-    z-index: 3;
-    pointer-events: none;
-    background: linear-gradient(180deg,
-        rgba(255, 240, 200, 0) 0%,
-        rgba(255, 240, 200, .28) 50%,
-        rgba(255, 240, 200, 0) 100%);
-    animation: card-sheen 5.2s ease-in-out infinite;
-}
-@keyframes card-sheen {
-    0%   { top: -70%; opacity: 0; }
-    12%  { opacity: 1; }
-    88%  { opacity: 1; }
-    100% { top: 120%; opacity: 0; }
-}
-
-/* переливы стартуют по очереди — сетка «дышит» вразнобой */
-.cards-grid .card-item.unlocked:nth-child(3n+1) .card-frame::after { animation-delay: 0s; }
-.cards-grid .card-item.unlocked:nth-child(3n+2) .card-frame::after { animation-delay: 1.7s; }
-.cards-grid .card-item.unlocked:nth-child(3n)   .card-frame::after { animation-delay: 3.4s; }
-
-/* уважаем системную настройку «меньше движения» */
-@media (prefers-reduced-motion: reduce) {
-    .card-item.unlocked .card-frame::after { animation: none; opacity: 0; }
-}
 
 /* ========================================= */
 /* --- НАВИГАЦИЯ ПО ГЛАВАМ, МОДАЛКА, МЕТКИ --- */
@@ -472,49 +185,8 @@ html { background-color: var(--bg-sand); }
 body { background-color: var(--bg-sand); padding-bottom: 0; }
 .dark-mode, html.dark-mode { background-color: #0e2130; }
 
-/* ========================================= */
-/* --- ЗОЛОТЫЕ ИСКРЫ на закрытой карточке ---
-   Живут внутри рубашки карты и всплывают снизу
-   вверх. Разметку слоя создаёт addCardSparks()
-   в js/reader.js; стили страницы — в atmosphere.js. */
-/* ========================================= */
-.card-spark-layer {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 2;
-}
-.card-spark {
-    position: absolute;
-    border-radius: 50%;
-    opacity: 0;
-    background: radial-gradient(circle, #ffe9a8 0%, #f7d070 55%, rgba(247, 208, 112, 0) 100%);
-    animation: card-spark-rise var(--d, 12s) linear infinite;
-}
-@keyframes card-spark-rise {
-    0%   { top: 105%; transform: translateX(0);     opacity: 0; }
-    12%  {                                          opacity: .8; }
-    35%  { transform: translateX(7px);              opacity: .5; }
-    60%  { transform: translateX(-6px);             opacity: .65; }
-    85%  {                                          opacity: .35; }
-    100% { top: -6%;  transform: translateX(3px);   opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .card-spark { animation: none; opacity: 0; }
-}
-
-/* искры видны только на закрытой карточке — при открытии прячем */
-.character-inline-card.opened .card-spark-layer,
-.artifact-inline-card.opened .card-spark-layer,
-.city-inline-card.opened .card-spark-layer,
-.place-inline-card.opened .card-spark-layer {
-    display: none;
-}
-
 /* =========================================================
    КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ
-   Бывший book.css: подключается только на reader.html.
    ========================================================= */
 
 /* Книга чтения: одна правая страница, растёт вниз */
@@ -662,7 +334,9 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
 }
 .book-overlay-right .card-image{ min-height: 150px; }
 
-/* Август на левой странице-обложке */
+/* Август на левой странице-обложке:
+   лёгкое покачивание, виден на всех вкладках оверлея
+   (оглавление, коллекция, книги) */
 .book-left-august{
     display: block;
     margin-top: auto;
@@ -673,8 +347,14 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     user-select: none;
     opacity: .95;
     filter: drop-shadow(0 6px 14px rgba(0,0,0,.18));
+    transform-origin: 50% 100%;
+    animation: august-sway 6.5s ease-in-out infinite;
 }
 .dark-mode .book-left-august{ opacity: .85; }
+@keyframes august-sway {
+    0%, 100% { transform: rotate(-1.4deg) translateY(0); }
+    50%      { transform: rotate(1.4deg)  translateY(-4px); }
+}
 
 /* Оглавление в 3 столбика (десктоп) */
 @media (min-width: 993px) {
@@ -702,4 +382,3 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     height: 0;
     display: none;
 }
-
