@@ -66,7 +66,10 @@
 .books-list .book-switcher-btn .book-label { font-size: 13px; }
 
 /* ========================================= */
-/* --- INLINE-КАРТОЧКИ В ТЕКСТЕ (3:4) --- */
+/* --- INLINE-КАРТОЧКИ В ТЕКСТЕ (3:4) ---
+   Закрытая карточка = рубашка «Альба-Маре»,
+   та же, что у коллекционных карт. Отдельный
+   дизайн больше не нужен.                   */
 /* ========================================= */
 .character-inline-card,
 .artifact-inline-card,
@@ -76,11 +79,16 @@
     width: 170px;
     height: 227px;
     margin: 0 20px 15px 0;
-    background: #d9d9d9;
-    border: 2px solid #bdbdbd;
+    background:
+        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
+        linear-gradient(160deg, #14324a, #0e2130);
+    border: 2px solid rgba(212, 175, 55, .35);
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .3),
+        inset 0 0 34px rgba(0, 0, 0, .4),
+        0 4px 12px rgba(0, 0, 0, .2);
     text-align: center;
     cursor: pointer;
     transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
@@ -90,13 +98,30 @@
     z-index: 1;
 }
 
+/* тонкая внутренняя золотая рамка — как на обороте коллекционной карты */
+.character-inline-card::before,
+.artifact-inline-card::before,
+.city-inline-card::before,
+.place-inline-card::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(212, 175, 55, .4);
+    border-radius: 5px;
+    pointer-events: none;
+    z-index: 3;
+}
+
 .character-inline-card:hover,
 .artifact-inline-card:hover,
 .city-inline-card:hover,
 .place-inline-card:hover {
     transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-    border-color: var(--accent-sea);
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .3),
+        inset 0 0 34px rgba(0, 0, 0, .4),
+        0 8px 20px rgba(0, 0, 0, .25);
+    border-color: var(--support-gold);
 }
 
 .inline-card-closed-text {
@@ -105,13 +130,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 12px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b6b6b;
+    padding: 0 14px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: rgba(212, 175, 55, .85);
     text-align: center;
-    line-height: 1.3;
+    line-height: 1.35;
+    z-index: 2;
 }
 
 .character-inline-card.opened,
@@ -120,8 +146,16 @@
 .place-inline-card.opened {
     background: transparent;
     border-color: var(--support-gold);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);   /* сброс тени рубашки */
     cursor: default;
     pointer-events: none;
+}
+
+.character-inline-card.opened::before,
+.artifact-inline-card.opened::before,
+.city-inline-card.opened::before,
+.place-inline-card.opened::before {
+    content: none;   /* убираем внутреннюю рамку рубашки */
 }
 
 .character-inline-card.opened img,
@@ -668,3 +702,4 @@ body { background-color: var(--bg-sand); padding-bottom: 0; }
     height: 0;
     display: none;
 }
+
