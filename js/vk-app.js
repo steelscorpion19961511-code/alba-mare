@@ -1,6 +1,6 @@
 /* ==========================================================
 Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-Версия 2.0 — рефакторинг + UX-доработки.
+Версия 2.1 — прогресс в верхней панели, меню без прогресса.
 ========================================================== */
 
 (function () {
@@ -119,6 +119,19 @@ font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 600;
 color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dark-mode .vk-bar-title { color: #b8c6d4; }
+.vk-bar-progress {
+flex: 0 0 auto;
+font-family: 'Montserrat', sans-serif;
+font-size: 11px;
+font-weight: 600;
+color: var(--text-muted);
+white-space: nowrap;
+padding: 0 4px;
+}
+.dark-mode .vk-bar-progress { color: #7f95a1; }
+@media (max-width: 520px) {
+.vk-bar-progress { display: none; }
+}
 .vk-bar-tools { flex: 0 0 auto; display: flex; gap: 6px; }
 .vk-bar-tools button {
 min-width: 34px; height: 34px; padding: 0 5px;
@@ -491,6 +504,7 @@ bar.className = 'vk-reader-bar';
 bar.innerHTML =
 '<button class="vk-bar-menu" type="button" title="Меню (Esc)">☰</button>' +
 '<span class="vk-bar-title">Альба-Маре</span>' +
+'<span class="vk-bar-progress" id="vk-bar-progress"></span>' +
 '<span class="vk-bar-tools">' +
 '<button type="button" data-vkact="fontminus">A−</button>' +
 '<button type="button" data-vkact="fontplus">A+</button>' +
@@ -513,6 +527,13 @@ if (readerScroller) {
 readerScroller.addEventListener('scroll', window.updateProgressBar, { passive: true });
 }
 
+function updateBarProgress() {
+var el = document.getElementById('vk-bar-progress');
+if (!el) return;
+var p = bookProgress();
+el.textContent = p || '';
+}
+
 function updateBarTitle() {
 var bookEl = document.getElementById('book-progress-top');
 var chapEl = document.getElementById('chapter-progress-top');
@@ -523,8 +544,10 @@ bar.querySelector('.vk-bar-title').textContent = t || 'Альба-Маре';
 var boldBtn = document.getElementById('vk-bold-btn');
 var reader = document.getElementById('reader-text');
 if (boldBtn && reader) boldBtn.classList.toggle('on', reader.style.fontWeight === '700');
+updateBarProgress();
 }
 updateBarTitle();
+updateBarProgress();
 
 /* ========================================================
 СКРОЛЛ: сохранение/восстановление позиции
@@ -893,15 +916,12 @@ return '<h3 class="vk-page-title">Поддержать проект</h3>' +
 }
 
 function pageMenu() {
-var prog = bookProgress();
 var cp = getCheckpoint();
 var continueSub = cp >= 0 ? ('Глава ' + (cp + 1)) : 'С начала';
 var html = '';
-if (prog) {
 html += '<button type="button" class="vk-menu-item" data-action="continue">' +
 '<span class="mi-icon">▶</span><span>Продолжить чтение' +
-'<span class="mi-sub">' + esc(continueSub) + ' · ' + esc(prog) + '</span></span></button>';
-}
+'<span class="mi-sub">' + esc(continueSub) + '</span></span></button>';
 html +=
 '<button type="button" class="vk-menu-item" data-action="contact">' +
 '<span class="mi-icon">✉️</span><span>Написать автору</span></button>' +
