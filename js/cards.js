@@ -39,16 +39,17 @@ const placesData = {
 };
 
 // =====================================================
-// СТИЛИ КАРТОЧЕК — живут здесь же, чтобы всё о карточках
-// было в одном файле: данные + внешний вид.
-// Стили вставляются в <head> при загрузке cards.js,
-// поэтому перекрывают базовые css сайта.
+// СТИЛИ КАРТОЧЕК v4 — живут здесь же: данные + внешний вид.
+// Открытая: золотая рамка, уголки-завитки с ромбами,
+// диагональный перелив из левого верхнего в правый нижний.
+// Закрытая: рубашка в цветах сайта (тёмно-синий градиент),
+// двойной кант, пунктирная строчка, ромбы «малый — большой —
+// малый» и подпись «АЛЬБА-МАРЕ», искры плывут снизу вверх.
 // =====================================================
 (function () {
     var css = `
         /* ========================================= */
-        /* --- INLINE-КАРТОЧКИ В ТЕКСТЕ (3:4) ---
-           Закрытая карточка = рубашка «Альба-Маре». */
+        /* --- INLINE-КАРТОЧКИ В ТЕКСТЕ (3:4) --- */
         /* ========================================= */
         .character-inline-card,
         .artifact-inline-card,
@@ -61,13 +62,10 @@ const placesData = {
             background:
                 radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
                 linear-gradient(160deg, #14324a, #0e2130);
-            border: 2px solid rgba(212, 175, 55, .35);
-            border-radius: 8px;
+            border: 6px double rgba(212, 175, 55, .55);
+            border-radius: 10px;
             overflow: hidden;
-            box-shadow:
-                inset 0 0 0 1px rgba(212, 175, 55, .3),
-                inset 0 0 34px rgba(0, 0, 0, .4),
-                0 4px 12px rgba(0, 0, 0, .2);
+            box-shadow: inset 0 0 34px rgba(0, 0, 0, .4), 0 4px 12px rgba(0, 0, 0, .2);
             text-align: center;
             cursor: pointer;
             transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
@@ -76,6 +74,7 @@ const placesData = {
             box-sizing: border-box;
             z-index: 1;
         }
+        /* пунктирная строчка на закрытой inline-карточке */
         .character-inline-card::before,
         .artifact-inline-card::before,
         .city-inline-card::before,
@@ -83,7 +82,7 @@ const placesData = {
             content: '';
             position: absolute;
             inset: 7px;
-            border: 1px solid rgba(212, 175, 55, .4);
+            border: 1px dashed rgba(212, 175, 55, .45);
             border-radius: 5px;
             pointer-events: none;
             z-index: 3;
@@ -93,81 +92,50 @@ const placesData = {
         .city-inline-card:hover,
         .place-inline-card:hover {
             transform: translateY(-3px) scale(1.02);
-            box-shadow:
-                inset 0 0 0 1px rgba(212, 175, 55, .3),
-                inset 0 0 34px rgba(0, 0, 0, .4),
-                0 8px 20px rgba(0, 0, 0, .25);
+            box-shadow: inset 0 0 34px rgba(0, 0, 0, .4), 0 8px 20px rgba(0, 0, 0, .25);
             border-color: var(--support-gold);
         }
+        /* подсказка на закрытой inline-карточке — внизу, под подписью */
         .inline-card-closed-text {
             position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 14px;
+            left: 0;
+            right: 0;
+            bottom: 9px;
+            padding: 0 12px;
             font-family: 'Cormorant Garamond', serif;
-            font-size: 14px;
+            font-size: 11px;
             font-style: italic;
-            color: rgba(212, 175, 55, .85);
+            color: rgba(212, 175, 55, .7);
             text-align: center;
-            line-height: 1.35;
-            z-index: 2;
+            line-height: 1.3;
+            z-index: 5;
         }
+        /* --- ОТКРЫТАЯ inline-карточка --- */
         .character-inline-card.opened,
         .artifact-inline-card.opened,
         .city-inline-card.opened,
         .place-inline-card.opened {
             background: transparent;
-            border-color: var(--support-gold);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid var(--support-gold);
+            box-shadow: 0 4px 14px rgba(0,0,0,.25), 0 0 20px rgba(212, 175, 55, .12);
             cursor: default;
             pointer-events: none;
         }
-        /* открытая inline-карточка: двойная рамка с точками — как у
-           коллекции, но поверх фотографии, поэтому z-index выше img */
         .character-inline-card.opened::before,
         .artifact-inline-card.opened::before,
         .city-inline-card.opened::before,
         .place-inline-card.opened::before {
-            content: '';
-            position: absolute;
-            inset: 5px;
-            z-index: 4;
-            pointer-events: none;
-            border: 1px solid rgba(212, 175, 55, .55);
-            border-radius: 5px;
-            background-image:
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px);
-            background-size: 20px 20px;
-            background-position:
-                8px 8px,
-                calc(100% - 8px) 8px,
-                8px calc(100% - 8px),
-                calc(100% - 8px) calc(100% - 8px);
-            background-repeat: no-repeat;
+            content: none;
         }
-        /* перелив поверх фотографии у открытой inline-карточки */
-        .character-inline-card.opened::after,
-        .artifact-inline-card.opened::after,
-        .city-inline-card.opened::after,
-        .place-inline-card.opened::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: -70%;
-            height: 60%;
-            z-index: 5;
-            pointer-events: none;
-            background: linear-gradient(180deg,
-                rgba(255, 240, 200, 0) 0%,
-                rgba(255, 240, 200, .28) 50%,
-                rgba(255, 240, 200, 0) 100%);
-            animation: card-sheen 5.2s ease-in-out infinite;
+        .character-inline-card.opened .card-spark-layer,
+        .artifact-inline-card.opened .card-spark-layer,
+        .city-inline-card.opened .card-spark-layer,
+        .place-inline-card.opened .card-spark-layer,
+        .character-inline-card.opened .am-shirt-marks,
+        .artifact-inline-card.opened .am-shirt-marks,
+        .city-inline-card.opened .am-shirt-marks,
+        .place-inline-card.opened .am-shirt-marks {
+            display: none;
         }
         .character-inline-card.opened img,
         .artifact-inline-card.opened img,
@@ -192,7 +160,7 @@ const placesData = {
         /* ========================================= */
         .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 20px; }
         .card-item { display: flex; flex-direction: column; align-items: stretch; text-align: center; transition: all 0.3s; position: relative; }
-        .card-frame { background: var(--bg-sand); border: 2px solid var(--border-color); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; position: relative; aspect-ratio: 3 / 4; }
+        .card-frame { background: var(--bg-sand); border: 2px solid var(--border-color); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; position: relative; aspect-ratio: 3 / 4; }
         .card-image { width: 100%; height: 100%; background-color: transparent; background-size: cover; background-position: center; background-repeat: no-repeat; position: relative; display: block; flex: 1; }
         .card-caption { padding: 8px 4px 0; }
         .card-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--accent-sea); line-height: 1.2; margin-bottom: 4px; }
@@ -205,9 +173,10 @@ const placesData = {
         .dark-mode .card-role { color: var(--accent-sand); }
 
         /* ========================================= */
-        /* --- ЗАКРЫТАЯ КАРТОЧКА = РУБАШКА «АЛЬБА-МАРЕ» ---
-           Ромбы и название — на самой пластине,
-           под картой — только «Не открыто».         */
+        /* --- ЗАКРЫТАЯ КАРТОЧКА: рубашка v4 ---
+           Тёмно-синий градиент сайта, двойной кант,
+           строчка, ромбы и подпись (внедряет JS ниже),
+           искры снизу вверх. Под картой — «Не открыто». */
         /* ========================================= */
         .card-item.locked .card-frame,
         .dark-mode .card-item.locked .card-frame {
@@ -216,11 +185,8 @@ const placesData = {
             background:
                 radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
                 linear-gradient(160deg, #14324a, #0e2130);
-            border-color: rgba(212, 175, 55, .35);
-            box-shadow:
-                inset 0 0 0 1px rgba(212, 175, 55, .3),
-                inset 0 0 34px rgba(0, 0, 0, .4),
-                0 8px 20px rgba(0, 0, 0, .15);
+            border: 6px double rgba(212, 175, 55, .55);
+            box-shadow: inset 0 0 34px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .25);
             position: relative;
             overflow: hidden;
         }
@@ -228,46 +194,16 @@ const placesData = {
         .dark-mode .card-item.locked .card-frame::before {
             content: '';
             position: absolute;
-            inset: 8px;
-            border: 1px solid rgba(212, 175, 55, .4);
-            border-radius: 6px;
+            inset: 9px;
+            border: 1px dashed rgba(212, 175, 55, .45);
+            border-radius: 4px;
             pointer-events: none;
-            z-index: 2;
+            z-index: 3;
         }
         .card-item.locked .card-image,
         .dark-mode .card-item.locked .card-image {
             background-color: transparent;
             background-image: none !important;
-        }
-        /* ромбы по центру пластины */
-        .card-item.locked .card-image::after,
-        .dark-mode .card-item.locked .card-image::after {
-            content: '✦ ✦ ✦';
-            font-size: 13px;
-            letter-spacing: 8px;
-            text-indent: 8px;
-            color: rgba(212, 175, 55, .7);
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding-bottom: 22px;   /* место для названия под ромбами */
-        }
-        /* «Альба-Маре» на самой карте — под ромбами */
-        .card-item.locked .card-image::before,
-        .dark-mode .card-item.locked .card-image::before {
-            content: 'Альба-Маре';
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 18px;
-            font-family: 'Cinzel', serif;
-            font-size: 12px;
-            letter-spacing: 2.5px;
-            color: rgba(212, 175, 55, .65);
-            text-align: center;
-            pointer-events: none;
-            z-index: 2;
         }
         /* под картой — только статус */
         .card-item.locked .card-name {
@@ -287,95 +223,160 @@ const placesData = {
         .card-item.locked .card-quote { display: none; }
 
         /* ========================================= */
-        /* --- ОТКРЫТАЯ КАРТОЧКА: рамка + перелив --- */
+        /* --- ОТКРЫТАЯ КАРТОЧКА: рамка v4 ---
+           Золотая рамка, уголки-завитки (внедряет JS),
+           диагональный перелив. */
         /* ========================================= */
         .card-item.unlocked .card-frame {
-            border-color: var(--support-gold);
+            border: 2px solid var(--support-gold);
             box-shadow:
-                0 8px 20px rgba(0, 0, 0, 0.08),
-                0 0 22px rgba(212, 175, 55, .14);
-        }
-        .card-item.unlocked .card-frame::before {
-            content: '';
-            position: absolute;
-            inset: 5px;
-            z-index: 2;
-            pointer-events: none;
-            border: 1px solid rgba(212, 175, 55, .5);
-            border-radius: 4px;
-            background-image:
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px),
-                radial-gradient(circle, rgba(212, 175, 55, .95) 2px, rgba(212, 175, 55, 0) 2.7px);
-            background-size: 20px 20px;
-            background-position:
-                8px 8px,
-                calc(100% - 8px) 8px,
-                8px calc(100% - 8px),
-                calc(100% - 8px) calc(100% - 8px);
-            background-repeat: no-repeat;
+                0 4px 14px rgba(0, 0, 0, .25),
+                0 0 20px rgba(212, 175, 55, .12);
         }
         .card-item.unlocked .card-frame::after {
             content: '';
             position: absolute;
-            left: 0;
-            right: 0;
-            top: -70%;
-            height: 60%;
-            z-index: 3;
+            inset: -60%;
+            z-index: 5;
             pointer-events: none;
-            background: linear-gradient(180deg,
-                rgba(255, 240, 200, 0) 0%,
-                rgba(255, 240, 200, .28) 50%,
-                rgba(255, 240, 200, 0) 100%);
-            animation: card-sheen 5.2s ease-in-out infinite;
-        }
-        @keyframes card-sheen {
-            0%   { top: -70%; opacity: 0; }
-            12%  { opacity: 1; }
-            88%  { opacity: 1; }
-            100% { top: 120%; opacity: 0; }
+            background: linear-gradient(135deg,
+                transparent 42%, rgba(255, 240, 200, .3) 50%, transparent 58%);
+            animation: am-sheen 5.2s ease-in-out infinite;
         }
         .cards-grid .card-item.unlocked:nth-child(3n+1) .card-frame::after { animation-delay: 0s; }
         .cards-grid .card-item.unlocked:nth-child(3n+2) .card-frame::after { animation-delay: 1.7s; }
         .cards-grid .card-item.unlocked:nth-child(3n)   .card-frame::after { animation-delay: 3.4s; }
+        /* перелив на закрытой рубашке — мягче */
+        .card-item.locked .card-frame::after,
+        .dark-mode .card-item.locked .card-frame::after {
+            content: '';
+            position: absolute;
+            inset: -60%;
+            z-index: 5;
+            pointer-events: none;
+            background: linear-gradient(135deg,
+                transparent 42%, rgba(255, 240, 200, .16) 50%, transparent 58%);
+            animation: am-sheen 5.2s ease-in-out infinite;
+        }
+        /* диагональный перелив на inline-карточках (закрытая мягче, открытая ярче) */
+        .character-inline-card::after,
+        .artifact-inline-card::after,
+        .city-inline-card::after,
+        .place-inline-card::after {
+            content: '';
+            position: absolute;
+            inset: -60%;
+            z-index: 6;
+            pointer-events: none;
+            background: linear-gradient(135deg,
+                transparent 42%, rgba(255, 240, 200, .16) 50%, transparent 58%);
+            animation: am-sheen 5.2s ease-in-out infinite;
+        }
+        .character-inline-card.opened::after,
+        .artifact-inline-card.opened::after,
+        .city-inline-card.opened::after,
+        .place-inline-card.opened::after {
+            background: linear-gradient(135deg,
+                transparent 42%, rgba(255, 240, 200, .3) 50%, transparent 58%);
+        }
+        @keyframes am-sheen {
+            0%   { transform: translate(-55%, -55%); opacity: 0; }
+            12%  { opacity: 1; }
+            88%  { opacity: 1; }
+            100% { transform: translate(55%, 55%);   opacity: 0; }
+        }
 
         /* ========================================= */
-        /* --- ЗОЛОТЫЕ ИСКРЫ на закрытой карточке --- */
+        /* --- УГОЛКИ-ЗАВИТКИ (элементы внедряет JS) --- */
+        /* ========================================= */
+        .fm-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            z-index: 6;
+            pointer-events: none;
+            border: 0 solid var(--support-gold);
+        }
+        .fm-c1 { top: 6px;    left: 6px;   border-top-width: 2px;    border-left-width: 2px;    border-top-left-radius: 10px; }
+        .fm-c2 { top: 6px;    right: 6px;  border-top-width: 2px;    border-right-width: 2px;   border-top-right-radius: 10px; }
+        .fm-c3 { bottom: 6px; left: 6px;   border-bottom-width: 2px; border-left-width: 2px;    border-bottom-left-radius: 10px; }
+        .fm-c4 { bottom: 6px; right: 6px;  border-bottom-width: 2px; border-right-width: 2px;   border-bottom-right-radius: 10px; }
+        .fm-corner::after {
+            content: '✦';
+            position: absolute;
+            font-size: 8px;
+            color: var(--support-gold);
+        }
+        .fm-c1::after { top: 4px;    left: 4px; }
+        .fm-c2::after { top: 4px;    right: 4px; }
+        .fm-c3::after { bottom: 4px; left: 4px; }
+        .fm-c4::after { bottom: 4px; right: 4px; }
+
+        /* ========================================= */
+        /* --- РУБАШКА: ромбы и подпись (внедряет JS) --- */
+        /* ========================================= */
+        .am-shirt-marks {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .am-shirt-marks .am-marks {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(226, 190, 110, .85);
+        }
+        .am-shirt-marks .am-m-s { font-size: 14px; }
+        .am-shirt-marks .am-m-l { font-size: 30px; text-shadow: 0 0 10px rgba(226, 190, 110, .45); }
+        .am-shirt-marks .am-brand {
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 2.5px;
+            color: rgba(226, 190, 110, .85);
+        }
+
+        /* ========================================= */
+        /* --- ИСКРЫ: плывут снизу вверх,
+           хаотичный дрейф вбок, разные размеры --- */
         /* ========================================= */
         .card-spark-layer {
             position: absolute;
             inset: 0;
             overflow: hidden;
             pointer-events: none;
-            z-index: 2;
+            z-index: 6;
         }
         .card-spark {
             position: absolute;
+            bottom: -8%;
             border-radius: 50%;
             opacity: 0;
             background: radial-gradient(circle, #ffe9a8 0%, #f7d070 55%, rgba(247, 208, 112, 0) 100%);
-            animation: card-spark-rise var(--d, 12s) linear infinite;
+            animation: am-rise var(--d, 12s) linear infinite;
+            animation-delay: var(--dl, 0s);
         }
-        @keyframes card-spark-rise {
-            0%   { top: 105%; transform: translateX(0);     opacity: 0; }
-            12%  {                                          opacity: .8; }
-            35%  { transform: translateX(7px);              opacity: .5; }
-            60%  { transform: translateX(-6px);             opacity: .65; }
-            85%  {                                          opacity: .35; }
-            100% { top: -6%;  transform: translateX(3px);   opacity: 0; }
-        }
-        .character-inline-card.opened .card-spark-layer,
-        .artifact-inline-card.opened .card-spark-layer,
-        .city-inline-card.opened .card-spark-layer,
-        .place-inline-card.opened .card-spark-layer {
-            display: none;
+        @keyframes am-rise {
+            0%   { bottom: -8%;  transform: translateX(0); opacity: 0; }
+            10%  { opacity: .9; }
+            35%  { transform: translateX(var(--x, 10px)); opacity: .7; }
+            65%  { transform: translateX(calc(var(--x, 10px) * -0.5)); opacity: .5; }
+            100% { bottom: 106%; transform: translateX(calc(var(--x, 10px) * -1)); opacity: 0; }
         }
 
         /* уважаем системную настройку «меньше движения» */
         @media (prefers-reduced-motion: reduce) {
-            .card-item.unlocked .card-frame::after { animation: none; opacity: 0; }
+            .card-item.unlocked .card-frame::after,
+            .card-item.locked .card-frame::after,
+            .character-inline-card::after,
+            .artifact-inline-card::after,
+            .city-inline-card::after,
+            .place-inline-card::after { animation: none; opacity: 0; }
             .card-spark { animation: none; opacity: 0; }
         }
     `;
@@ -385,4 +386,104 @@ const placesData = {
     document.head.appendChild(s);
 })();
 
+// =====================================================
+// ВНЕДРЕНИЕ ЭЛЕМЕНТОВ ОКАНТОВКИ v4
+// Уголки на открытых, рубашка и искры на закрытых.
+// Работает и для карточек коллекции, и для inline-карточек.
+// =====================================================
 
+/* Золотые искры: снизу вверх, дрейф вбок, разные размеры */
+function addCardSparks(frame) {
+    if (!frame || frame.querySelector('.card-spark-layer')) return;
+    var layer = document.createElement('span');
+    layer.className = 'card-spark-layer';
+    for (var i = 0; i < 10; i++) {
+        var p = document.createElement('span');
+        p.className = 'card-spark';
+        var size = (Math.random() * 4 + 2).toFixed(1);
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = (4 + Math.random() * 88).toFixed(1) + '%';
+        p.style.setProperty('--d', (8 + Math.random() * 8).toFixed(1) + 's');
+        p.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
+        p.style.setProperty('--x', (Math.random() * 28 - 14).toFixed(0) + 'px');
+        layer.appendChild(p);
+    }
+    frame.appendChild(layer);
+}
+
+/* Уголки-завитки на открытой карточке */
+function addFrameCorners(frame) {
+    if (!frame || frame.querySelector('.fm-corner')) return;
+    for (var i = 1; i <= 4; i++) {
+        var c = document.createElement('span');
+        c.className = 'fm-corner fm-c' + i;
+        frame.appendChild(c);
+    }
+}
+
+/* Рубашка: ромбы малый-большой-малый и подпись */
+function addShirtMarks(frame) {
+    if (!frame || frame.querySelector('.am-shirt-marks')) return;
+    var marks = document.createElement('div');
+    marks.className = 'am-shirt-marks';
+    marks.innerHTML =
+        '<span class="am-marks">' +
+            '<span class="am-m-s">✦</span>' +
+            '<span class="am-m-l">✦</span>' +
+            '<span class="am-m-s">✦</span>' +
+        '</span>' +
+        '<span class="am-brand">АЛЬБА-МАРЕ</span>';
+    frame.appendChild(marks);
+}
+
+/* Навесить оформление на все карточки в пределах root */
+function enhanceCards(root) {
+    root = root || document;
+    root.querySelectorAll('.card-item.locked .card-frame').forEach(function (f) {
+        addShirtMarks(f);
+        addCardSparks(f);
+    });
+    root.querySelectorAll('.card-item.unlocked .card-frame').forEach(addFrameCorners);
+    root.querySelectorAll(
+        '.character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card'
+    ).forEach(function (card) {
+        if (card.classList.contains('opened')) {
+            addFrameCorners(card);
+        } else {
+            addShirtMarks(card);
+            addCardSparks(card);
+        }
+    });
+}
+window.enhanceCards = enhanceCards;
+
+/* Автонаведение: следим за DOM, чтобы новые и перекрашенные
+   карточки оформлялись без правок кода рендера.
+   Вызовы сгруппированы в один кадр, чтобы не грузить страницу. */
+(function () {
+    var pending = false;
+    function schedule() {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () {
+            pending = false;
+            enhanceCards();
+        });
+    }
+    function boot() {
+        enhanceCards();
+        var obs = new MutationObserver(schedule);
+        obs.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
+})();
