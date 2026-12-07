@@ -107,11 +107,9 @@ async function loadChapterList(startChapter = 0) {
         document.getElementById('reader-text').innerHTML = `
             <h1>${book.titleRu}</h1>
             <p style="text-align:center; padding: 40px 0; font-family: 'Montserrat', sans-serif; font-size: 16px; color: var(--text-muted);">
-                Эта книга ещё в работе. Скоро здесь появятся главы.
+                Эта книга ещё в работе.
             </p>
-            <div style="text-align: center; margin-top: 30px;">
-                <a href="index.html#support" class="btn btn-red">Поддержать проект</a>
-            </div>
+            
         `;
         document.getElementById('book-progress-top').innerText = '';
         document.getElementById('chapter-progress-top').innerText = '';
