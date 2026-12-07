@@ -1,11 +1,11 @@
-/* =====================================================
+/* ==========================================================
    Альба-Маре — mobile.css
    Все адаптивные правила сайта.
    Подключается ПОСЛЕДНИМ: base.css → components.css →
    стили страницы (index/universe/reader) → mobile.css.
    Мобильные правила подвала — внутри footer.js,
-   карточек коллекции — в universe.css.
-   ===================================================== */
+   карточки вселенной живут в js/cards.js.
+   ========================================================== */
 
 /* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
 @media (max-width: 992px) {
@@ -71,6 +71,14 @@
     body .city-inline-card,
     body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
     body .author-text h2 { font-size: 26px; }
+
+    /* ПОДВАЛ: Август уходит влево, чтобы не перекрывать копирайт.
+       position: relative + left — чтобы не конфликтовать с transform
+       из правил подвала в footer.js. Подберите число на глаз. */
+    footer img[src*="august"] {
+        position: relative;
+        left: -16px;
+    }
 }
 
 /* --- КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ --- */
@@ -81,6 +89,19 @@
     .book-overlay-book { height: min(74vh, 800px); }
     .book-left { width: 34%; flex: 0 0 34%; padding: 30px 16px; }
     .left-title { font-size: clamp(17px, 2vw, 24px); }
+}
+
+/* --- ЧИТАЛКА: название книги ниже от верхнего края ---
+   «Август Фьорд» (h1 главы) срезался о верх страницы:
+   спускаем с нарастающим отступом к узким экранам. */
+.chapter-content h1 {
+    margin-top: 14px;
+}
+@media (max-width: 992px) {
+    .chapter-content h1 { margin-top: 20px; }
+}
+@media (max-width: 760px) {
+    .chapter-content h1 { margin-top: 26px; padding: 0 6px; word-break: break-word; }
 }
 
 @media (max-width: 760px) {
