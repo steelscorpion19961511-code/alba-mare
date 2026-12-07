@@ -555,54 +555,57 @@ function renderTOC() {
 
 // ==========================================
 // 12. МОДАЛКА «С ВОЗВРАЩЕНИЕМ»
-//     Разметка вставляется скриптом, поэтому в
-//     reader.html её нет. Одна кнопка: «Продолжить».
+// Разметка вставляется скриптом, поэтому в
+// reader.html её нет. Одна кнопка: «Продолжить».
 // ==========================================
 (function () {
-    function initResumeModal() {
-        document.body.insertAdjacentHTML('beforeend', `
-            <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
-                <div class="modal-content" onclick="event.stopPropagation()">
-                    <span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
-                    <h3>С возвращением!</h3>
-                    <p id="resume-text">Вы остановились на главе 2. Продолжить чтение?</p>
-                    <div style="display: flex; justify-content: center;">
-                        <button class="btn" onclick="resumeReading()">Продолжить</button>
-                    </div>
-                </div>
-            </div>
-        `);
+function initResumeModal() {
+document.body.insertAdjacentHTML('beforeend', `
+<div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
+<div class="modal-content" onclick="event.stopPropagation()">
+<span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
+<h3>С возвращением!</h3>
+<p id="resume-text">Продолжить чтение?</p>
+<div style="display: flex; justify-content: center;">
+<button class="btn" onclick="resumeReading()">Продолжить</button>
+</div>
+</div>
+</div>
+`);
 
-        window.showResumeModal = function (chapterIndex) {
-            const modal = document.getElementById('resume-modal');
-            const text = document.getElementById('resume-text');
-            const chapterTitle = bookChapters[chapterIndex] ? bookChapters[chapterIndex].title : '';
-            text.innerHTML = `Вы остановились на главе <strong>${chapterIndex + 1}</strong> (<em>${chapterTitle}</em>). Продолжить чтение?`;
-            modal.style.display = 'flex';
-            modal.dataset.chapter = chapterIndex;
-        };
+window.showResumeModal = function (chapterIndex) {
+const modal = document.getElementById('resume-modal');
+const text = document.getElementById('resume-text');
+const rawTitle = bookChapters[chapterIndex] ? bookChapters[chapterIndex].title : '';
+const cleanTitle = String(rawTitle || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '').trim();
+text.innerHTML = `Вы остановились: <strong>Глава ${chapterIndex + 1}.</strong>` +
+(cleanTitle ? ` <em>${cleanTitle}</em>` : '') +
+'. Продолжить чтение?';
+modal.style.display = 'flex';
+modal.dataset.chapter = chapterIndex;
+};
 
-        window.closeResumeModal = function (event) {
-            if (!event || event.target.id === 'resume-modal' || event.target.classList.contains('close-modal')) {
-                document.getElementById('resume-modal').style.display = 'none';
-            }
-        };
+window.closeResumeModal = function (event) {
+if (!event || event.target.id === 'resume-modal' || event.target.classList.contains('close-modal')) {
+document.getElementById('resume-modal').style.display = 'none';
+}
+};
 
-        window.resumeReading = function () {
-            const modal = document.getElementById('resume-modal');
-            currentChapter = parseInt(modal.dataset.chapter);
-            modal.style.display = 'none';
-            renderChapter();
-        };
-    }
+window.resumeReading = function () {
+const modal = document.getElementById('resume-modal');
+currentChapter = parseInt(modal.dataset.chapter);
+modal.style.display = 'none';
+renderChapter();
+};
+}
 
-    // Если reader.js грузится в <head> — body ещё нет, ждём DOM;
-    // если в конце body — выполняем сразу.
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initResumeModal);
-    } else {
-        initResumeModal();
-    }
+// Если reader.js грузится в <head> — body ещё нет, ждём DOM;
+// если в конце body — выполняем сразу.
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', initResumeModal);
+} else {
+initResumeModal();
+}
 })();
 
 // ==========================================
