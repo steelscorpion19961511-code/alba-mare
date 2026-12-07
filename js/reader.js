@@ -1,6 +1,7 @@
 /* ==========================================================
    Альба-Маре — читалка (reader.js)
-   Книги, главы, inline-карточки, коллекция, оверлей разделов.
+   Книги, главы, inline-карточки, коллекция, оверлей разделов,
+   модалка «С возвращением».
    Функции объявлены глобально — их вызывают onclick в разметке
    и vk-app.js (currentBook, bookChapters, renderChapter и т. д.).
    ========================================================== */
@@ -553,7 +554,68 @@ function renderTOC() {
 })();
 
 // ==========================================
-// 12. ИНИЦИАЛИЗАЦИЯ
+// 12. МОДАЛКА «С ВОЗВРАЩЕНИЕМ»
+//     Раньше жила в js/modals.js — теперь здесь.
+//     Разметка вставляется скриптом, поэтому в
+//     reader.html её нет.
+// ==========================================
+(function () {
+    function initResumeModal() {
+        document.body.insertAdjacentHTML('beforeend', `
+            <div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
+                <div class="modal-content" onclick="event.stopPropagation()">
+                    <span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
+                    <h3>С возвращением!</h3>
+                    <p id="resume-text">Вы остановились на главе 2. Продолжить чтение?</p>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button class="btn" onclick="resumeReading()">Продолжить</button>
+                        <button class="btn" style="background: transparent; border-color: var(--border-color); color: var(--text-muted);" onclick="startFromBeginning()">Начать сначала</button>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        window.showResumeModal = function (chapterIndex) {
+            const modal = document.getElementById('resume-modal');
+            const text = document.getElementById('resume-text');
+            const chapterTitle = bookChapters[chapterIndex] ? bookChapters[chapterIndex].title : '';
+            text.innerHTML = `Вы остановились на главе <strong>${chapterIndex + 1}</strong> (<em>${chapterTitle}</em>). Продолжить чтение?`;
+            modal.style.display = 'flex';
+            modal.dataset.chapter = chapterIndex;
+        };
+
+        window.closeResumeModal = function (event) {
+            if (!event || event.target.id === 'resume-modal' || event.target.classList.contains('close-modal')) {
+                document.getElementById('resume-modal').style.display = 'none';
+            }
+        };
+
+        window.resumeReading = function () {
+            const modal = document.getElementById('resume-modal');
+            currentChapter = parseInt(modal.dataset.chapter);
+            modal.style.display = 'none';
+            renderChapter();
+        };
+
+        window.startFromBeginning = function () {
+            const modal = document.getElementById('resume-modal');
+            modal.style.display = 'none';
+            currentChapter = 0;
+            renderChapter();
+        };
+    }
+
+    // Если reader.js грузится в <head> — body ещё нет, ждём DOM;
+    // если в конце body — выполняем сразу.
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initResumeModal);
+    } else {
+        initResumeModal();
+    }
+})();
+
+// ==========================================
+// 13. ИНИЦИАЛИЗАЦИЯ
 // ==========================================
 window.addEventListener('load', async function() {
     applyFontSettings();
