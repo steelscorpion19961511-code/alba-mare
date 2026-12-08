@@ -39,12 +39,15 @@ const placesData = {
 };
 
 // =====================================================
-// СТИЛИ КАРТОЧЕК v4 — живут здесь же: данные + внешний вид.
+// СТИЛИ КАРТОЧЕК v5 — данные + внешний вид.
 // Открытая: золотая рамка, уголки-завитки с ромбами,
-// диагональный перелив из левого верхнего в правый нижний.
-// Закрытая: рубашка в цветах сайта (тёмно-синий градиент),
-// двойной кант, пунктирная строчка, ромбы «малый — большой —
-// малый» и подпись «АЛЬБА-МАРЕ», искры плывут снизу вверх.
+// диагональный перелив. Закрытая: рубашка в цветах сайта,
+// двойной кант, пунктирная строчка, ромбы и подпись
+// «АЛЬБА-МАРЕ», искры плывут снизу вверх.
+// ПЕРЕЛИВ СИНХРОНИЗИРОВАН: все карточки (открытые,
+// закрытые, inline в главе и в коллекции) проходят волну
+// в одной фазе — фаза берётся от общих часов страницы
+// (переменная --sheen-phase, ставится в enhanceCards).
 // =====================================================
 (function () {
     var css = `
@@ -173,9 +176,9 @@ const placesData = {
         .dark-mode .card-role { color: var(--accent-sand); }
 
         /* ========================================= */
-        /* --- ЗАКРЫТАЯ КАРТОЧКА: рубашка v4 ---
+        /* --- ЗАКРЫТАЯ КАРТОЧКА: рубашка ---
            Тёмно-синий градиент сайта, двойной кант,
-           строчка, ромбы и подпись (внедряет JS ниже),
+           строчка, ромбы и подпись (внедряет JS),
            искры снизу вверх. Под картой — «Не открыто». */
         /* ========================================= */
         .card-item.locked .card-frame,
@@ -223,7 +226,7 @@ const placesData = {
         .card-item.locked .card-quote { display: none; }
 
         /* ========================================= */
-        /* --- ОТКРЫТАЯ КАРТОЧКА: рамка v4 ---
+        /* --- ОТКРЫТАЯ КАРТОЧКА: рамка ---
            Золотая рамка, уголки-завитки (внедряет JS),
            диагональный перелив. */
         /* ========================================= */
@@ -242,11 +245,9 @@ const placesData = {
             background: linear-gradient(135deg,
                 transparent 42%, rgba(255, 240, 200, .3) 50%, transparent 58%);
             animation: am-sheen 5.2s ease-in-out infinite;
+            animation-delay: var(--sheen-phase, 0s);
         }
-        .cards-grid .card-item.unlocked:nth-child(3n+1) .card-frame::after { animation-delay: 0s; }
-        .cards-grid .card-item.unlocked:nth-child(3n+2) .card-frame::after { animation-delay: 1.7s; }
-        .cards-grid .card-item.unlocked:nth-child(3n)   .card-frame::after { animation-delay: 3.4s; }
-        /* перелив на закрытой рубашке — мягче */
+        /* перелив на закрытой рубашке — мягче, но в той же фазе */
         .card-item.locked .card-frame::after,
         .dark-mode .card-item.locked .card-frame::after {
             content: '';
@@ -257,8 +258,9 @@ const placesData = {
             background: linear-gradient(135deg,
                 transparent 42%, rgba(255, 240, 200, .16) 50%, transparent 58%);
             animation: am-sheen 5.2s ease-in-out infinite;
+            animation-delay: var(--sheen-phase, 0s);
         }
-        /* диагональный перелив на inline-карточках (закрытая мягче, открытая ярче) */
+        /* диагональный перелив на inline-карточках — та же фаза */
         .character-inline-card::after,
         .artifact-inline-card::after,
         .city-inline-card::after,
@@ -271,6 +273,7 @@ const placesData = {
             background: linear-gradient(135deg,
                 transparent 42%, rgba(255, 240, 200, .16) 50%, transparent 58%);
             animation: am-sheen 5.2s ease-in-out infinite;
+            animation-delay: var(--sheen-phase, 0s);
         }
         .character-inline-card.opened::after,
         .artifact-inline-card.opened::after,
@@ -387,10 +390,30 @@ const placesData = {
 })();
 
 // =====================================================
-// ВНЕДРЕНИЕ ЭЛЕМЕНТОВ ОКАНТОВКИ v4
+// ВНЕДРЕНИЕ ЭЛЕМЕНТОВ ОКАНТОВКИ
 // Уголки на открытых, рубашка и искры на закрытых.
-// Работает и для карточек коллекции, и для inline-карточек.
+// Плюс синхронизация перелива: все карточки получают
+// одну фазу от общих часов страницы.
 // =====================================================
+
+/* Длительность перелива — должна совпадать с CSS (5.2s) */
+var SHEEN_DURATION_MS = 5200;
+
+/* Одна общая фаза для всех карточек: отрицательная задержка,
+   вычисленная от глобального таймера страницы. Ставится на
+   сам элемент (CSS-переменную наследует ::after). Поскольку
+   все рамки получают одинаковое значение в один кадр, волна
+   перелива идёт по всем карточкам синхронно. */
+function syncSheenPhase(root) {
+    root = root || document;
+    var phase = -(performance.now() % SHEEN_DURATION_MS);
+    var value = phase.toFixed(0) + 'ms';
+    root.querySelectorAll(
+        '.card-item .card-frame, .character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card'
+    ).forEach(function (f) {
+        f.style.setProperty('--sheen-phase', value);
+    });
+}
 
 /* Золотые искры: снизу вверх, дрейф вбок, разные размеры */
 function addCardSparks(frame) {
@@ -455,12 +478,18 @@ function enhanceCards(root) {
             addCardSparks(card);
         }
     });
+    syncSheenPhase(root);
 }
 window.enhanceCards = enhanceCards;
 
 /* Автонаведение: следим за DOM, чтобы новые и перекрашенные
    карточки оформлялись без правок кода рендера.
-   Вызовы сгруппированы в один кадр, чтобы не грузить страницу. */
+   Вызовы сгруппированы в один кадр, чтобы не грузить страницу.
+   При каждом обновлении фаза перелива перепривязывается к общим
+   часам — потому новые карточки (например, открытая коллекция)
+   не выбиваются из общего ритма. Наблюдатель слушает только
+   изменения классов и состава DOM, так что установка --sheen-phase
+   не вызывает цикла. */
 (function () {
     var pending = false;
     function schedule() {
