@@ -237,6 +237,9 @@ async function renderChapter() {
 
         localStorage.setItem(book.progressKey, currentChapter);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        // первые полторы секунды после смены главы баннер «прочитано» молчит:
+        // события скролла от плавной прокрутки наверх не считаются дочитыванием
+        suppressBannerUntil = Date.now() + 1500;
         setTimeout(updateProgressBar, 100);
 
         // Заставка гаснет: минимум 450 мс, чтобы не мигала на быстрой сети
@@ -890,8 +893,13 @@ function hideChapterSplash() {
     } else mount();
 })();
 
+/* Карантин: после рендера главы события скролла от плавной
+   прокрутки наверх не должны считаться «дочитыванием» */
+let suppressBannerUntil = 0;
+
 function maybeShowChapterBanner() {
     if (document.hidden) return;
+    if (Date.now() < suppressBannerUntil) return;
     const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
     if (!nearBottom) return;
     const key = 'alba-mare-banner-' + currentBook;
@@ -1164,7 +1172,6 @@ function renderTOC() {
         list.appendChild(item);
     });
 }
-
 
 // ==========================================
 // 11. ПАНЕЛЬ ИНСТРУМЕНТОВ: прячется при скролле вниз,
