@@ -1,9 +1,9 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 5.2 — кнопка «Меню» открывает модалку с вкладками
-   (оглавление, коллекция, книги, автор, о проекте, поддержка).
-   Модалка — в книжном стиле: бумага, золото, морские акценты.
-   Справа — «Продолжить», «В избранное», инструменты чтения.
+   Версия 5.3 — меню в виде раскрытой книги: левая страница —
+   оглавление меню (вкладки), правая — выбранная страница.
+   На телефоне книга складывается в одну страницу.
+   Справа в панели — «Продолжить», «В избранное», инструменты.
    В полноэкранном режиме справа — рекламный блок.
    ========================================================== */
 
@@ -172,7 +172,10 @@ box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 8px 24px rgba(0,0,0,.4);
 }
 
 /* ==========================================================
-МОДАЛКА «МЕНЮ» — КНИЖНЫЙ СТИЛЬ, ОКНО ПО ЦЕНТРУ
+МОДАЛКА «МЕНЮ» — РАСКРЫТАЯ КНИГА
+Левая страница — оглавление меню (вкладки с отточиями),
+правая — содержимое. Между ними корешок. На телефоне —
+одна страница с лентой вкладок сверху.
 ========================================================== */
 .vk-app-overlay {
 position: fixed; inset: 0; z-index: 5000;
@@ -180,35 +183,109 @@ background: rgba(31, 26, 18, 0.55); backdrop-filter: blur(3px); -webkit-backdrop
 display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
 }
 .vk-app-modal {
-position: relative; box-sizing: border-box; overflow: hidden;
+position: relative; box-sizing: border-box;
 margin: auto; /* строго по центру на любом экране */
-width: min(560px, calc(100% - 40px)); height: min(88vh, 760px);
-background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
-border: 1px solid var(--border-color); border-radius: 6px;
-box-shadow:
-inset 0 0 0 1px rgba(194, 154, 91, .25),
-inset 0 0 40px rgba(194, 154, 91, .06),
-0 18px 50px rgba(0, 0, 0, .18);
-padding: 14px 22px 18px;
-overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+width: min(880px, calc(100% - 40px)); height: min(88vh, 700px);
+border-radius: 10px;
+box-shadow: 0 24px 70px rgba(0, 0, 0, .35), 0 4px 16px rgba(0, 0, 0, .2);
 animation: vk-page-turn .6s cubic-bezier(.3, .7, .3, 1);
-color: var(--text-main);
-}
-.vk-app-modal::-webkit-scrollbar { display: none; }
-.dark-mode .vk-app-modal {
-background: linear-gradient(160deg, #12222e 55%, #0e2130);
-border-color: #2a3f4d;
-box-shadow:
-inset 0 0 0 1px rgba(194, 154, 91, .18),
-inset 0 0 40px rgba(0, 0, 0, .35),
-0 18px 50px rgba(0, 0, 0, .45);
-color: #e0e0e0;
 }
 @keyframes vk-page-turn {
 0% { transform: rotateY(-85deg); opacity: .25; }
 60% { transform: rotateY(6deg); opacity: 1; }
 100% { transform: rotateY(0deg); opacity: 1; }
 }
+.vk-app-book {
+display: flex; height: 100%; border-radius: 10px; overflow: hidden;
+box-shadow: 0 0 0 1px var(--border-color);
+}
+.dark-mode .vk-app-book { box-shadow: 0 0 0 1px #2a3f4d; }
+
+/* страницы книги */
+.vk-book-page {
+flex: 1 1 50%; min-width: 0; position: relative;
+background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+color: var(--text-main);
+overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.vk-book-page::-webkit-scrollbar { display: none; }
+.dark-mode .vk-book-page {
+background: linear-gradient(160deg, #12222e 55%, #0e2130);
+color: #e0e0e0;
+}
+.vk-book-left {
+border-radius: 10px 2px 2px 10px;
+padding: 26px 20px 22px 30px;
+box-shadow: inset -20px 0 30px -20px rgba(90, 60, 30, .3);
+}
+.vk-book-right {
+border-radius: 2px 10px 10px 2px;
+padding: 22px 30px 22px 26px;
+box-shadow: inset 20px 0 30px -20px rgba(90, 60, 30, .3);
+}
+.dark-mode .vk-book-left,
+.dark-mode .vk-book-right {
+box-shadow: inset 20px 0 30px -20px rgba(0, 0, 0, .45);
+}
+
+/* корешок */
+.vk-book-spine {
+flex: 0 0 14px;
+background:
+linear-gradient(90deg,
+rgba(90, 60, 30, .32),
+rgba(90, 60, 30, .1) 28%,
+rgba(194, 154, 91, .3) 50%,
+rgba(90, 60, 30, .1) 72%,
+rgba(90, 60, 30, .32));
+}
+.dark-mode .vk-book-spine {
+background: linear-gradient(90deg,
+rgba(0, 0, 0, .5),
+rgba(42, 63, 77, .35) 50%,
+rgba(0, 0, 0, .5));
+}
+
+/* левая страница: логотип, подпись, вкладки-оглавление */
+.vk-book-logo {
+display: block; height: 64px; width: auto; max-width: 80%;
+margin: 4px auto 6px; object-fit: contain;
+pointer-events: none; user-select: none;
+filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .15));
+}
+.dark-mode .vk-book-logo { filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .4)); }
+.vk-book-caption {
+font-family: 'Cormorant Garamond', serif; font-style: italic;
+font-size: 14px; color: var(--text-muted);
+text-align: center; margin-bottom: 24px;
+}
+.dark-mode .vk-book-caption { color: #a0b2c6; }
+
+.vk-book-tabs { display: flex; flex-direction: column; gap: 4px; }
+.vk-book-tab {
+display: flex; align-items: center; gap: 10px; width: 100%;
+padding: 11px 14px; border: none; background: none; cursor: pointer;
+font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600;
+color: var(--text-main); text-align: left;
+border-left: 3px solid transparent; border-radius: 0 8px 8px 0;
+transition: all .2s;
+}
+.vk-book-tab:hover { color: var(--accent-sea); }
+.vk-book-tab.active {
+color: var(--accent-sea); font-style: italic;
+border-left-color: var(--accent-sand);
+background: rgba(212, 175, 55, .08);
+}
+.dark-mode .vk-book-tab { color: #c8d4de; }
+.dark-mode .vk-book-tab:hover { color: var(--accent-sand); }
+.dark-mode .vk-book-tab.active { color: var(--accent-sand); background: rgba(212, 175, 55, .1); }
+.vk-book-tab .bt-label { flex: 0 1 auto; }
+.vk-book-tab .bt-dots {
+flex: 1; border-bottom: 1px dotted var(--border-color);
+height: 1px; min-width: 12px;
+}
+.dark-mode .vk-book-tab .bt-dots { border-bottom-color: #2a3f4d; }
+.vk-book-tab .bt-orn { font-size: 11px; color: var(--accent-sand); opacity: .8; }
 
 .vk-modal-close {
 position: absolute; top: 10px; right: 12px; z-index: 6;
@@ -219,33 +296,7 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 }
 .vk-modal-close:hover { transform: scale(1.1); background: #9c3320; }
 
-/* Вкладки меню — липкие сверху, в стиле вкладок сайта */
-.vk-app-tabs {
-position: sticky; top: 0; z-index: 5;
-display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
-padding: 8px 46px 10px; margin: 0 -8px 14px;
-background: linear-gradient(180deg, rgba(252,250,245,.97), rgba(252,250,245,.88));
-border-bottom: 1px solid var(--border-color);
-}
-.dark-mode .vk-app-tabs {
-background: linear-gradient(180deg, rgba(14,33,48,.97), rgba(14,33,48,.88));
-border-bottom-color: #2a3f4d;
-}
-.vk-app-tab {
-padding: 8px 12px; cursor: pointer;
-border: none; border-bottom: 2px solid transparent;
-background: none;
-font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600;
-color: var(--text-muted); white-space: nowrap; transition: all .25s;
-}
-.vk-app-tab:hover { color: var(--accent-sea); }
-.vk-app-tab.active { color: var(--accent-sea); border-bottom-color: var(--accent-sand); }
-.dark-mode .vk-app-tab { color: #a0b2c6; }
-.dark-mode .vk-app-tab:hover { color: var(--accent-sand); }
-.dark-mode .vk-app-tab.active { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
-
-.vk-modal-caption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
-
+/* содержимое правой страницы */
 .vk-page-title { font-family: 'Cinzel', serif; font-size: 26px; color: var(--accent-sea); text-align: center; margin: 2px 0 4px; }
 .dark-mode .vk-page-title { color: var(--accent-sand); }
 .vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
@@ -256,7 +307,7 @@ color: var(--text-muted); white-space: nowrap; transition: all .25s;
 .vk-toc-search:focus { outline: none; border-color: var(--accent-sea); }
 .dark-mode .vk-toc-search { background: #12222e; color: #e0e0e0; }
 .dark-mode .vk-toc-search:focus { border-color: var(--accent-sand); }
-.vk-toc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.vk-toc-list { display: grid; grid-template-columns: 1fr; gap: 8px 14px; }
 .vk-toc-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-paper); font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; color: var(--text-main); text-align: left; cursor: pointer; transition: all .25s; }
 .vk-toc-item:hover { border-color: var(--accent-sea); color: var(--accent-sea); }
 .vk-toc-item.vk-current { border-color: var(--accent-sand); box-shadow: 0 0 0 1px rgba(212,175,55,.5) inset; }
@@ -270,7 +321,7 @@ color: var(--text-muted); white-space: nowrap; transition: all .25s;
 .vk-toc-top.show { display: block; }
 .dark-mode .vk-toc-top { background: #12222e; border-color: var(--accent-sand); color: var(--accent-sand); }
 
-/* Коллекция — стили сайта применяются как есть, только позиции */
+/* Коллекция — стили сайта применяются как есть */
 .vk-app-modal .cards-grid { gap: 12px; }
 .vk-app-modal .collection-tabs { margin-bottom: 24px; }
 .vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
@@ -309,18 +360,36 @@ margin-bottom: 12px;
 .vk-loading::after { content: ''; width: 38px; height: 38px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: vk-spin .8s linear infinite; }
 @keyframes vk-spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 640px) {
-.vk-app-modal { padding: 12px 14px 14px; height: calc(100dvh - 32px); }
-.vk-app-tabs {
-padding: 6px 42px 8px;
-gap: 2px;
-flex-wrap: nowrap;
-justify-content: flex-start;
-overflow-x: auto;
-scrollbar-width: none;
+/* --- Мобильная версия: книга складывается в одну страницу --- */
+@media (max-width: 760px) {
+.vk-app-modal { width: calc(100% - 24px); height: calc(100dvh - 32px); }
+.vk-app-book { flex-direction: column; }
+.vk-book-spine { display: none; }
+.vk-book-left {
+flex: 0 0 auto; padding: 8px 10px 4px;
+border-radius: 10px 10px 0 0;
+box-shadow: inset 0 -12px 14px -12px rgba(90, 60, 30, .25);
 }
-.vk-app-tabs::-webkit-scrollbar { display: none; }
-.vk-app-tab { font-size: 14px; padding: 7px 9px; flex: 0 0 auto; }
+.vk-book-logo, .vk-book-caption { display: none; }
+.vk-book-tabs {
+flex-direction: row; align-items: center;
+gap: 2px; overflow-x: auto; scrollbar-width: none;
+padding-bottom: 4px;
+}
+.vk-book-tabs::-webkit-scrollbar { display: none; }
+.vk-book-tab {
+flex: 0 0 auto; width: auto; font-size: 14px; padding: 7px 9px;
+border-left: none; border-bottom: 2px solid transparent; border-radius: 0;
+}
+.vk-book-tab.active {
+border-left: none; border-bottom-color: var(--accent-sand);
+background: none; font-style: italic;
+}
+.vk-book-tab .bt-dots, .vk-book-tab .bt-orn { display: none; }
+.vk-book-right {
+flex: 1 1 auto; padding: 14px;
+border-radius: 0 0 10px 10px; box-shadow: none;
+}
 .vk-toc-list { grid-template-columns: 1fr; }
 .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
 .vk-app-modal .card-image { min-height: 120px; }
@@ -328,7 +397,12 @@ scrollbar-width: none;
 
 /* Fullscreen */
 .vk-fs .vk-app-overlay { padding: 75px; }
-.vk-fs .vk-app-modal { width: 100%; max-width: none; height: calc(100dvh - 150px); max-height: none; padding: 24px 48px 28px; }
+.vk-fs .vk-app-modal { width: 100%; max-width: none; height: calc(100dvh - 150px); }
+.vk-fs .vk-book-page { padding: 34px 42px; }
+.vk-fs .vk-book-left { padding: 40px 34px; }
+.vk-fs .vk-book-logo { height: 84px; }
+.vk-fs .vk-book-caption { font-size: 17px; margin-bottom: 30px; }
+.vk-fs .vk-book-tab { font-size: 23px; padding: 14px 16px; }
 .vk-fs .vk-app-tab { font-size: 18px; padding: 10px 20px; }
 .vk-fs .vk-page-title { font-size: 36px; margin-bottom: 8px; }
 .vk-fs .vk-page-sub { font-size: 19px; margin-bottom: 24px; }
@@ -348,11 +422,10 @@ scrollbar-width: none;
 .vk-fs .vk-about p { font-size: 21px; line-height: 1.75; margin-bottom: 18px; }
 .vk-fs .vk-about-lead { font-size: 24px; }
 .vk-fs .vk-note { font-size: 16px; }
-.vk-fs .vk-modal-caption { font-size: 19px; margin-bottom: 22px; }
 .vk-fs .vk-modal-close { top: 18px; right: 18px; }
-@media (max-width: 640px) {
+@media (max-width: 760px) {
 .vk-fs .vk-app-overlay { padding: 20px; }
-.vk-fs .vk-app-modal { height: calc(100dvh - 40px); padding: 16px 16px 16px; }
+.vk-fs .vk-app-modal { height: calc(100dvh - 40px); }
 }
 `;
 document.head.appendChild(style);
@@ -799,27 +872,30 @@ function pageSupport() {
 }
 
 /* ========================================================
-МОДАЛКА «МЕНЮ»
-Вкладки сверху, страницы переключаются без закрытия.
-Окно отцентрировано flex-ом с margin:auto.
+МОДАЛКА «МЕНЮ» — РАСКРЫТАЯ КНИГА
+Левая страница: логотип, подпись, вкладки-оглавление
+с отточиями. Правая: содержимое. Переключение вкладок
+не закрывает книгу. Окно по центру.
 ======================================================== */
 var escHandler = null;
 var currentPage = 'toc';
 
-function tabsHtml(active) {
-    return '<div class="vk-app-tabs">' +
-        MENU_TABS.map(function (t) {
-            return '<button type="button" class="vk-app-tab' + (t.page === active ? ' active' : '') + '" data-vkpage="' + t.page + '">' + t.label + '</button>';
-        }).join('') +
-        '</div>';
+function bookTabsHtml(active) {
+    return MENU_TABS.map(function (t) {
+        return '<button type="button" class="vk-book-tab' + (t.page === active ? ' active' : '') + '" data-vkpage="' + t.page + '">' +
+            '<span class="bt-label">' + t.label + '</span>' +
+            '<span class="bt-dots"></span>' +
+            '<span class="bt-orn">✦</span>' +
+            '</button>';
+    }).join('');
 }
 
 function renderPage(name) {
     if (!modal) return;
     currentPage = name;
     var body = modal.querySelector('.vk-app-body');
-    var tabs = modal.querySelector('.vk-app-tabs');
-    if (tabs) tabs.querySelectorAll('.vk-app-tab').forEach(function (t) {
+    var tabs = modal.querySelectorAll('.vk-book-tab');
+    tabs.forEach(function (t) {
         t.classList.toggle('active', t.dataset.vkpage === name);
     });
 
@@ -843,23 +919,33 @@ function renderPage(name) {
                 });
             });
         }
+        var right = modal.querySelector('.vk-book-right');
         var top = body.querySelector('#vk-toc-top');
-        if (top) {
-            top.addEventListener('click', function () { modal.querySelector('.vk-app-modal').scrollTo({ top: 0, behavior: 'smooth' }); });
-            modal.querySelector('.vk-app-modal').addEventListener('scroll', function () { top.classList.toggle('show', this.scrollTop > 300); }, { passive: true });
+        if (top && right) {
+            top.addEventListener('click', function () { right.scrollTo({ top: 0, behavior: 'smooth' }); });
+            right.addEventListener('scroll', function () { top.classList.toggle('show', right.scrollTop > 300); }, { passive: true });
         }
     }
-    modal.querySelector('.vk-app-modal').scrollTop = 0;
+    var page = modal.querySelector('.vk-book-right');
+    if (page) page.scrollTop = 0;
 }
 
 function openAppModal(page) {
     if (modal) { renderPage(page); return; }
     modal = document.createElement('div');
     modal.className = 'vk-app-overlay';
-    modal.innerHTML = '<div class="vk-app-modal">' +
+    modal.innerHTML =
+        '<div class="vk-app-modal">' +
         '<button class="vk-modal-close" type="button" title="Закрыть">✕</button>' +
-        tabsHtml(page || 'toc') +
-        '<div class="vk-app-body"></div></div>';
+        '<div class="vk-app-book">' +
+        '<div class="vk-book-page vk-book-left">' +
+        '<img class="vk-book-logo" src="images/decor/logo.png" alt="Альба-Маре" onerror="this.style.display=\'none\'">' +
+        '<div class="vk-book-caption">' + esc(VK_TEXT.caption) + '</div>' +
+        '<nav class="vk-book-tabs">' + bookTabsHtml(page || 'toc') + '</nav>' +
+        '</div>' +
+        '<div class="vk-book-spine"></div>' +
+        '<div class="vk-book-page vk-book-right"><div class="vk-app-body"></div></div>' +
+        '</div></div>';
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
 
