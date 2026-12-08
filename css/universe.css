@@ -233,7 +233,9 @@
 }
 
 /* ==========================================================
-   КОЛЛЕКЦИОННЫЕ КАРТЫ: разложенный на столе расклад
+   КОЛЛЕКЦИОННЫЕ КАРТЫ: стиль «морская карта» — тёмно-синяя
+   пластина с двойным золотым кантом, пунктирной строчкой и
+   лёгким переливом. Лицо и рубашка живут на одной пластине.
    ========================================================== */
 .cards-section { background-color: #eee9df; box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.1), inset 0 -20px 30px -30px rgba(0,0,0,0.1); }
 .cards-section .section-header::after {
@@ -263,18 +265,54 @@
     width: 220px;
     aspect-ratio: 3 / 4.4;
     transform: rotate(var(--tilt, 0deg));
-    transition: transform .35s ease, box-shadow .35s ease;
+    transition: transform .35s ease;
 }
 .collectible-card:hover { transform: rotate(0deg) translateY(-8px); }
 
+/* пластина «морской карты»: тёмно-синий фон, двойной золотой кант */
 .collectible-card-inner {
     position: relative;
     height: 100%;
     border-radius: 10px;
     overflow: hidden;
-    border: 1px solid rgba(194, 154, 91, .5);
-    outline: 3px solid var(--bg-paper);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, .2);
+    background:
+        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
+        linear-gradient(160deg, #14324a, #0e2130);
+    border: 6px double rgba(212, 175, 55, .55);
+    box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 14px 30px rgba(0,0,0,.25);
+    box-sizing: border-box;
+    transition: box-shadow .35s ease;
+}
+.collectible-card:hover .collectible-card-inner {
+    box-shadow:
+        inset 0 0 34px rgba(0,0,0,.4),
+        0 20px 40px rgba(0,0,0,.35),
+        0 0 22px rgba(212, 175, 55, .25);
+}
+
+/* пунктирная строчка внутри канта */
+.collectible-card-inner::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px dashed rgba(212, 175, 55, .4);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* лёгкий перелив по пластине */
+.collectible-card-inner::after {
+    content: '';
+    position: absolute;
+    inset: -60%;
+    pointer-events: none;
+    background: linear-gradient(135deg, transparent 42%, rgba(255,240,200,.14) 50%, transparent 58%);
+    animation: collectible-sheen 5.2s ease-in-out infinite;
+}
+@keyframes collectible-sheen {
+    0%, 100% { transform: translate(-18%, -18%); }
+    50%      { transform: translate(12%, 12%); }
 }
 
 /* имя карты под открытой карточкой */
@@ -287,18 +325,18 @@
     margin: 12px 0 0;
 }
 
-/* лицо карты */
+/* лицо карты — содержимое поверх общей пластины */
 .collectible-card-face {
+    position: relative;
+    z-index: 1;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     padding: 22px 18px 16px;
-    background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
-    box-shadow: inset 0 0 0 1px rgba(194, 154, 91, .25), inset 0 0 30px rgba(194, 154, 91, .08);
 }
-.collectible-card-ornament { font-size: 12px; letter-spacing: 6px; text-indent: 6px; color: var(--accent-sand); margin-bottom: 14px; }
+.collectible-card-ornament { font-size: 12px; letter-spacing: 6px; text-indent: 6px; color: rgba(226,190,110,.7); margin-bottom: 14px; }
 
 /* область картинки: занимает всё свободное место и жёстко его ограничивает */
 .collectible-card-art {
@@ -308,10 +346,10 @@
     overflow: hidden;
     width: 100%;
     border-radius: 6px;
-    box-shadow: inset 0 0 0 1px rgba(194, 154, 91, .25);
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .35), 0 0 14px rgba(212, 175, 55, .12);
 }
 
-/* фото вписано в область абсолютно — карта больше не тянется от него */
+/* фото вписано в область абсолютно — карта не тянется от него */
 .collectible-card-img {
     position: absolute;
     inset: 0;
@@ -326,38 +364,28 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: var(--accent-sea);
-    background: rgba(42, 127, 143, 0.1);
+    color: #f0dfae;
+    background: rgba(212, 175, 55, .14);
     padding: 3px 10px;
     border-radius: 10px;
     margin-bottom: 10px;
 }
-.collectible-card-face h3 { font-family: 'Cinzel', serif; font-size: 17px; letter-spacing: 1px; color: var(--accent-sea); margin-bottom: 6px; }
-.collectible-card-face p { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-style: italic; line-height: 1.5; color: var(--text-muted); margin-bottom: 10px; }
-.collectible-card-number { font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 2px; color: var(--accent-sand); text-transform: uppercase; }
+.collectible-card-face h3 { font-family: 'Cinzel', serif; font-size: 17px; letter-spacing: 1px; color: #f0dfae; margin-bottom: 6px; }
+.collectible-card-face p { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-style: italic; line-height: 1.5; color: #a8b9c4; margin-bottom: 10px; }
+.collectible-card-number { font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 2px; color: rgba(226,190,110,.6); text-transform: uppercase; }
 
-/* рубашка карты */
+/* рубашка карты — содержимое поверх той же пластины */
 .collectible-card-back {
-    position: relative;   /* точка привязки внутренней рамки ::before */
+    position: relative;
+    z-index: 1;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    background:
-        radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
-        linear-gradient(160deg, #14324a, #0e2130);
-    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .3), inset 0 0 34px rgba(0, 0, 0, .4);
 }
-.collectible-card-back::before {
-    content: '';
-    position: absolute;
-    inset: 8px;
-    border: 1px solid rgba(212, 175, 55, .4);
-    border-radius: 6px;
-}
-.collectible-card-back-ornament { font-size: 14px; letter-spacing: 8px; text-indent: 8px; color: rgba(212, 175, 55, .7); }
+.collectible-card-back-ornament { font-size: 14px; letter-spacing: 8px; text-indent: 8px; color: rgba(212, 175, 55, .7); text-shadow: 0 0 10px rgba(226,190,110,.35); }
 .collectible-card-back-title { font-family: 'Cinzel', serif; font-size: 18px; letter-spacing: 3px; color: var(--accent-sand); }
 .collectible-card-back-hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14px; color: #8aa0b5; }
 
@@ -430,21 +458,17 @@
 }
 .dark-mode .universe-quote p { color: #e0e0e0; }
 
-/* --- Карты в ночи --- */
+/* --- Карты в ночи: карта сама тёмная, перекраска не нужна --- */
 .dark-mode .cards-section {
     background-color: #0e2130;
     box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.4), inset 0 -20px 30px -30px rgba(0,0,0,0.4);
 }
 .dark-mode .cards-intro p, .dark-mode .cards-note { color: #a0b2c6; }
-.dark-mode .collectible-card-inner { outline-color: #0e2130; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
 .dark-mode .collectible-card > h3 { color: var(--accent-sand); }
-.dark-mode .collectible-card-face {
-    background: linear-gradient(160deg, #12222e 55%, #0e2130);
-    box-shadow: inset 0 0 0 1px rgba(194, 154, 91, .18), inset 0 0 30px rgba(0, 0, 0, .3);
+.dark-mode .collectible-card-inner { box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 14px 34px rgba(0,0,0,.5); }
+.dark-mode .collectible-card:hover .collectible-card-inner {
+    box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 20px 44px rgba(0,0,0,.55), 0 0 22px rgba(212, 175, 55, .3);
 }
-.dark-mode .collectible-card-face h3 { color: var(--accent-sand); }
-.dark-mode .collectible-card-face p { color: #a0b2c6; }
-.dark-mode .collectible-card-rarity { background: rgba(212, 175, 55, .12); color: var(--accent-sand); }
 
 /* --- МОБИЛЬНАЯ ВЕРСИЯ: расклад становится каруселью --- */
 @media (max-width: 768px) {
@@ -464,5 +488,6 @@
         scroll-snap-align: start;
         transform: none; /* на телефоне — ровно, чтобы не резались края */
     }
+    .collectible-card-face { padding: 16px 12px 12px; }
     .cards-intro p { font-size: 17px; }
 }
