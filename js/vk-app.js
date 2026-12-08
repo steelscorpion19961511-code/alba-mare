@@ -211,9 +211,11 @@ animation: vk-page-turn .6s cubic-bezier(.3, .7, .3, 1);
 100% { transform: rotateY(0deg); opacity: 1; }
 }
 
-/* в меню правая страница без ползунка */
+/* в меню правая страница без ползунка
+   и всегда занимает всё место справа от обложки */
 .vk-app-overlay .book-overlay-right {
 scrollbar-width: none; -ms-overflow-style: none;
+flex: 1 1 auto; min-width: 0;
 }
 .vk-app-overlay .book-overlay-right::-webkit-scrollbar {
 width: 0; height: 0; display: none;
