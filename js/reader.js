@@ -324,6 +324,7 @@ function refreshCollectionIfOpen() {
 // ==========================================
 // 6а. ОКНО НАХОДКИ — «Морская карта» (вариант 2 превью).
 // Показывает найденную карточку поверх страницы.
+// При появлении из-под таблички разово выстреливают искры.
 // Анимации am-sheen и am-rise берутся из стилей cards.js.
 // Старый тост showUnlockToast удалён.
 // ==========================================
@@ -378,6 +379,28 @@ function refreshCollectionIfOpen() {
             animation: am-rise var(--d, 12s) linear infinite;
             animation-delay: var(--dl, 0s);
         }
+        /* разовый залп искр из-под таблички */
+        .fp-burst {
+            position: absolute; inset: 0;
+            pointer-events: none; overflow: visible;
+        }
+        .fp-burst i {
+            position: absolute;
+            left: 50%; top: 55%;
+            width: var(--s, 5px); height: var(--s, 5px);
+            margin: calc(var(--s, 5px) / -2);
+            border-radius: 50%;
+            opacity: 0;
+            background: radial-gradient(circle, #ffe9a8 0%, #f7d070 55%, rgba(247,208,112,0) 100%);
+            box-shadow: 0 0 8px rgba(247, 208, 112, .8);
+            animation: fp-burst-fly var(--bd, .9s) cubic-bezier(.15, .8, .35, 1) forwards;
+            animation-delay: var(--bdel, 0s);
+        }
+        @keyframes fp-burst-fly {
+            0%   { transform: translate(0, 0) scale(1);    opacity: 0; }
+            8%   { opacity: 1; }
+            100% { transform: translate(var(--tx, 0), var(--ty, -120px)) scale(.25); opacity: 0; }
+        }
         .found-popup .fp-compass {
             font-size: 34px; color: rgba(226,190,110,.85);
             margin-bottom: 8px; text-shadow: 0 0 12px rgba(226,190,110,.5);
@@ -415,7 +438,8 @@ function refreshCollectionIfOpen() {
         .found-popup .fp-btn:hover { background: rgba(212,175,55,.18); }
         @media (prefers-reduced-motion: reduce) {
             .found-popup { animation: none; }
-            .found-popup .fp-sheen, .found-popup .fp-sparks i { animation: none; opacity: 0; }
+            .found-popup .fp-sheen, .found-popup .fp-sparks i,
+            .fp-burst i { animation: none; opacity: 0; }
         }
     `;
     const st = document.createElement('style');
@@ -426,10 +450,10 @@ function refreshCollectionIfOpen() {
 
 function showFoundPopup(type, id) {
     const sources = {
-        artifact:  { data: artifactsData,  label: 'Найден артефакт', tab: 'artifacts'  },
-        character: { data: charactersData, label: 'Новый персонаж',  tab: 'characters' },
-        city:      { data: citiesData,     label: 'Новый город',     tab: 'cities'     },
-        place:     { data: placesData,     label: 'Новое место',     tab: 'places'     }
+        artifact:  { data: artifactsData,  label: 'Найден артефакт' },
+        character: { data: charactersData, label: 'Новый персонаж'  },
+        city:      { data: citiesData,     label: 'Новый город'     },
+        place:     { data: placesData,     label: 'Новое место'     }
     };
     const cfg = sources[type];
     const card = cfg && cfg.data[id];
@@ -438,6 +462,7 @@ function showFoundPopup(type, id) {
     const overlay = document.createElement('div');
     overlay.className = 'found-overlay';
     overlay.innerHTML = `
+        <div class="fp-burst"></div>
         <div class="found-popup">
             <div class="fp-dashed"></div>
             <div class="fp-sheen"></div>
@@ -447,7 +472,7 @@ function showFoundPopup(type, id) {
             <h2 class="fp-title">${card.titleRu || card.nameRu || ''}</h2>
             <p class="fp-desc">${card.descRu || card.quoteRu || ''}</p>
             <div class="fp-marks"><span class="s">✦</span><span class="l">✦</span><span class="s">✦</span></div>
-            <button class="fp-btn" type="button">В коллекцию</button>
+            <button class="fp-btn" type="button">Продолжить</button>
         </div>`;
 
     /* искры — та же логика, что на рубашках карточек */
@@ -464,6 +489,22 @@ function showFoundPopup(type, id) {
         sparks.appendChild(p);
     }
 
+    /* залп: искры вылетают из-под таблички во все стороны */
+    const burst = overlay.querySelector('.fp-burst');
+    for (let i = 0; i < 26; i++) {
+        const p = document.createElement('i');
+        const angle = Math.random() * Math.PI * 2;          // случайный угол
+        const dist = 140 + Math.random() * 220;             // дальность разлёта
+        p.style.setProperty('--s', (2.5 + Math.random() * 4).toFixed(1) + 'px');
+        p.style.setProperty('--tx', (Math.cos(angle) * dist).toFixed(0) + 'px');
+        p.style.setProperty('--ty', (Math.sin(angle) * dist).toFixed(0) + 'px');
+        p.style.setProperty('--bd', (0.6 + Math.random() * 0.6).toFixed(2) + 's');
+        p.style.setProperty('--bdel', (Math.random() * 0.18).toFixed(2) + 's');
+        burst.appendChild(p);
+    }
+    /* убираем залп, когда он отыграл */
+    setTimeout(() => burst.remove(), 1600);
+
     function close() {
         overlay.remove();
         document.removeEventListener('keydown', onEsc);
@@ -474,20 +515,13 @@ function showFoundPopup(type, id) {
     overlay.addEventListener('click', function (e) {
         if (e.target === overlay) close();
     });
-    overlay.querySelector('.fp-btn').addEventListener('click', function () {
-        close();
-        /* открываем книжный оверлей на вкладке коллекции нужного типа */
-        showPage('collection-page');
-        const tabBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b =>
-            (b.getAttribute('onclick') || '').indexOf(cfg.tab) !== -1
-        );
-        switchTab(cfg.tab, tabBtn);
-    });
+    overlay.querySelector('.fp-btn').addEventListener('click', close);
     document.addEventListener('keydown', onEsc);
 
     document.body.style.overflow = 'hidden';
     document.body.appendChild(overlay);
 }
+
 
 // ==========================================
 // 7. КОЛЛЕКЦИЯ
