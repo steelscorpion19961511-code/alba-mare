@@ -140,9 +140,9 @@
             color: var(--accent-sea);
             border-bottom-color: var(--accent-sea);
         }
-        .footer-character {
+ .footer-character {
             position: absolute;
-            left: 3%;
+            left: 24px;
             bottom: calc(100% - 100px);
             width: 310px;
             pointer-events: none;
