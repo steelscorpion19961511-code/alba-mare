@@ -1061,6 +1061,31 @@ function toggleFontWeight() {
 // ==========================================
 const bookOverlay = document.getElementById('book-overlay');
 
+/* Серия и номер книги на левой странице-обложке оверлея */
+function updateBookLeftPage() {
+    const b = BOOKS[currentBook];
+    if (!b) return;
+    const title = document.getElementById('overlay-book-title');
+    if (!title || !title.parentElement) return;
+    const parent = title.parentElement;
+
+    let series = parent.querySelector('.left-series');
+    if (!series) {
+        series = document.createElement('div');
+        series.className = 'left-series';
+        parent.insertBefore(series, title);
+    }
+    series.textContent = 'Альба-Маре · свет, рождённый морем';
+
+    let num = parent.querySelector('.left-booknum');
+    if (!num) {
+        num = document.createElement('div');
+        num.className = 'left-booknum';
+        title.insertAdjacentElement('afterend', num);
+    }
+    num.textContent = 'Книга ' + (ROMAN[currentBook] || currentBook);
+}
+
 function showPage(pageId) {
     hideAllPages();
     const sec = document.getElementById(pageId);
@@ -1070,6 +1095,7 @@ function showPage(pageId) {
     document.querySelectorAll('.book-tab').forEach(t => t.classList.toggle('active', t.dataset.page === pageId));
     const b = BOOKS[currentBook];
     if (b) document.getElementById('overlay-book-title').textContent = b.titleRu;
+    updateBookLeftPage();
     if (pageId === 'toc-page') renderTOC();
     if (pageId === 'collection-page') renderCollection();
     if (pageId === 'books-page') renderBooksPage();
@@ -1138,6 +1164,7 @@ function renderTOC() {
         list.appendChild(item);
     });
 }
+
 
 // ==========================================
 // 11. ПАНЕЛЬ ИНСТРУМЕНТОВ: прячется при скролле вниз,
