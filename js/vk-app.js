@@ -1,6 +1,9 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 4.1 — меню убрано, все действия в верхней панели.
+   Версия 4.2 — карточки коллекции перекрашены под «морскую карту»,
+   убрано накопление слушателей скролла в оглавлении,
+   кеш страниц учитывает текущую главу и открытые карточки,
+   поддержка webkit-fullscreen.
    Модалки страниц — в стиле «морской карты», книги — крышками,
    как на сайте. Поддержка — разовый донат через VK Pay.
    ========================================================== */
@@ -63,8 +66,7 @@ style.textContent = `
 .vk-mode #site-header, .vk-mode .floating-controls, .vk-mode .site-footer { display: none !important; }
 
 .vk-mode::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar,
-.book-reading::-webkit-scrollbar, .book-right::-webkit-scrollbar,
-.book-reading .chapter-content::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.book-reading::-webkit-scrollbar, .book-right::-webkit-scrollbar { width: 0; height: 0; display: none; }
 html, body, .vk-mode, .book-reading, .book-right { scrollbar-width: none; -ms-overflow-style: none; }
 .vk-mode .book-reading { overflow-y: auto; overscroll-behavior: contain; }
 
@@ -108,9 +110,8 @@ color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: e
 }
 .dark-mode .vk-bar-title { color: #b8c6d4; }
 
-/* справа — навигация и инструменты */
-.vk-bar-nav { flex: 0 0 auto; display: flex; gap: 4px; }
-.vk-bar-tools { flex: 0 0 auto; display: flex; gap: 4px; }
+/* справа — навигация и инструменты (одинаковые кнопки, общий блок) */
+.vk-bar-nav, .vk-bar-tools { flex: 0 0 auto; display: flex; gap: 4px; }
 .vk-bar-nav button, .vk-bar-tools button {
 min-width: 32px; height: 32px; padding: 0 4px;
 border: 1px solid var(--border-color); border-radius: 6px;
@@ -138,7 +139,7 @@ background: rgba(10, 17, 24, 0.82); backdrop-filter: blur(4px); -webkit-backdrop
 display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
 }
 .vk-app-modal {
-position: relative; box-sizing: border-box; overflow: hidden;
+position: relative; box-sizing: border-box;
 width: min(560px, calc(100% - 40px)); height: min(88vh, 760px);
 background:
 radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
@@ -146,7 +147,7 @@ linear-gradient(160deg, #14324a, #0e2130);
 border: 6px double rgba(212,175,55,.55); border-radius: 10px;
 box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.45);
 padding: 26px 22px 18px;
-overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 animation: vk-page-turn .6s cubic-bezier(.3, .7, .3, 1);
 color: #e8dcc0;
 }
@@ -194,13 +195,56 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 .vk-toc-top { position: sticky; bottom: 0; float: right; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(212,175,55,.7); background: rgba(14,33,48,.9); color: #f0dfae; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); display: none; margin-top: 10px; }
 .vk-toc-top.show { display: block; }
 
-/* Коллекция */
-.vk-app-modal .cards-grid { gap: 12px; position: relative; z-index: 2; }
+/* Коллекция — вкладки */
 .vk-app-modal .collection-tabs { margin-bottom: 24px; border-bottom-color: rgba(212,175,55,.35); position: relative; z-index: 2; }
 .vk-app-modal .tab-btn { color: #a8b9c4; }
 .vk-app-modal .tab-btn:hover, .vk-app-modal .tab-btn.active { color: #f0dfae; }
 .vk-app-modal .tab-btn.active::after { background: rgba(212,175,55,.8); }
 .vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: #a8b9c4; position: relative; z-index: 2; }
+
+/* ==========================================================
+КАРТОЧКИ КОЛЛЕКЦИИ — стиль «морской карты».
+Перебиваем светлые стили cards.js внутри тёмной модалки.
+========================================================== */
+.vk-app-modal .cards-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+gap: 14px;
+position: relative; z-index: 2;
+}
+.vk-app-modal .card-item { background: transparent !important; box-shadow: none !important; }
+.vk-app-modal .card-frame {
+position: relative; overflow: hidden;
+border: 2px solid rgba(212,175,55,.4);
+border-radius: 8px;
+background: linear-gradient(160deg, #14324a, #0e2130);
+box-shadow: inset 0 0 22px rgba(0,0,0,.35);
+transition: border-color .25s, transform .25s, box-shadow .25s;
+}
+/* закрытая — «рубашка карты»: пунктир, глухой фон */
+.vk-app-modal .card-item.locked .card-frame { border-style: dashed; border-color: rgba(212,175,55,.3); }
+.vk-app-modal .card-item.locked .card-image { background-image: none !important; filter: grayscale(1); opacity: .25; }
+/* открытая — золотая рамка, подъём при наведении */
+.vk-app-modal .card-item.unlocked .card-frame { border-color: rgba(212,175,55,.75); }
+.vk-app-modal .card-item.unlocked:hover .card-frame {
+border-color: rgba(212,175,55,1);
+transform: translateY(-3px);
+box-shadow: inset 0 0 22px rgba(0,0,0,.35), 0 8px 20px rgba(0,0,0,.3);
+}
+.vk-app-modal .card-image { min-height: 170px; background-size: cover; background-position: center; background-color: #0e2130; }
+.vk-app-modal .card-caption { background: transparent !important; padding: 10px 12px 14px; text-align: center; }
+.vk-app-modal .card-name { font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: .5px; color: #f0dfae !important; }
+.vk-app-modal .card-item.locked .card-name { color: rgba(226,190,110,.55) !important; }
+.vk-app-modal .card-role { display: inline-block; margin-top: 4px; font-family: 'Montserrat', sans-serif; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: rgba(226,190,110,.7) !important; }
+.vk-app-modal .card-quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 13px; line-height: 1.45; margin-top: 6px; color: #a8b9c4 !important; }
+.vk-app-modal .card-item.locked .card-quote { color: rgba(168,185,196,.55) !important; }
+
+/* полный экран — крупнее */
+.vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.vk-fs .vk-app-modal .card-image { min-height: 240px; }
+.vk-fs .vk-app-modal .card-name { font-size: 22px; }
+.vk-fs .vk-app-modal .card-role { font-size: 12px; }
+.vk-fs .vk-app-modal .card-quote { font-size: 16px; line-height: 1.5; }
 
 /* Книги — те же крышки, что на сайте */
 .vk-app-modal .books-list { max-width: none; margin: 0 auto 20px; }
@@ -239,8 +283,8 @@ margin-bottom: 12px;
 @media (max-width: 640px) {
 .vk-app-modal { padding: 18px 14px 14px; height: calc(100dvh - 32px); }
 .vk-toc-list { grid-template-columns: 1fr; }
-.vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
-.vk-app-modal .card-image { min-height: 120px; }
+.vk-app-modal .cards-grid, .vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.vk-app-modal .card-image, .vk-fs .vk-app-modal .card-image { min-height: 120px; }
 .vk-modal-logo { height: 60px; }
 }
 
@@ -256,10 +300,6 @@ margin-bottom: 12px;
 .vk-fs .vk-toc-search { font-size: 16px; padding: 12px 14px; }
 .vk-fs .vk-app-modal .collection-tabs { margin-bottom: 32px; }
 .vk-fs .tab-btn { font-size: 20px; padding: 12px 26px; }
-.vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
-.vk-fs .card-name { font-size: 22px; }
-.vk-fs .card-role { font-size: 12px; }
-.vk-fs .card-quote { font-size: 16px; line-height: 1.5; }
 .vk-fs .vk-app-modal .books-list { max-width: none; }
 .vk-fs .vk-about { max-width: 900px; margin: 0 auto; }
 .vk-fs .vk-about p { font-size: 21px; line-height: 1.75; margin-bottom: 18px; }
@@ -420,7 +460,9 @@ function applyFsClass(on) {
     var fsBtn = document.getElementById('vk-fs-btn');
     if (fsBtn) fsBtn.textContent = on ? '⤢' : '⛶';
 }
-document.addEventListener('fullscreenchange', function () { clearTimeout(fsTimer); applyFsClass(!!document.fullscreenElement); });
+function onFsChange() { clearTimeout(fsTimer); applyFsClass(!!(document.fullscreenElement || document.webkitFullscreenElement)); }
+document.addEventListener('fullscreenchange', onFsChange);
+document.addEventListener('webkitfullscreenchange', onFsChange);
 function toggleFullscreen() {
     try {
         var el = document.documentElement;
@@ -430,8 +472,10 @@ function toggleFullscreen() {
             if (!req) { toast(VK_TEXT.fsFailToast); return; }
             var p = req.call(el);
             if (p && p.catch) p.catch(function () { toast(VK_TEXT.fsFailToast); });
+            /* запасной таймер: если событие fullscreenchange не придёт,
+               снимаем класс сами (Safari иногда молчит) */
             clearTimeout(fsTimer);
-            fsTimer = setTimeout(function () { if (!document.fullscreenElement && !document.webkitFullscreenElement) applyFsClass(false); }, 1500);
+            fsTimer = setTimeout(onFsChange, 1500);
         } else {
             var exit = document.exitFullscreen || document.webkitExitFullscreen;
             if (exit) exit.call(document);
@@ -541,7 +585,7 @@ function openContinue() {
 }
 
 /* ========================================================
-ДОНAT ЧЕРЕЗ VK PAY
+ДОНАТ ЧЕРЕЗ VK PAY
 ======================================================== */
 function sendDonate() {
     if (!hasBridge()) { toast(VK_TEXT.noBridgeToast); return; }
@@ -561,13 +605,21 @@ function sendDonate() {
 
 /* ========================================================
 СБОРКА СТРАНИЦ
+Кеш учитывает книгу, число прочитанных глав, текущую главу
+и число открытых карточек всех коллекций — иначе оглавление
+и коллекция могли показать устаревшее состояние.
 ======================================================== */
 var pageCache = {};
+function setCount(s) { return s && s.size ? s.size : 0; }
 function cacheKey(name) {
     var read = safe(function () { return readChapters; });
-    var size = read ? read.size : 0;
     var bk = safe(function () { return currentBook; }) || 1;
-    return name + ':' + bk + ':' + size;
+    var cur = currentChapterIndex();
+    var unlocks = setCount(safe(function () { return foundArtifacts; }))
+        + setCount(safe(function () { return unlockedCharacters; }))
+        + setCount(safe(function () { return unlockedCities; }))
+        + setCount(safe(function () { return unlockedPlaces; }));
+    return name + ':' + bk + ':' + setCount(read) + ':' + cur + ':' + unlocks;
 }
 function cached(name, builder) {
     var k = cacheKey(name);
@@ -689,6 +741,7 @@ function pageSupport() {
 books, about, support. Страницы меню больше нет.
 ======================================================== */
 var escHandler = null;
+var tocTopBtn = null;
 
 function renderPage(name) {
     if (!modal) return;
@@ -701,6 +754,12 @@ function renderPage(name) {
     if (name === 'support') body.innerHTML = pageSupport();
 
     if (name === 'toc') {
+        tocTopBtn = body.querySelector('#vk-toc-top');
+        if (tocTopBtn) {
+            tocTopBtn.addEventListener('click', function () {
+                modal.querySelector('.vk-app-modal').scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
         var search = body.querySelector('.vk-toc-search');
         if (search) {
             search.addEventListener('input', function () {
@@ -713,13 +772,19 @@ function renderPage(name) {
                 });
             });
         }
-        var top = body.querySelector('#vk-toc-top');
-        if (top) {
-            top.addEventListener('click', function () { modal.querySelector('.vk-app-modal').scrollTo({ top: 0, behavior: 'smooth' }); });
-            modal.querySelector('.vk-app-modal').addEventListener('scroll', function () { top.classList.toggle('show', this.scrollTop > 300); }, { passive: true });
-        }
+    } else {
+        tocTopBtn = null;
     }
     modal.querySelector('.vk-app-modal').scrollTop = 0;
+}
+
+/* Слушатель скролла вешается один раз на жизнь модалки,
+   а не на каждый renderPage — раньше они накапливались. */
+function bindModalScroll() {
+    var scroller = modal.querySelector('.vk-app-modal');
+    scroller.addEventListener('scroll', function () {
+        if (tocTopBtn) tocTopBtn.classList.toggle('show', scroller.scrollTop > 300);
+    }, { passive: true });
 }
 
 function openAppModal(page) {
@@ -734,6 +799,7 @@ function openAppModal(page) {
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
 
+    bindModalScroll();
     renderPage(page || 'toc');
     track('menu_open');
 
@@ -772,6 +838,7 @@ function closeAppModal() {
     if (!modal) return;
     modal.remove();
     modal = null;
+    tocTopBtn = null;
     document.body.style.overflow = '';
     if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
     setTimeout(restoreScroll, 30);
