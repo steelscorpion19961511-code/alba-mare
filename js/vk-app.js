@@ -1,10 +1,10 @@
-
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 5.4 — меню в виде раскрытой книги; карточки коллекции
-   в размер обложек книг, описание карточки — под ней.
-   Справа в панели — «Продолжить», «В избранное», инструменты.
-   В полноэкранном режиме справа — рекламный блок.
+   Версия 5.5 — меню в виде раскрытой книги; карточки коллекции
+   как на сайте: 4 в ряд, имя и описание вне рамки, закрытые —
+   тёмные с искрами. Справа в панели — «Продолжить»,
+   «В избранное», инструменты. В полноэкранном режиме справа —
+   рекламный блок.
    ========================================================== */
 
 (function () {
@@ -318,57 +318,95 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 .vk-toc-top.show { display: block; }
 .dark-mode .vk-toc-top { background: #12222e; border-color: var(--accent-sand); color: var(--accent-sand); }
 
-/* Коллекция — карточки в размер обложек книг, описание под карточкой */
+/* ==========================================================
+КОЛЛЕКЦИЯ — КАК НА САЙТЕ
+Узкая карточка: рамка только вокруг арта (с золотыми
+уголками у открытых, тёмная с искрами у закрытых),
+имя под рамкой, пунктирный разделитель, описание ниже.
+Сетка: ровно 4 карточки в ряд.
+========================================================== */
 .vk-app-modal .cards-grid {
-grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-gap: 18px; justify-items: center;
+grid-template-columns: repeat(4, 1fr);
+gap: 22px 14px;
+justify-items: center;
 }
 .vk-app-modal .card-item {
-width: 100%; max-width: 220px;
+width: 100%;
 display: flex; flex-direction: column;
+text-align: center;
 }
+/* рамка — только область арта */
 .vk-app-modal .card-frame {
-aspect-ratio: 3 / 4.4; width: 100%;
-display: flex; flex-direction: column;
-border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;
-background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
-box-shadow:
-inset 0 0 0 1px rgba(194, 154, 91, .25),
-inset 0 0 40px rgba(194, 154, 91, .06),
-0 12px 30px rgba(0, 0, 0, .15);
+position: relative; width: 100%;
+aspect-ratio: 3 / 4;
+border-radius: 8px; overflow: hidden;
+}
+.vk-app-modal .card-item.unlocked .card-frame {
+border: 1px solid rgba(194, 154, 91, .55);
+background: var(--bg-sand);
+box-shadow: 0 6px 16px rgba(0, 0, 0, .15);
 transition: transform .3s ease, box-shadow .3s ease;
 }
-.vk-app-modal .card-item:hover .card-frame {
-transform: translateY(-4px);
-box-shadow:
-inset 0 0 0 1px rgba(194, 154, 91, .35),
-inset 0 0 40px rgba(194, 154, 91, .09),
-0 18px 40px rgba(0, 0, 0, .22);
+.vk-app-modal .card-item.unlocked .card-frame:hover {
+transform: translateY(-3px);
+box-shadow: 0 10px 22px rgba(0, 0, 0, .22);
 }
 .vk-app-modal .card-image {
-flex: 1 1 auto; min-height: 0;
-margin: 10px 10px 0; border-radius: 4px;
+position: absolute; inset: 0;
 background-size: cover; background-position: center;
-box-shadow: inset 0 0 0 1px rgba(194, 154, 91, .2);
 }
-.vk-app-modal .card-caption {
-position: static; padding: 8px 10px 10px; text-align: center;
+/* золотые уголки по углам арта */
+.vk-app-modal .c-orn {
+position: absolute; width: 12px; height: 12px; z-index: 2;
+border: 0 solid rgba(212, 175, 55, .9);
 }
+.vk-app-modal .c-tl { top: 5px; left: 5px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.vk-app-modal .c-tr { top: 5px; right: 5px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.vk-app-modal .c-bl { bottom: 5px; left: 5px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.vk-app-modal .c-br { bottom: 5px; right: 5px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+/* закрытая карта — тёмная пластина с искрами */
+.vk-app-modal .card-item.locked .card-frame {
+background:
+radial-gradient(circle at 30% 25%, rgba(212, 175, 55, .12), transparent 55%),
+linear-gradient(160deg, #14324a, #0e2130);
+border: 1px solid rgba(212, 175, 55, .35);
+box-shadow: 0 6px 16px rgba(0, 0, 0, .2);
+}
+.vk-app-modal .card-item.locked .card-frame::before {
+content: ''; position: absolute; inset: 5px;
+border: 1px dashed rgba(212, 175, 55, .4); border-radius: 5px;
+pointer-events: none;
+}
+.vk-app-modal .card-item.locked .card-frame::after {
+content: '✦ ✦ ✦';
+position: absolute; inset: 0;
+display: flex; align-items: center; justify-content: center;
+font-size: 11px; letter-spacing: 5px; text-indent: 5px;
+color: rgba(226, 190, 110, .75);
+text-shadow: 0 0 8px rgba(226, 190, 110, .4);
+pointer-events: none;
+}
+/* имя вне рамки, разделитель, описание под ним */
 .vk-app-modal .card-name {
-font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: .5px;
+font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: .5px;
 color: var(--accent-sea);
+margin-top: 8px;
 }
 .dark-mode .vk-app-modal .card-name { color: var(--accent-sand); }
-.vk-app-modal .card-role {
-font-family: 'Montserrat', sans-serif; font-size: 10px;
-text-transform: uppercase; letter-spacing: 1.5px;
-color: var(--text-muted);
-}
-.vk-app-modal .card-quote {
-position: static;
-margin-top: 10px; text-align: center;
+.vk-app-modal .card-item.locked .card-name {
 font-family: 'Cormorant Garamond', serif; font-style: italic;
-font-size: 14px; line-height: 1.5; color: var(--text-muted);
+font-size: 12px; letter-spacing: 0; color: var(--text-muted);
+}
+.dark-mode .vk-app-modal .card-item.locked .card-name { color: #8aa0b5; }
+.vk-app-modal .card-rule {
+width: 72%; margin: 6px auto 5px;
+border-top: 1px dashed var(--border-color);
+}
+.dark-mode .vk-app-modal .card-rule { border-top-color: #2a3f4d; }
+.vk-app-modal .card-quote {
+font-family: 'Cormorant Garamond', serif; font-style: italic;
+font-size: 12.5px; line-height: 1.45;
+color: var(--text-muted);
 }
 .dark-mode .vk-app-modal .card-quote { color: #a0b2c6; }
 .vk-app-modal .collection-tabs { margin-bottom: 24px; }
@@ -439,8 +477,10 @@ flex: 1 1 auto; padding: 14px;
 border-radius: 0 0 10px 10px; box-shadow: none;
 }
 .vk-toc-list { grid-template-columns: 1fr; }
-.vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-.vk-app-modal .card-quote { font-size: 13px; }
+.vk-app-modal .cards-grid { grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+.vk-app-modal .card-name { font-size: 11px; }
+.vk-app-modal .card-rule { margin: 4px auto 3px; }
+.vk-app-modal .card-quote { font-size: 11px; }
 }
 
 /* Fullscreen */
@@ -460,11 +500,9 @@ border-radius: 0 0 10px 10px; box-shadow: none;
 .vk-fs .vk-toc-search { font-size: 16px; padding: 12px 14px; }
 .vk-fs .vk-app-modal .collection-tabs { margin-bottom: 32px; }
 .vk-fs .tab-btn { font-size: 20px; padding: 12px 26px; }
-.vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
-.vk-fs .vk-app-modal .card-item { max-width: 260px; }
-.vk-fs .vk-app-modal .card-name { font-size: 18px; }
-.vk-fs .vk-app-modal .card-role { font-size: 11px; }
-.vk-fs .vk-app-modal .card-quote { font-size: 16px; }
+.vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(4, 1fr); gap: 32px 20px; }
+.vk-fs .vk-app-modal .card-name { font-size: 17px; }
+.vk-fs .vk-app-modal .card-quote { font-size: 15px; line-height: 1.5; }
 .vk-fs .vk-app-modal .books-list { max-width: none; }
 .vk-fs .vk-about { max-width: 900px; margin: 0 auto; }
 .vk-fs .vk-about p { font-size: 21px; line-height: 1.75; margin-bottom: 18px; }
@@ -835,18 +873,20 @@ function buildToc() {
     });
 }
 
+/* Карточка как на сайте: рамка только вокруг арта,
+   имя и описание — вне рамки, разделитель пунктиром */
 function cardHtml(d, isOpen, cfg) {
     var name = d.nameRu !== undefined ? d.nameRu : d.titleRu;
-    var role = d.roleRu !== undefined ? d.roleRu : cfg.roleRu;
     var desc = d.quoteRu !== undefined ? d.quoteRu : d.descRu;
     var imgStyle = (isOpen && d.image) ? ' style="background-image:url(\'' + esc(d.image) + '\')"' : '';
     return '<div class="card-item ' + (isOpen ? 'unlocked' : 'locked') + '">' +
         '<div class="card-frame">' +
+        '<span class="c-orn c-tl"></span><span class="c-orn c-tr"></span>' +
+        '<span class="c-orn c-bl"></span><span class="c-orn c-br"></span>' +
         '<div class="card-image"' + imgStyle + '></div>' +
-        '<div class="card-caption">' +
-        '<div class="card-name">' + esc(isOpen ? name : '???') + '</div>' +
-        '<span class="card-role">' + esc(isOpen ? (role || '') : 'Неизвестно') + '</span>' +
-        '</div></div>' +
+        '</div>' +
+        '<div class="card-name">' + esc(isOpen ? name : 'Не открыто') + '</div>' +
+        '<div class="card-rule"></div>' +
         '<div class="card-quote">' + esc(isOpen ? (desc || '') : cfg.emptyRu) + '</div>' +
         '</div>';
 }
