@@ -1,8 +1,8 @@
+
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 5.3 — меню в виде раскрытой книги: левая страница —
-   оглавление меню (вкладки), правая — выбранная страница.
-   На телефоне книга складывается в одну страницу.
+   Версия 5.4 — меню в виде раскрытой книги; карточки коллекции
+   в размер обложек книг, описание карточки — под ней.
    Справа в панели — «Продолжить», «В избранное», инструменты.
    В полноэкранном режиме справа — рекламный блок.
    ========================================================== */
@@ -173,9 +173,6 @@ box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 8px 24px rgba(0,0,0,.4);
 
 /* ==========================================================
 МОДАЛКА «МЕНЮ» — РАСКРЫТАЯ КНИГА
-Левая страница — оглавление меню (вкладки с отточиями),
-правая — содержимое. Между ними корешок. На телефоне —
-одна страница с лентой вкладок сверху.
 ========================================================== */
 .vk-app-overlay {
 position: fixed; inset: 0; z-index: 5000;
@@ -321,8 +318,59 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 .vk-toc-top.show { display: block; }
 .dark-mode .vk-toc-top { background: #12222e; border-color: var(--accent-sand); color: var(--accent-sand); }
 
-/* Коллекция — стили сайта применяются как есть */
-.vk-app-modal .cards-grid { gap: 12px; }
+/* Коллекция — карточки в размер обложек книг, описание под карточкой */
+.vk-app-modal .cards-grid {
+grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+gap: 18px; justify-items: center;
+}
+.vk-app-modal .card-item {
+width: 100%; max-width: 220px;
+display: flex; flex-direction: column;
+}
+.vk-app-modal .card-frame {
+aspect-ratio: 3 / 4.4; width: 100%;
+display: flex; flex-direction: column;
+border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;
+background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+box-shadow:
+inset 0 0 0 1px rgba(194, 154, 91, .25),
+inset 0 0 40px rgba(194, 154, 91, .06),
+0 12px 30px rgba(0, 0, 0, .15);
+transition: transform .3s ease, box-shadow .3s ease;
+}
+.vk-app-modal .card-item:hover .card-frame {
+transform: translateY(-4px);
+box-shadow:
+inset 0 0 0 1px rgba(194, 154, 91, .35),
+inset 0 0 40px rgba(194, 154, 91, .09),
+0 18px 40px rgba(0, 0, 0, .22);
+}
+.vk-app-modal .card-image {
+flex: 1 1 auto; min-height: 0;
+margin: 10px 10px 0; border-radius: 4px;
+background-size: cover; background-position: center;
+box-shadow: inset 0 0 0 1px rgba(194, 154, 91, .2);
+}
+.vk-app-modal .card-caption {
+position: static; padding: 8px 10px 10px; text-align: center;
+}
+.vk-app-modal .card-name {
+font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: .5px;
+color: var(--accent-sea);
+}
+.dark-mode .vk-app-modal .card-name { color: var(--accent-sand); }
+.vk-app-modal .card-role {
+font-family: 'Montserrat', sans-serif; font-size: 10px;
+text-transform: uppercase; letter-spacing: 1.5px;
+color: var(--text-muted);
+}
+.vk-app-modal .card-quote {
+position: static;
+margin-top: 10px; text-align: center;
+font-family: 'Cormorant Garamond', serif; font-style: italic;
+font-size: 14px; line-height: 1.5; color: var(--text-muted);
+}
+.dark-mode .vk-app-modal .card-quote { color: #a0b2c6; }
 .vk-app-modal .collection-tabs { margin-bottom: 24px; }
 .vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
 
@@ -391,8 +439,8 @@ flex: 1 1 auto; padding: 14px;
 border-radius: 0 0 10px 10px; box-shadow: none;
 }
 .vk-toc-list { grid-template-columns: 1fr; }
-.vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
-.vk-app-modal .card-image { min-height: 120px; }
+.vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.vk-app-modal .card-quote { font-size: 13px; }
 }
 
 /* Fullscreen */
@@ -403,7 +451,6 @@ border-radius: 0 0 10px 10px; box-shadow: none;
 .vk-fs .vk-book-logo { height: 84px; }
 .vk-fs .vk-book-caption { font-size: 17px; margin-bottom: 30px; }
 .vk-fs .vk-book-tab { font-size: 23px; padding: 14px 16px; }
-.vk-fs .vk-app-tab { font-size: 18px; padding: 10px 20px; }
 .vk-fs .vk-page-title { font-size: 36px; margin-bottom: 8px; }
 .vk-fs .vk-page-sub { font-size: 19px; margin-bottom: 24px; }
 .vk-fs .vk-toc-list { gap: 12px 20px; }
@@ -413,10 +460,11 @@ border-radius: 0 0 10px 10px; box-shadow: none;
 .vk-fs .vk-toc-search { font-size: 16px; padding: 12px 14px; }
 .vk-fs .vk-app-modal .collection-tabs { margin-bottom: 32px; }
 .vk-fs .tab-btn { font-size: 20px; padding: 12px 26px; }
-.vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
-.vk-fs .card-name { font-size: 22px; }
-.vk-fs .card-role { font-size: 12px; }
-.vk-fs .card-quote { font-size: 16px; line-height: 1.5; }
+.vk-fs .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+.vk-fs .vk-app-modal .card-item { max-width: 260px; }
+.vk-fs .vk-app-modal .card-name { font-size: 18px; }
+.vk-fs .vk-app-modal .card-role { font-size: 11px; }
+.vk-fs .vk-app-modal .card-quote { font-size: 16px; }
 .vk-fs .vk-app-modal .books-list { max-width: none; }
 .vk-fs .vk-about { max-width: 900px; margin: 0 auto; }
 .vk-fs .vk-about p { font-size: 21px; line-height: 1.75; margin-bottom: 18px; }
@@ -792,12 +840,15 @@ function cardHtml(d, isOpen, cfg) {
     var role = d.roleRu !== undefined ? d.roleRu : cfg.roleRu;
     var desc = d.quoteRu !== undefined ? d.quoteRu : d.descRu;
     var imgStyle = (isOpen && d.image) ? ' style="background-image:url(\'' + esc(d.image) + '\')"' : '';
-    return '<div class="card-item ' + (isOpen ? 'unlocked' : 'locked') + '"><div class="card-frame">' +
-        '<div class="card-image"' + imgStyle + '></div><div class="card-caption">' +
+    return '<div class="card-item ' + (isOpen ? 'unlocked' : 'locked') + '">' +
+        '<div class="card-frame">' +
+        '<div class="card-image"' + imgStyle + '></div>' +
+        '<div class="card-caption">' +
         '<div class="card-name">' + esc(isOpen ? name : '???') + '</div>' +
         '<span class="card-role">' + esc(isOpen ? (role || '') : 'Неизвестно') + '</span>' +
+        '</div></div>' +
         '<div class="card-quote">' + esc(isOpen ? (desc || '') : cfg.emptyRu) + '</div>' +
-        '</div></div></div>';
+        '</div>';
 }
 
 function buildCardsFor(c) {
