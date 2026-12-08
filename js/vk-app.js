@@ -1,9 +1,9 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 5.0 — панель «Лоция»: одна кнопка открывает модалку
-   с вкладками (оглавление, коллекция, книги, автор, о проекте,
-   поддержка). Справа — «Продолжить», «В избранное», инструменты.
-   Стиль модалок — «морская карта», окно по центру экрана.
+   Версия 5.1 — кнопка «Меню» открывает модалку с вкладками
+   (оглавление, коллекция, книги, автор, о проекте, поддержка).
+   Справа — «Продолжить», «В избранное», инструменты чтения.
+   В полноэкранном режиме справа — рекламный блок.
    ========================================================== */
 
 (function () {
@@ -87,8 +87,8 @@ z-index: 4400; box-sizing: border-box;
 .vk-mode .vk-reader-bar { display: flex; }
 .vk-mode #progress-container { top: 0; z-index: 4401; }
 
-/* слева — «Лоция» */
-.vk-bar-lozia {
+/* слева — «Меню» */
+.vk-bar-menu-btn {
 display: flex; align-items: center; gap: 7px;
 height: 32px; padding: 0 14px;
 border: 1.5px solid rgba(212,175,55,.7); border-radius: 8px;
@@ -98,8 +98,8 @@ letter-spacing: 1px; cursor: pointer; white-space: nowrap;
 box-shadow: 0 2px 8px rgba(0,0,0,.15);
 transition: transform .2s, box-shadow .2s;
 }
-.vk-bar-lozia:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
-.vk-bar-lozia .lz-icon { color: rgba(226,190,110,.9); }
+.vk-bar-menu-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.vk-bar-menu-btn .lz-icon { color: rgba(226,190,110,.9); }
 
 /* центр — прогресс */
 .vk-bar-title {
@@ -126,12 +126,50 @@ font-size: 14px; cursor: pointer; transition: all .2s;
 
 @media (max-width: 580px) {
 .vk-bar-title { font-size: 11px; }
-.vk-bar-lozia { padding: 0 10px; font-size: 12px; }
+.vk-bar-menu-btn { padding: 0 10px; font-size: 12px; }
 .vk-bar-actions button, .vk-bar-tools button { min-width: 28px; padding: 0 3px; font-size: 12px; }
 }
 
+/* --- Рекламный блок в полноэкранном режиме (справа) --- */
+.vk-fs-ad-rail {
+display: none;
+position: fixed; top: 46px; right: 0; bottom: 0;
+width: 240px; box-sizing: border-box;
+padding: 14px 12px;
+z-index: 400;
+overflow-y: auto; scrollbar-width: none;
+}
+.vk-fs-ad-rail::-webkit-scrollbar { display: none; }
+.vk-fs .vk-fs-ad-rail { display: block; }
+.vk-fs .book-reading { margin-right: 250px; }
+
+.vk-ad-card {
+position: relative;
+background:
+radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
+linear-gradient(160deg, #14324a, #0e2130);
+border: 6px double rgba(212,175,55,.55); border-radius: 10px;
+box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.2);
+padding: 16px 14px; text-align: center; color: #e8dcc0;
+}
+.vk-ad-card .vk-ad-tag {
+font-family: 'Montserrat', sans-serif; font-size: 9px;
+letter-spacing: 2px; text-transform: uppercase;
+color: rgba(226,190,110,.6); margin-bottom: 10px;
+}
+.vk-ad-card .vk-ad-slot {
+font-family: 'Cormorant Garamond', serif; font-style: italic;
+font-size: 14px; line-height: 1.5; color: #a8b9c4;
+min-height: 200px; display: flex; align-items: center; justify-content: center;
+}
+.dark-mode .vk-ad-card { box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4); }
+@media (max-width: 1100px) {
+.vk-fs .vk-fs-ad-rail { display: none; }
+.vk-fs .book-reading { margin-right: 0; }
+}
+
 /* ==========================================================
-МОДАЛКА «ЛОЦИЯ» — СТИЛЬ «МОРСКАЯ КАРТА», ОКНО ПО ЦЕНТРУ
+МОДАЛКА «МЕНЮ» — СТИЛЬ «МОРСКАЯ КАРТА», ОКНО ПО ЦЕНТРУ
 ========================================================== */
 .vk-app-overlay {
 position: fixed; inset: 0; z-index: 5000;
@@ -174,7 +212,7 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 }
 .vk-modal-close:hover { transform: scale(1.1); background: #9c3320; }
 
-/* Вкладки Лоции — липкие сверху */
+/* Вкладки меню — липкие сверху */
 .vk-app-tabs {
 position: sticky; top: 0; z-index: 5;
 display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
@@ -259,8 +297,16 @@ margin-bottom: 12px;
 
 @media (max-width: 640px) {
 .vk-app-modal { padding: 12px 14px 14px; height: calc(100dvh - 32px); }
-.vk-app-tabs { padding: 6px 42px 8px; gap: 5px; }
-.vk-app-tab { font-size: 14px; padding: 7px 10px; }
+.vk-app-tabs {
+padding: 6px 42px 8px;
+gap: 5px;
+flex-wrap: nowrap;
+justify-content: flex-start;
+overflow-x: auto;
+scrollbar-width: none;
+}
+.vk-app-tabs::-webkit-scrollbar { display: none; }
+.vk-app-tab { font-size: 14px; padding: 7px 10px; flex: 0 0 auto; }
 .vk-toc-list { grid-template-columns: 1fr; }
 .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
 .vk-app-modal .card-image { min-height: 120px; }
@@ -355,13 +401,13 @@ updateThemeColor();
 
 /* ========================================================
 ВЕРХНЯЯ ПАНЕЛЬ
-Слева — «Лоция». Справа — «Продолжить», «В избранное»,
+Слева — «Меню». Справа — «Продолжить», «В избранное»,
 инструменты чтения.
 ======================================================== */
 var bar = document.createElement('div');
 bar.className = 'vk-reader-bar';
 bar.innerHTML =
-'<button type="button" class="vk-bar-lozia" data-vkact="locia" title="Лоция — карты, коллекция и сведения о плавании"><span class="lz-icon">✦</span>Лоция</button>' +
+'<button type="button" class="vk-bar-menu-btn" data-vkact="menu" title="Меню — оглавление, коллекция, книги и сведения о проекте"><span class="lz-icon">☰</span>Меню</button>' +
 '<span class="vk-bar-title">Альба-Маре</span>' +
 '<span class="vk-bar-actions">' +
 '<button type="button" data-vkact="continue" id="vk-continue-btn" title="Читать с начала">▶</button>' +
@@ -375,6 +421,20 @@ bar.innerHTML =
 '<button type="button" data-vkact="fullscreen" id="vk-fs-btn" title="Полный экран">⛶</button>' +
 '</span>';
 document.body.appendChild(bar);
+
+/* Рекламный блок справа (виден только в полноэкранном режиме) */
+(function mountAdRail() {
+    var rail = document.createElement('aside');
+    rail.className = 'vk-fs-ad-rail';
+    rail.innerHTML =
+        '<div class="vk-ad-card">' +
+        '<div class="vk-ad-tag">Реклама</div>' +
+        '<div class="vk-ad-slot" id="vk-ad-slot">' +
+        'Здесь появится реклама ВКонтакте, когда блок подключён.' +
+        '</div>' +
+        '</div>';
+    document.body.appendChild(rail);
+})();
 
 var readerScroller = document.querySelector('.book-reading');
 
@@ -472,7 +532,7 @@ bar.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-vkact]');
     if (!btn) return;
     var act = btn.dataset.vkact;
-    if (act === 'locia') { openAppModal('toc'); return; }
+    if (act === 'menu') { openAppModal('toc'); return; }
     if (act === 'continue') { openContinue(); return; }
     if (act === 'fav') {
         if (hasBridge()) { vkBridge.send('VKWebAppAddToFavorites'); toast(VK_TEXT.fromFavToast); }
@@ -548,9 +608,9 @@ function openContinue() {
 }
 
 /* ========================================================
-КОНТАКТ ПОВЕРХ ЛОЦИИ
+КОНТАКТ ПОВЕРХ МЕНЮ
 Открывает контакт-модалку из footer.js, на время прячет
-Лоцию под неё и возвращает обратно после закрытия контакта.
+меню под неё и возвращает обратно после закрытия контакта.
 ======================================================== */
 function visibleOverlays(exceptEl) {
     return Array.prototype.filter.call(document.querySelectorAll('[class*="overlay"], [class*="modal"]'), function (el) {
@@ -558,7 +618,7 @@ function visibleOverlays(exceptEl) {
         return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
     });
 }
-function openContactUnderLocia() {
+function openContactUnderMenu() {
     if (!modal) return;
     var ours = modal;
     ours.style.zIndex = 4450;
@@ -573,7 +633,7 @@ function openContactUnderLocia() {
 }
 
 /* ========================================================
-ДОНAT ЧЕРЕЗ VK PAY
+ДОНАТ ЧЕРЕЗ VK PAY
 ======================================================== */
 function sendDonate() {
     if (!hasBridge()) { toast(VK_TEXT.noBridgeToast); return; }
@@ -609,7 +669,7 @@ function cached(name, builder) {
     return html;
 }
 
-var LOCIA_TABS = [
+var MENU_TABS = [
 { page: 'toc',        label: '📖 Оглавление' },
 { page: 'collection', label: '🏆 Коллекция'  },
 { page: 'books',      label: '📚 Книги'      },
@@ -725,7 +785,7 @@ function pageSupport() {
 }
 
 /* ========================================================
-МОДАЛКА «ЛОЦИЯ»
+МОДАЛКА «МЕНЮ»
 Вкладки сверху, страницы переключаются без закрытия.
 Окно отцентрировано flex-ом с margin:auto.
 ======================================================== */
@@ -734,7 +794,7 @@ var currentPage = 'toc';
 
 function tabsHtml(active) {
     return '<div class="vk-app-tabs">' +
-        LOCIA_TABS.map(function (t) {
+        MENU_TABS.map(function (t) {
             return '<button type="button" class="vk-app-tab' + (t.page === active ? ' active' : '') + '" data-vkpage="' + t.page + '">' + t.label + '</button>';
         }).join('') +
         '</div>';
@@ -749,7 +809,7 @@ function renderPage(name) {
         t.classList.toggle('active', t.dataset.vkpage === name);
     });
 
-    if (name === 'contact') { openContactUnderLocia(); return; }
+    if (name === 'contact') { openContactUnderMenu(); return; }
     if (name === 'toc') body.innerHTML = buildToc();
     if (name === 'collection') body.innerHTML = buildCollection();
     if (name === 'books') body.innerHTML = buildBooks();
