@@ -1,7 +1,8 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 4.0 — меню убрано, все действия в верхней панели.
-   Модалки страниц — в стиле «морской карты».
+   Версия 4.1 — меню убрано, все действия в верхней панели.
+   Модалки страниц — в стиле «морской карты», книги — крышками,
+   как на сайте. Поддержка — разовый донат через VK Pay.
    ========================================================== */
 
 (function () {
@@ -38,7 +39,8 @@ booksEmpty: 'Список книг пока недоступен.',
 onboarding: 'Листать — свайпом или стрелками.',
 fromFavToast: 'Добавлено в избранное',
 noBridgeToast: 'Недоступно в этом клиенте',
-fsFailToast: 'Полный экран недоступен в этом клиенте'
+fsFailToast: 'Полный экран недоступен в этом клиенте',
+donateThanks: 'Спасибо за поддержку!'
 };
 
 if (hasBridge()) safe(function () { vkBridge.send('VKWebAppInit'); });
@@ -84,6 +86,7 @@ z-index: 4400; box-sizing: border-box;
 .vk-mode .vk-reader-bar { display: flex; }
 .vk-mode #progress-container { top: 0; z-index: 4401; }
 
+/* слева — бывшие пункты меню */
 .vk-bar-actions { flex: 0 0 auto; display: flex; gap: 4px; }
 .vk-bar-actions button {
 min-width: 32px; height: 32px; padding: 0 6px;
@@ -97,6 +100,7 @@ font-size: 14px; cursor: pointer; transition: all .2s;
 .vk-bar-actions button.vk-continue { color: var(--accent-sea); font-weight: 600; }
 .dark-mode .vk-bar-actions button.vk-continue { color: var(--accent-sand); }
 
+/* центр — прогресс */
 .vk-bar-title {
 flex: 1; min-width: 0; text-align: center;
 font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 600;
@@ -104,6 +108,7 @@ color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: e
 }
 .dark-mode .vk-bar-title { color: #b8c6d4; }
 
+/* справа — навигация и инструменты */
 .vk-bar-nav { flex: 0 0 auto; display: flex; gap: 4px; }
 .vk-bar-tools { flex: 0 0 auto; display: flex; gap: 4px; }
 .vk-bar-nav button, .vk-bar-tools button {
@@ -169,7 +174,7 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 .vk-modal-close:hover { transform: scale(1.1); background: #9c3320; }
 
 .vk-modal-logo { display: block; height: 76px; width: auto; max-width: 80%; margin: 2px auto 4px; object-fit: contain; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
-.vk-modal-caption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: rgba(226,190,110,.75); text-align: center; margin-bottom: 16px; }
+.vk-modal-caption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: rgba(226,190,110,.75); text-align: center; margin-bottom: 16px; position: relative; z-index: 2; }
 
 .vk-page-title { font-family: 'Cinzel', serif; font-size: 26px; color: #f0dfae; text-align: center; margin: 2px 0 4px; position: relative; z-index: 2; }
 .vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: #a8b9c4; text-align: center; margin-bottom: 16px; position: relative; z-index: 2; }
@@ -195,26 +200,35 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 .vk-app-modal .tab-btn { color: #a8b9c4; }
 .vk-app-modal .tab-btn:hover, .vk-app-modal .tab-btn.active { color: #f0dfae; }
 .vk-app-modal .tab-btn.active::after { background: rgba(212,175,55,.8); }
-.vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: #a8b9c4; }
+.vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: #a8b9c4; position: relative; z-index: 2; }
 
-/* Книги */
-.vk-books-list { max-width: 420px; margin: 0 auto; position: relative; z-index: 2; }
-.vk-book-row { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 12px 14px; margin-bottom: 10px; border: 1px solid rgba(212,175,55,.35); border-radius: 8px; background: rgba(20,50,74,.55); cursor: pointer; text-align: left; transition: all .25s; }
-.vk-book-row:hover { border-color: rgba(212,175,55,.75); transform: translateY(-2px); }
-.vk-book-row.vk-current { border-color: rgba(212,175,55,.8); box-shadow: 0 0 0 1px rgba(212,175,55,.5) inset; }
-.vk-book-num { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; color: rgba(226,190,110,.9); min-width: 26px; text-align: center; }
-.vk-book-name { font-family: 'Cinzel', serif; font-size: 17px; color: #f0dfae; }
+/* Книги — те же крышки, что на сайте */
+.vk-app-modal .books-list { max-width: none; margin: 0 auto 20px; }
+.vk-app-modal .book-cover-card.open { background: rgba(252, 250, 245, .96); }
+.dark-mode .vk-app-modal .book-cover-card.open { background: #1a2f3a; }
 
-/* О проекте и поддержка */
+/* Поддержка */
+.vk-support-box { position: relative; z-index: 2; text-align: center; padding: 10px 0 4px; }
+.vk-support-btn {
+font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600;
+padding: 12px 34px; border-radius: 8px; cursor: pointer;
+border: 1.5px solid rgba(212,175,55,.7); color: #f0dfae;
+background: rgba(212,175,55,.1); transition: all .25s;
+margin-bottom: 12px;
+}
+.vk-support-btn:hover { background: rgba(212,175,55,.22); }
+.vk-support-btn:disabled { opacity: .5; cursor: default; }
+
+/* О проекте */
 .vk-about { position: relative; z-index: 2; }
 .vk-about p { font-family: 'Cormorant Garamond', serif; font-size: 16px; line-height: 1.7; color: #e8dcc0; margin: 0 0 12px; }
 .vk-about-lead { font-style: italic; font-size: 18px; color: #f0dfae; }
 .vk-about details { margin-bottom: 12px; }
 .vk-about summary { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; color: rgba(226,190,110,.9); cursor: pointer; padding: 6px 0; }
-.vk-support-placeholder { padding: 14px 0 6px; text-align: center; }
 
 /* Toast & Spinner */
 .vk-toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg-paper); border: 2px solid var(--accent-sea); padding: 12px 20px; border-radius: 8px; z-index: 6000; font-family: 'Montserrat', sans-serif; font-size: 14px; color: var(--text-main); box-shadow: 0 6px 24px rgba(0,0,0,.3); animation: fadeIn .25s ease; }
+.dark-mode .vk-toast { background: #112233; border-color: var(--accent-sand); color: #b8c6d4; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .vk-loading { position: fixed; inset: 0; z-index: 5500; display: flex; align-items: center; justify-content: center; background: rgba(11, 26, 38, 0.25); pointer-events: none; opacity: 0; transition: opacity .15s; }
@@ -246,10 +260,7 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 .vk-fs .card-name { font-size: 22px; }
 .vk-fs .card-role { font-size: 12px; }
 .vk-fs .card-quote { font-size: 16px; line-height: 1.5; }
-.vk-fs .vk-books-list { max-width: 560px; }
-.vk-fs .vk-book-row { padding: 16px 20px; }
-.vk-fs .vk-book-num { font-size: 26px; }
-.vk-fs .vk-book-name { font-size: 22px; }
+.vk-fs .vk-app-modal .books-list { max-width: none; }
 .vk-fs .vk-about { max-width: 900px; margin: 0 auto; }
 .vk-fs .vk-about p { font-size: 21px; line-height: 1.75; margin-bottom: 18px; }
 .vk-fs .vk-about-lead { font-size: 24px; }
@@ -266,8 +277,6 @@ document.head.appendChild(style);
 /* ========================================================
 ДАННЫЕ ЧИТАЛКИ
 ======================================================== */
-var VK_FALLBACK = { chapters: [], books: [{ title: 'Август Фьорд', sub: 'Книга 1' }] };
-
 function getChapters() {
     var list = safe(function () { return bookChapters; });
     if (Array.isArray(list) && list.length) return list;
@@ -276,7 +285,7 @@ function getChapters() {
         var title = el.querySelector('.toc-title');
         out.push({ title: title ? title.textContent.trim() : ('Глава ' + (i + 1)), el: el });
     });
-    return out.length ? out : VK_FALLBACK.chapters.slice();
+    return out;
 }
 
 function getCheckpoint() {
@@ -302,18 +311,6 @@ function collectionConfig() {
     return out;
 }
 
-function getBooks() {
-    var b = safe(function () { return BOOKS; });
-    if (b && b[1]) {
-        var out = [];
-        [1, 2, 3].forEach(function (n) {
-            if (b[n]) out.push({ n: n, title: b[n].titleRu, sub: 'Книга ' + n, current: safe(function () { return currentBook; }) === n });
-        });
-        return out;
-    }
-    return VK_FALLBACK.books.slice();
-}
-
 function currentChapterIndex() { return safe(function () { return currentChapter; }) || 0; }
 
 /* ========================================================
@@ -334,14 +331,14 @@ function toggleTheme() { applyTheme(!isDark()); }
 updateThemeColor();
 
 /* ========================================================
-ВЕРХНЯЯ ПАНЕЛЬ (BAR)
+ВЕРХНЯЯ ПАНЕЛЬ
 Слева — бывшие пункты меню, справа — навигация и инструменты.
 ======================================================== */
 var bar = document.createElement('div');
 bar.className = 'vk-reader-bar';
 bar.innerHTML =
 '<span class="vk-bar-actions">' +
-'<button type="button" data-vkact="continue" id="vk-continue-btn" title="Продолжить чтение">▶</button>' +
+'<button type="button" data-vkact="continue" id="vk-continue-btn" title="Читать с начала">▶</button>' +
 '<button type="button" data-vkact="contact" title="Написать автору">✉️</button>' +
 '<button type="button" data-vkact="about" title="О проекте">🌐</button>' +
 '<button type="button" data-vkact="support" title="Поддержать проект">💳</button>' +
@@ -378,7 +375,7 @@ function updateBarTitle() {
 
     bar.querySelector('.vk-bar-title').textContent = t;
 
-    /* подпись на кнопке «Продолжить»: номер главы или «с начала» */
+    /* подсказка на кнопке «Продолжить»: номер главы или «с начала» */
     var cont = document.getElementById('vk-continue-btn');
     if (cont) {
         var cp = getCheckpoint();
@@ -464,8 +461,8 @@ bar.addEventListener('click', function (e) {
     var act = btn.dataset.vkact;
     if (act === 'continue') { openContinue(); return; }
     if (act === 'contact') {
-        if (window.openContactModal) { safe(function () { window.openContactModal(); }); }
-        else toast('Недоступно в этом клиенте');
+        if (window.openContactModal) safe(function () { window.openContactModal(); });
+        else toast(VK_TEXT.noBridgeToast);
         return;
     }
     if (act === 'about') { openAppModal('about'); return; }
@@ -505,18 +502,13 @@ bar.addEventListener('click', function (e) {
 
 /* ========================================================
 КЛАВИАТУРА
+Esc в модалке обрабатывает собственный escHandler,
+здесь — только прокрутка стрелками и пробелом.
 ======================================================== */
 var modal = null;
 
-function visibleOverlays(exceptEl) {
-    return Array.prototype.filter.call(document.querySelectorAll('[class*="overlay"], [class*="modal"]'), function (el) {
-        if (exceptEl && el === exceptEl) return false;
-        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
-    });
-}
-
 document.addEventListener('keydown', function (ev) {
-    if (modal) return; // модалка сама слушает Esc
+    if (modal) return;
     var t = ev.target;
     if (t && t.closest && t.closest('button, input, textarea, select, a')) return;
     if (!readerScroller) return;
@@ -547,17 +539,24 @@ function openBook(n) {
 function openContinue() {
     var ch = getCheckpoint(); if (ch < 0) ch = 0; openChapter(ch);
 }
-function openContactUnderMenu() {
-    if (!modal) return;
-    var ours = modal;
-    ours.style.zIndex = 4450;
-    var before = visibleOverlays(ours);
-    if (window.openContactModal) window.openContactModal();
-    var t = setInterval(function () {
-        var now = visibleOverlays(ours);
-        var contactStillOpen = now.some(function (el) { return before.indexOf(el) === -1; });
-        if (!contactStillOpen) { clearInterval(t); if (ours.isConnected) ours.style.zIndex = ''; }
-    }, 250);
+
+/* ========================================================
+ДОНAT ЧЕРЕЗ VK PAY
+======================================================== */
+function sendDonate() {
+    if (!hasBridge()) { toast(VK_TEXT.noBridgeToast); return; }
+    safe(function () {
+        vkBridge.send('VKWebAppShowOrderBox', {
+            type: 'item',
+            item: 'sale_item_id_1' // ← замените на реальный ID товара из настроек приложения (например, 'donate_100')
+        })
+        .then(function (data) {
+            if (data && data.success) toast(VK_TEXT.donateThanks);
+        })
+        .catch(function (e) {
+            console.log('Ошибка оплаты', e);
+        });
+    });
 }
 
 /* ========================================================
@@ -631,14 +630,32 @@ function buildCollection() {
 
 function buildBooks() {
     return cached('books', function () {
-        var books = getBooks();
-        var rows = books.map(function (b) {
-            return '<button type="button" class="vk-book-row' + (b.current ? ' vk-current' : '') + '" data-book="' + b.n + '">' +
-                '<span class="vk-book-num">' + b.n + '</span><span><span class="vk-book-name">' + esc(b.title) + '</span>' +
-                (b.sub ? '<br><span class="vk-book-sub" style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-size:14px;color:#a8b9c4;">' + esc(b.sub) + '</span>' : '') +
-                '</span></button>';
-        }).join('');
-        return '<h3 class="vk-page-title">Книги цикла</h3><div class="vk-page-sub">' + VK_TEXT.caption + '</div><div class="vk-books-list">' + (rows || '<p class="vk-note">' + VK_TEXT.booksEmpty + '</p>') + '</div>';
+        var b = safe(function () { return BOOKS; });
+        var roman = safe(function () { return ROMAN; }) || { 1: 'I', 2: 'II', 3: 'III' };
+        var curBook = safe(function () { return currentBook; }) || 1;
+        var html = '';
+        [1, 2, 3].forEach(function (n) {
+            var book = b && b[n];
+            if (!book) return;
+            var started = n === curBook || parseInt(lsGet(book.progressKey) || '0', 10) > 0;
+            if (started) {
+                html += '<button type="button" class="book-cover-card open" data-book="' + n + '">' +
+                    '<span class="bc-corner"></span>' +
+                    '<span class="bc-num">' + (roman[n] || n) + '</span>' +
+                    '<span class="bc-title">' + esc(book.titleRu) + '</span>' +
+                    '<span class="bc-orn">✦ ✦ ✦</span>' +
+                    '</button>';
+            } else {
+                html += '<button type="button" class="book-cover-card locked" data-book="' + n + '">' +
+                    '<span class="bc-dashed"></span>' +
+                    '<span class="bc-mark">✦</span>' +
+                    '<span class="bc-title">' + esc(book.titleRu) + '</span>' +
+                    '<span class="bc-brand">АЛЬБА-МАРЕ</span>' +
+                    '</button>';
+            }
+        });
+        if (!html) return '<h3 class="vk-page-title">Книги цикла</h3><div class="vk-page-sub">' + VK_TEXT.caption + '</div><p class="vk-note">' + VK_TEXT.booksEmpty + '</p>';
+        return '<h3 class="vk-page-title">Книги цикла</h3><div class="vk-page-sub">' + VK_TEXT.caption + '</div><div class="books-list">' + html + '</div>';
     });
 }
 
@@ -655,7 +672,14 @@ function pageAbout() {
 
 function pageSupport() {
     return cached('support', function () {
-        return '<h3 class="vk-page-title">Поддержать проект</h3><div class="vk-page-sub">' + VK_TEXT.caption + '</div><div class="vk-support-placeholder"><p class="vk-note">' + VK_TEXT.supportPlaceholder + '</p></div>';
+        var canDonate = hasBridge();
+        return '<h3 class="vk-page-title">Поддержать проект</h3><div class="vk-page-sub">' + VK_TEXT.caption + '</div>' +
+            '<div class="vk-support-box">' +
+            (canDonate
+                ? '<button type="button" class="vk-support-btn" data-donate="1">Поддержать разово</button>' +
+                  '<p class="vk-note">Поддержка проходит через ВКонтакте — окно оплаты откроется прямо в приложении.</p>'
+                : '<p class="vk-note">' + VK_TEXT.supportPlaceholder + '</p>') +
+            '</div>';
     });
 }
 
@@ -711,6 +735,7 @@ function openAppModal(page) {
     document.body.style.overflow = 'hidden';
 
     renderPage(page || 'toc');
+    track('menu_open');
 
     modal.addEventListener('click', function (e) {
         var tab = e.target.closest('[data-vktab]');
@@ -719,6 +744,9 @@ function openAppModal(page) {
             modal.querySelectorAll('.tab-content').forEach(function (c) { c.classList.toggle('active', c.dataset.tabcontent === tab.dataset.vktab); });
             return;
         }
+
+        var don = e.target.closest('[data-donate]');
+        if (don) { sendDonate(); return; }
 
         var ch = e.target.closest('[data-ch]');
         if (ch) {
