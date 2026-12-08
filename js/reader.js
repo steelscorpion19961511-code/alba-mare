@@ -1,7 +1,9 @@
 /* ==========================================================
    Альба-Маре — читалка (reader.js)
    Книги, главы, inline-карточки, коллекция, оверлей разделов,
-   модалка «С возвращением», окно находки «Морская карта».
+   окно находки «Морская карта», баннер «Глава прочитана»,
+   оглавление-маршрут, крышки книг, модалка «С возвращением»,
+   заставка загрузки главы.
    Функции объявлены глобально — их вызывают onclick в разметке
    и vk-app.js (currentBook, bookChapters, renderChapter и т. д.).
    ========================================================== */
@@ -14,6 +16,7 @@ const BOOKS = {
     2: { listFile: 'chapters/book2/list.json',  progressKey: 'alba-mare-progress-2', titleRu: 'Восточный ветер' },
     3: { listFile: 'chapters/book3/list.json',  progressKey: 'alba-mare-progress-3', titleRu: 'Там, где рождается холод' }
 };
+const ROMAN = { 1: 'I', 2: 'II', 3: 'III' };
 
 let currentBook = parseInt(localStorage.getItem('alba-mare-current-book') || '1');
 if (!(currentBook in BOOKS)) currentBook = 1;
@@ -109,7 +112,7 @@ async function loadChapterList(startChapter = 0) {
             <p style="text-align:center; padding: 40px 0; font-family: 'Montserrat', sans-serif; font-size: 16px; color: var(--text-muted);">
                 Эта книга ещё в работе.
             </p>
-            
+
         `;
         document.getElementById('book-progress-top').innerText = '';
         document.getElementById('chapter-progress-top').innerText = '';
@@ -137,6 +140,8 @@ async function renderChapter() {
         <h1>${bookTitle}</h1>
         <h2>${chapterTitle}</h2>
     `;
+
+    showChapterSplash();
 
     try {
         const response = await fetch(chapterPath);
@@ -234,8 +239,12 @@ async function renderChapter() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setTimeout(updateProgressBar, 100);
 
+        // Заставка гаснет: минимум 450 мс, чтобы не мигала на быстрой сети
+        setTimeout(hideChapterSplash, 450);
+
     } catch (error) {
         console.error('Ошибка загрузки главы:', error);
+        hideChapterSplash();
         document.getElementById('reader-text').innerHTML += `<p style="text-align:center; color: red;">Не удалось загрузить текст главы. Проверьте файл ${chapterPath}</p>`;
     }
 }
@@ -326,7 +335,6 @@ function refreshCollectionIfOpen() {
 // Показывает найденную карточку поверх страницы.
 // При появлении из-под таблички разово выстреливают искры.
 // Анимации am-sheen и am-rise берутся из стилей cards.js.
-// Старый тост showUnlockToast удалён.
 // ==========================================
 (function injectFoundPopupCss() {
     if (document.getElementById('alba-mare-found-popup-css')) return;
@@ -448,6 +456,39 @@ function refreshCollectionIfOpen() {
     document.head.appendChild(st);
 })();
 
+/* Разовый залп искр из-под таблички (общий для окна находки и модалки) */
+function spawnBurst(container) {
+    if (!container) return;
+    for (let i = 0; i < 26; i++) {
+        const p = document.createElement('i');
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 140 + Math.random() * 220;
+        p.style.setProperty('--s', (2.5 + Math.random() * 4).toFixed(1) + 'px');
+        p.style.setProperty('--tx', (Math.cos(angle) * dist).toFixed(0) + 'px');
+        p.style.setProperty('--ty', (Math.sin(angle) * dist).toFixed(0) + 'px');
+        p.style.setProperty('--bd', (0.6 + Math.random() * 0.6).toFixed(2) + 's');
+        p.style.setProperty('--bdel', (Math.random() * 0.18).toFixed(2) + 's');
+        container.appendChild(p);
+    }
+    setTimeout(() => container.remove(), 1600);
+}
+
+/* Внутренние искры рубашки (общие) */
+function spawnAmbientSparks(container, count) {
+    if (!container) return;
+    for (let i = 0; i < (count || 8); i++) {
+        const p = document.createElement('i');
+        const size = (2 + Math.random() * 4).toFixed(1);
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = (4 + Math.random() * 88).toFixed(1) + '%';
+        p.style.setProperty('--d', (8 + Math.random() * 8).toFixed(1) + 's');
+        p.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
+        p.style.setProperty('--x', (Math.random() * 28 - 14).toFixed(0) + 'px');
+        container.appendChild(p);
+    }
+}
+
 function showFoundPopup(type, id) {
     const sources = {
         artifact:  { data: artifactsData,  label: 'Найден артефакт' },
@@ -475,35 +516,8 @@ function showFoundPopup(type, id) {
             <button class="fp-btn" type="button">Продолжить</button>
         </div>`;
 
-    /* искры — та же логика, что на рубашках карточек */
-    const sparks = overlay.querySelector('.fp-sparks');
-    for (let i = 0; i < 8; i++) {
-        const p = document.createElement('i');
-        const size = (2 + Math.random() * 4).toFixed(1);
-        p.style.width = size + 'px';
-        p.style.height = size + 'px';
-        p.style.left = (4 + Math.random() * 88).toFixed(1) + '%';
-        p.style.setProperty('--d', (8 + Math.random() * 8).toFixed(1) + 's');
-        p.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
-        p.style.setProperty('--x', (Math.random() * 28 - 14).toFixed(0) + 'px');
-        sparks.appendChild(p);
-    }
-
-    /* залп: искры вылетают из-под таблички во все стороны */
-    const burst = overlay.querySelector('.fp-burst');
-    for (let i = 0; i < 26; i++) {
-        const p = document.createElement('i');
-        const angle = Math.random() * Math.PI * 2;          // случайный угол
-        const dist = 140 + Math.random() * 220;             // дальность разлёта
-        p.style.setProperty('--s', (2.5 + Math.random() * 4).toFixed(1) + 'px');
-        p.style.setProperty('--tx', (Math.cos(angle) * dist).toFixed(0) + 'px');
-        p.style.setProperty('--ty', (Math.sin(angle) * dist).toFixed(0) + 'px');
-        p.style.setProperty('--bd', (0.6 + Math.random() * 0.6).toFixed(2) + 's');
-        p.style.setProperty('--bdel', (Math.random() * 0.18).toFixed(2) + 's');
-        burst.appendChild(p);
-    }
-    /* убираем залп, когда он отыграл */
-    setTimeout(() => burst.remove(), 1600);
+    spawnAmbientSparks(overlay.querySelector('.fp-sparks'), 8);
+    spawnBurst(overlay.querySelector('.fp-burst'));
 
     function close() {
         overlay.remove();
@@ -522,6 +536,345 @@ function showFoundPopup(type, id) {
     document.body.appendChild(overlay);
 }
 
+// ==========================================
+// 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ
+// Баннер, заставка, маршрут, крышки книг, кнопки (вариант 3).
+// ==========================================================
+(function injectReaderUiCss() {
+    if (document.getElementById('alba-mare-reader-ui-css')) return;
+    const css = `
+        /* --- БАННЕР «ГЛАВА ПРОЧИТАНА» --- */
+        .chapter-banner {
+            position: fixed; left: 50%; bottom: 26px; z-index: 5500;
+            transform: translateX(-50%);
+            width: 320px; max-width: calc(100vw - 32px);
+            padding: 20px 22px 16px; text-align: center;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
+                linear-gradient(160deg, #14324a, #0e2130);
+            border: 6px double rgba(212,175,55,.55);
+            border-radius: 10px;
+            box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.35);
+            color: #e8dcc0;
+            opacity: 0; pointer-events: none;
+        }
+        .chapter-banner .cb-t {
+            font-family: 'Cinzel', serif; font-size: 16px; color: #f0dfae;
+            letter-spacing: 1px; position: relative; z-index: 2;
+        }
+        .chapter-banner .cb-sub {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 13px; font-style: italic; color: #a8b9c4; margin-top: 4px;
+            position: relative; z-index: 2;
+        }
+        .chapter-banner .cb-marks {
+            margin-top: 8px; font-size: 11px; letter-spacing: 6px; text-indent: 6px;
+            color: rgba(226,190,110,.85); position: relative; z-index: 2;
+        }
+        .chapter-banner.show {
+            animation: banner-cycle 4s cubic-bezier(.2, 1.2, .4, 1) forwards;
+        }
+        @keyframes banner-cycle {
+            0%   { transform: translateX(-50%) translateY(120%) scale(.92); opacity: 0; }
+            12%  { transform: translateX(-50%) translateY(0) scale(1);      opacity: 1; }
+            85%  { transform: translateX(-50%) translateY(0) scale(1);      opacity: 1; }
+            100% { transform: translateX(-50%) translateY(40%) scale(.96);  opacity: 0; }
+        }
+
+        /* --- ОГЛАВЛЕНИЕ КАК МАРШРУТ --- */
+        .book-overlay-right .toc-list {
+            display: flex !important;
+            flex-direction: column;
+            gap: 2px;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .toc-route { position: relative; }
+        .toc-route::before {
+            content: ''; position: absolute; left: 21px; top: 26px; bottom: 26px;
+            border-left: 2px dashed rgba(212,175,55,.5);
+        }
+        .route-item {
+            display: flex; align-items: center; gap: 14px;
+            padding: 8px 10px; cursor: pointer; border-radius: 8px;
+            font-family: 'Montserrat', sans-serif; font-size: 13px; transition: background .2s;
+            position: relative;
+        }
+        .route-item:hover { background: rgba(212,175,55,.08); }
+        .route-dot {
+            width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; position: relative; z-index: 1;
+            background: var(--bg-paper); border: 2px solid var(--border-color);
+            color: var(--text-muted); box-sizing: border-box;
+        }
+        .route-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px; font-weight: 700; min-width: 20px; text-align: center;
+        }
+        .route-name { color: var(--text-main); flex: 1; min-width: 0; }
+        .route-flag { margin-left: auto; font-size: 13px; opacity: 0; color: var(--support-gold); }
+        /* пройденные главы: золотая точка и звёздочка справа */
+        .route-item.done .route-dot { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
+        .route-item.done .route-num { color: var(--support-gold); }
+        .route-item.done .route-name { color: var(--text-muted); }
+        .route-item.done .route-flag { opacity: 1; }
+        /* текущая глава: песочная точка с золотым кольцом и пульсом */
+        .route-item.current .route-dot {
+            border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0;
+            animation: route-pulse 2.2s ease-in-out infinite;
+        }
+        .route-item.current .route-num { color: var(--support-gold); }
+        .route-item.current .route-name { font-weight: 600; color: var(--accent-sea); }
+        @keyframes route-pulse {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(212,175,55,.18); }
+            50%      { box-shadow: 0 0 0 9px rgba(212,175,55,.07); }
+        }
+        .dark-mode .route-dot { background: #1a2f3a; border-color: #2a3f4d; }
+        .dark-mode .route-item.done .route-dot,
+        .dark-mode .route-item.current .route-dot { background: rgba(212,175,55,.14); }
+        .dark-mode .route-item.current .route-name { color: var(--accent-sand); }
+        .dark-mode .route-item:hover { background: rgba(212,175,55,.06); }
+
+        /* --- КРЫШКИ КНИГ (вкладка «Книги») --- */
+        .books-list { display: flex; flex-direction: column; gap: 16px; max-width: 420px; margin: 0 auto 30px; }
+        .book-cover-card {
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 8px; text-align: center;
+            width: 100%; height: 150px;
+            border-radius: 10px; cursor: pointer; padding: 16px 12px; box-sizing: border-box;
+            font-family: inherit; background: none;
+            transition: transform .3s, box-shadow .3s, filter .3s;
+        }
+        .book-cover-card:hover { transform: translateY(-3px); }
+        /* начатая/читаемая книга — открытая обложка */
+        .book-cover-card.open {
+            background: var(--bg-paper);
+            border: 2px solid var(--support-gold);
+            box-shadow: 0 6px 16px rgba(0,0,0,.15), 0 0 18px rgba(212,175,55,.15);
+        }
+        .book-cover-card.open::before {
+            content: ''; position: absolute; inset: 6px;
+            border: 1px solid rgba(212,175,55,.45); border-radius: 6px; pointer-events: none;
+        }
+        .book-cover-card.open .bc-num {
+            font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 700;
+            color: var(--support-gold); line-height: 1; position: relative; z-index: 2;
+        }
+        .book-cover-card.open .bc-title {
+            font-family: 'Cinzel', serif; font-size: 15px; color: var(--accent-sea);
+            letter-spacing: .5px; position: relative; z-index: 2;
+        }
+        .book-cover-card.open .bc-orn {
+            color: var(--support-gold); font-size: 11px; letter-spacing: 5px;
+            text-indent: 5px; position: relative; z-index: 2;
+        }
+        .book-cover-card.open .bc-corner {
+            position: absolute; top: 6px; left: 6px; width: 20px; height: 20px;
+            border-top: 2px solid var(--support-gold); border-left: 2px solid var(--support-gold);
+            border-top-left-radius: 10px;
+        }
+        .book-cover-card.open .bc-corner::after {
+            content: '✦'; position: absolute; top: 4px; left: 4px; font-size: 8px; color: var(--support-gold);
+        }
+        /* неначатая книга — закрытая рубашка */
+        .book-cover-card.locked {
+            background:
+                radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
+                linear-gradient(160deg, #14324a, #0e2130);
+            border: 6px double rgba(212,175,55,.55);
+            box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.2);
+        }
+        .book-cover-card.locked .bc-dashed {
+            position: absolute; inset: 9px;
+            border: 1px dashed rgba(212,175,55,.4); border-radius: 5px; pointer-events: none;
+        }
+        .book-cover-card.locked .bc-mark {
+            font-size: 22px; color: rgba(226,190,110,.85); position: relative; z-index: 2;
+            text-shadow: 0 0 10px rgba(226,190,110,.45);
+        }
+        .book-cover-card.locked .bc-title {
+            font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 1px;
+            color: rgba(226,190,110,.75); position: relative; z-index: 2;
+        }
+        .book-cover-card.locked .bc-brand {
+            font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2.5px;
+            color: rgba(226,190,110,.55); position: absolute; bottom: 12px; left: 0; right: 0; z-index: 2;
+        }
+        .dark-mode .book-cover-card.open { background: #1a2f3a; }
+        .dark-mode .book-cover-card.open .bc-title { color: var(--accent-sand); }
+
+        /* --- ЗАСТАВКА ЗАГРУЗКИ ГЛАВЫ (компас Б «Светило») --- */
+        .chapter-splash-overlay {
+            position: fixed; inset: 0; z-index: 5900;
+            background: rgba(10, 17, 24, .82);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            animation: fp-fade .2s ease;
+        }
+        .cs-card {
+            position: relative; overflow: hidden;
+            width: 320px; max-width: calc(100vw - 32px);
+            padding: 36px 20px; text-align: center;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
+                linear-gradient(160deg, #14324a, #0e2130);
+            border: 6px double rgba(212,175,55,.55);
+            border-radius: 10px;
+            box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.35);
+            display: flex; flex-direction: column; align-items: center; gap: 14px;
+        }
+        .cs-card .fp-sparks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        .cs-card .fp-sparks i {
+            position: absolute; bottom: -8%; border-radius: 50%; opacity: 0;
+            background: radial-gradient(circle, #ffe9a8 0%, #f7d070 55%, rgba(247,208,112,0) 100%);
+            animation: am-rise var(--d, 12s) linear infinite;
+            animation-delay: var(--dl, 0s);
+        }
+        .splash-compass-b {
+            position: relative; width: 80px; height: 80px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .splash-compass-b .star {
+            font-size: 34px; color: rgba(226,190,110,.95);
+            text-shadow: 0 0 16px rgba(226,190,110,.7);
+            animation: star-sway 4s ease-in-out infinite; position: relative; z-index: 2;
+        }
+        @keyframes star-sway {
+            0%, 100% { transform: scale(1);    text-shadow: 0 0 10px rgba(226,190,110,.5); }
+            50%      { transform: scale(1.12); text-shadow: 0 0 22px rgba(226,190,110,.85); }
+        }
+        .splash-compass-b .rays { position: absolute; inset: 0; animation: comp-spin 14s linear infinite; }
+        .splash-compass-b .rays i {
+            position: absolute; left: 50%; top: 50%;
+            width: 2px; height: 12px;
+            transform-origin: 50% 0;
+            transform: rotate(var(--a)) translateY(26px);
+            background: linear-gradient(180deg, rgba(212,175,55,.7), rgba(212,175,55,0));
+            border-radius: 2px;
+        }
+        @keyframes comp-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+        .splash-label {
+            font-family: 'Cormorant Garamond', serif; font-style: italic;
+            font-size: 15px; color: #a8b9c4; position: relative; z-index: 2;
+        }
+
+        /* --- КНОПКИ ПАНЕЛИ: вариант 3 «знамя снизу» --- */
+        .floating-controls .tool-btn { position: relative; }
+        .floating-controls .tool-btn.active { color: var(--accent-sea); }
+        .floating-controls .tool-btn.active::after {
+            content: ''; position: absolute; bottom: 3px; left: 20%; right: 20%;
+            height: 3px; border-radius: 2px; background: var(--support-gold);
+            box-shadow: 0 0 8px rgba(212,175,55,.5);
+        }
+        .floating-controls .fc-fonts button.active {
+            border-color: var(--support-gold);
+            color: var(--accent-sea); position: relative;
+        }
+        .floating-controls .fc-fonts button.active::after {
+            content: ''; position: absolute; bottom: 3px; left: 22%; right: 22%;
+            height: 2px; border-radius: 2px; background: var(--support-gold);
+        }
+        .dark-mode .floating-controls .tool-btn.active { color: var(--accent-sand); }
+        .dark-mode .floating-controls .fc-fonts button.active { color: var(--accent-sand); }
+
+        /* --- МОДАЛКА «С ВОЗВРАЩЕНИЕМ» — морская карта с залпом --- */
+        .am-resume-overlay {
+            position: fixed; inset: 0; z-index: 6000;
+            background: rgba(10, 17, 24, .78);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center;
+            padding: 20px;
+            animation: fp-fade .25s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .chapter-banner.show { animation: none; opacity: 0; }
+            .chapter-splash-overlay .splash-compass-b .star,
+            .chapter-splash-overlay .splash-compass-b .rays,
+            .route-item.current .route-dot { animation: none; }
+        }
+    `;
+    const st = document.createElement('style');
+    st.id = 'alba-mare-reader-ui-css';
+    st.textContent = css;
+    document.head.appendChild(st);
+})();
+
+// ==========================================
+// 6в. ЗАСТАВКА ЗАГРУЗКИ ГЛАВЫ
+// ==========================================
+function showChapterSplash() {
+    if (document.getElementById('chapter-splash')) return;
+    const sp = document.createElement('div');
+    sp.id = 'chapter-splash';
+    sp.className = 'chapter-splash-overlay';
+    sp.innerHTML = `
+        <div class="cs-card">
+            <div class="fp-sparks"></div>
+            <div class="splash-compass-b"><div class="rays"></div><div class="star">✦</div></div>
+            <div class="splash-label">Компас указывает путь…</div>
+        </div>`;
+    /* лучи светила */
+    const rays = sp.querySelector('.rays');
+    for (let i = 0; i < 8; i++) {
+        const r = document.createElement('i');
+        r.style.setProperty('--a', (i * 45) + 'deg');
+        rays.appendChild(r);
+    }
+    /* поднимающиеся искры */
+    spawnAmbientSparks(sp.querySelector('.fp-sparks'), 9);
+    document.body.appendChild(sp);
+}
+
+function hideChapterSplash() {
+    document.getElementById('chapter-splash')?.remove();
+}
+
+// ==========================================
+// 6г. БАННЕР «ГЛАВА ПРОЧИТАНА»
+// Показывается один раз на главу — когда дочитали до конца.
+// ==========================================
+(function initChapterBanner() {
+    function mount() {
+        if (document.getElementById('chapter-banner')) return;
+        const b = document.createElement('div');
+        b.id = 'chapter-banner';
+        b.className = 'chapter-banner';
+        b.innerHTML = `
+            <div class="fp-dashed"></div>
+            <div class="fp-sheen"></div>
+            <div class="cb-t"></div>
+            <div class="cb-sub">Море запомнит ваш путь</div>
+            <div class="cb-marks">✦ ✦ ✦</div>`;
+        document.body.appendChild(b);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount);
+    } else mount();
+})();
+
+function maybeShowChapterBanner() {
+    if (document.hidden) return;
+    const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
+    if (!nearBottom) return;
+    const key = 'alba-mare-banner-' + currentBook;
+    const shown = loadSet(key);
+    if (shown.has(currentChapter)) return;
+    shown.add(currentChapter);
+    saveSet(key, shown);
+
+    const b = document.getElementById('chapter-banner');
+    if (!b) return;
+    b.querySelector('.cb-t').textContent = `Глава ${currentChapter + 1} прочитана`;
+    b.classList.remove('show');
+    void b.offsetWidth;
+    b.classList.add('show');
+}
+window.addEventListener('scroll', maybeShowChapterBanner, { passive: true });
 
 // ==========================================
 // 7. КОЛЛЕКЦИЯ
@@ -645,18 +998,23 @@ function updateProgressBar() {
 window.addEventListener('scroll', updateProgressBar);
 
 // ==========================================
-// 9. ЖИРНОСТЬ ШРИФТА
+// 9. ЖИРНОСТЬ ШРИФТА И КНОПКИ ПАНЕЛИ
+// Активное состояние — золотое «знамя» снизу (вариант 3).
 // ==========================================
 function applyFontSettings() {
     const reader = document.getElementById('reader-text');
     if (!reader) return;
     reader.style.fontSize = readerFontSize + 'px';
     reader.style.fontWeight = readerBold ? '700' : '400';
+
     const btn = document.getElementById('font-weight-btn');
-    if (btn) {
-        btn.style.background = readerBold ? 'var(--accent-sea)' : '';
-        btn.style.color = readerBold ? 'white' : '';
-    }
+    if (btn) btn.classList.toggle('active', readerBold);
+
+    // активный размер шрифта: та кнопка, на которой написан текущий размер
+    document.querySelectorAll('.fc-fonts button').forEach(b => {
+        const label = (b.textContent || '').trim();
+        b.classList.toggle('active', label.indexOf(String(readerFontSize)) !== -1);
+    });
 }
 
 function toggleFontWeight() {
@@ -693,6 +1051,36 @@ function hideAllPages() {
 }
 
 function renderBooksPage() {
+    const list = document.querySelector('#books-page .books-list');
+    if (list) {
+        /* крышки книг: начатая — открытая обложка, остальное — рубашка */
+        let html = '';
+        [1, 2, 3].forEach(n => {
+            const b = BOOKS[n];
+            if (!b) return;
+            const started = n === currentBook || parseInt(localStorage.getItem(b.progressKey) || '0') > 0;
+            if (started) {
+                html += `
+                    <button type="button" class="book-cover-card open" onclick="switchBook(${n})">
+                        <span class="bc-corner"></span>
+                        <span class="bc-num">${ROMAN[n]}</span>
+                        <span class="bc-title">${b.titleRu}</span>
+                        <span class="bc-orn">✦ ✦ ✦</span>
+                    </button>`;
+            } else {
+                html += `
+                    <button type="button" class="book-cover-card locked" onclick="switchBook(${n})">
+                        <span class="bc-dashed"></span>
+                        <span class="bc-mark">✦</span>
+                        <span class="bc-title">${b.titleRu}</span>
+                        <span class="bc-brand">АЛЬБА-МАРЕ</span>
+                    </button>`;
+            }
+        });
+        list.innerHTML = html;
+        return;
+    }
+    /* запасной вариант: если разметка списка не нашлась — прежнее поведение */
     document.querySelectorAll('#books-page .book-switcher-btn').forEach(btn => {
         btn.classList.toggle('active', parseInt(btn.dataset.book) === currentBook);
     });
@@ -702,18 +1090,18 @@ function renderTOC() {
     const list = document.getElementById('toc-list');
     if (!list) return;
     list.innerHTML = '';
+    list.classList.add('toc-route');
     bookChapters.forEach((chapter, index) => {
         const isCurrent = index === currentChapter;
         const isRead = readChapters.has(index);
-        const book = BOOKS[currentBook];
-        const savedChapter = localStorage.getItem(book.progressKey);
-        const isCheckpoint = (savedChapter !== null && parseInt(savedChapter) === index) || isCurrent;
+        const cleanTitle = String(chapter.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
         const item = document.createElement('div');
-        item.className = `toc-item ${isCurrent ? 'active' : ''} ${isRead ? 'read' : ''}`;
+        item.className = `route-item ${isRead ? 'done' : ''} ${isCurrent ? 'current' : ''}`;
         item.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
-        const rawTitle = chapter.title;
-        const cleanTitle = rawTitle.replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
-        item.innerHTML = `<div class="toc-item-left"><span class="toc-number">${index + 1}.</span><span class="toc-title">${cleanTitle}</span></div><div class="toc-item-right">${isCheckpoint ? '<span class="toc-icon" title="Вы остановились здесь">⭐</span>' : ''}<span class="toc-check">✓</span></div>`;
+        item.innerHTML = `
+            <span class="route-dot"><span class="route-num">${index + 1}</span></span>
+            <span class="route-name">${cleanTitle}</span>
+            <span class="route-flag">✦</span>`;
         list.appendChild(item);
     });
 }
@@ -739,47 +1127,57 @@ function renderTOC() {
 
 // ==========================================
 // 12. МОДАЛКА «С ВОЗВРАЩЕНИЕМ»
-// Разметка вставляется скриптом, поэтому в
-// reader.html её нет. Одна кнопка: «Продолжить».
+// Морская карта с залпом искр. Разметка вставляется скриптом,
+// поэтому в reader.html её нет. Одна кнопка: «Продолжить».
 // ==========================================
 (function () {
 function initResumeModal() {
 document.body.insertAdjacentHTML('beforeend', `
-<div class="modal-overlay" id="resume-modal" onclick="closeResumeModal(event)">
-<div class="modal-content" onclick="event.stopPropagation()">
-<span class="close-modal" onclick="closeResumeModal(event)">&times;</span>
-<h3>С возвращением!</h3>
-<p id="resume-text">Продолжить чтение?</p>
-<div style="display: flex; justify-content: center;">
-<button class="btn" onclick="resumeReading()">Продолжить</button>
-</div>
-</div>
+<div class="am-resume-overlay" id="resume-modal" onclick="closeResumeModal(event)">
+    <div class="found-popup" onclick="event.stopPropagation()">
+        <div class="fp-dashed"></div>
+        <div class="fp-sheen"></div>
+        <div class="fp-sparks"></div>
+        <div class="fp-marks"><span class="s">✦</span><span class="l">✦</span><span class="s">✦</span></div>
+        <h3 class="fp-title">С возвращением!</h3>
+        <p class="fp-desc" id="resume-text">Продолжить чтение?</p>
+        <button class="fp-btn" type="button" onclick="resumeReading()">Продолжить</button>
+    </div>
 </div>
 `);
 
 window.showResumeModal = function (chapterIndex) {
-const modal = document.getElementById('resume-modal');
-const text = document.getElementById('resume-text');
-const rawTitle = bookChapters[chapterIndex] ? bookChapters[chapterIndex].title : '';
-const cleanTitle = String(rawTitle || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '').trim();
-text.innerHTML = `Вы остановились: <strong>Глава ${chapterIndex + 1}.</strong>` +
-(cleanTitle ? ` <em>${cleanTitle}</em>` : '') +
-'. Продолжить чтение?';
-modal.style.display = 'flex';
-modal.dataset.chapter = chapterIndex;
+    const modal = document.getElementById('resume-modal');
+    const text = document.getElementById('resume-text');
+    const rawTitle = bookChapters[chapterIndex] ? bookChapters[chapterIndex].title : '';
+    const cleanTitle = String(rawTitle || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '').trim();
+    text.innerHTML = `Вы остановились: <strong>Глава ${chapterIndex + 1}.</strong>` +
+        (cleanTitle ? ` <em>${cleanTitle}</em>` : '') +
+        '. Продолжить чтение?';
+    modal.dataset.chapter = chapterIndex;
+    /* внутренние искры рубашки */
+    spawnAmbientSparks(modal.querySelector('.fp-sparks'), 7);
+    modal.style.display = 'flex';
+    /* залп из-под таблички при каждом показе */
+    const oldBurst = modal.querySelector('.fp-burst');
+    if (oldBurst) oldBurst.remove();
+    const burst = document.createElement('div');
+    burst.className = 'fp-burst';
+    modal.appendChild(burst);
+    spawnBurst(burst);
 };
 
 window.closeResumeModal = function (event) {
-if (!event || event.target.id === 'resume-modal' || event.target.classList.contains('close-modal')) {
-document.getElementById('resume-modal').style.display = 'none';
-}
+    if (!event || event.target.id === 'resume-modal') {
+        document.getElementById('resume-modal').style.display = 'none';
+    }
 };
 
 window.resumeReading = function () {
-const modal = document.getElementById('resume-modal');
-currentChapter = parseInt(modal.dataset.chapter);
-modal.style.display = 'none';
-renderChapter();
+    const modal = document.getElementById('resume-modal');
+    currentChapter = parseInt(modal.dataset.chapter);
+    modal.style.display = 'none';
+    renderChapter();
 };
 }
 
