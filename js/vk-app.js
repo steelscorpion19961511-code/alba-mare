@@ -1,12 +1,14 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.1 — меню как книжный оверлей сайта: вкладки-
-   закладки поверх книги (только текст), левая страница-
-   обложка (серия, название книги, номер, Август), правая —
-   контент. Оглавление — змейкой плитками, без прокрутки.
-   Вкладки «О проекте» и «Автор» удалены. Кнопки «Продолжить»
-   нет; звезда избранного — слева, красная.
-   В полноэкранном режиме справа — рекламный блок.
+   Версия 6.2 — меню как книжный оверлей сайта: вкладки-
+   закладки (только текст) выровнены над правой страницей,
+   левая страница-обложка (серия, название книги, номер,
+   Август), правая — контент. Оглавление — змейкой плитками;
+   раскладка пересчитывается после первой отрисовки (Resize-
+   Observer), поэтому первый показ всегда правильный.
+   Читалка центрирована, в полноэкранном режиме — в свободной
+   от рекламной планки области. Вкладки «О проекте» и «Автор»
+   удалены. Звезда избранного — слева, красная.
    ========================================================== */
 
 (function () {
@@ -58,9 +60,8 @@ function updateThemeColor() {
 /* ========================================================
 СТИЛИ
 Большую часть вида меню дают стили сайта (reader.css) и
-reader.js/cards.js: book-overlay-book, book-left, book-spine,
-book-overlay-right, book-tab, book-cover-card, card-item.
-Здесь — посадка меню в мини-приложение и плитки оглавления.
+reader.js/cards.js. Здесь — посадка меню в мини-приложение
+и плитки оглавления.
 ======================================================== */
 var style = document.createElement('style');
 style.textContent = `
@@ -140,7 +141,10 @@ font-size: 14px; cursor: pointer; transition: all .2s;
 .vk-bar-tools button { min-width: 28px; padding: 0 3px; font-size: 12px; }
 }
 
-/* --- Рекламный блок в полноэкранном режиме (справа) --- */
+/* --- Рекламный блок в полноэкранном режиме (справа) ---
+   Место под планку резервируется полем контейнера, а лист
+   читалки центрируется margin:auto в оставшейся области —
+   так он не уезжает вправо к планке. */
 .vk-fs-ad-rail {
 display: none;
 position: fixed; top: 46px; right: 0; bottom: 0;
@@ -151,7 +155,7 @@ overflow-y: auto; scrollbar-width: none;
 }
 .vk-fs-ad-rail::-webkit-scrollbar { display: none; }
 .vk-fs .vk-fs-ad-rail { display: block; }
-.vk-fs .book-reading { margin-right: 250px; }
+.vk-fs .vk-mode { padding-right: 250px; }
 
 .vk-ad-card {
 background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
@@ -178,7 +182,7 @@ box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 8px 24px rgba(0,0,0,.4);
 .dark-mode .vk-ad-card .vk-ad-slot { color: #a0b2c6; }
 @media (max-width: 1100px) {
 .vk-fs .vk-fs-ad-rail { display: none; }
-.vk-fs .book-reading { margin-right: 0; }
+.vk-fs .vk-mode { padding-right: 0; }
 }
 
 /* ==========================================================
@@ -215,12 +219,15 @@ scrollbar-width: none; -ms-overflow-style: none;
 width: 0; height: 0; display: none;
 }
 
-/* вкладки-закладки: только текст, лента прокручивается на узких экранах */
+/* вкладки-закладки: сдвинуты над правой страницей книги
+   (левая страница занимает 30% ширины книги + корешок 14px,
+   центр правой страницы = 65% ширины книги + 7px) */
 .vk-app-tabsbar {
 display: flex; gap: 10px; justify-content: center;
 position: relative; z-index: 3;
 max-width: calc(100vw - 32px);
 overflow-x: auto; scrollbar-width: none;
+transform: translateX(calc(min(1240px, 96vw) * .15 + 7px));
 }
 .vk-app-tabsbar::-webkit-scrollbar { display: none; }
 .vk-app-tabsbar .book-tab { flex: 0 0 auto; }
@@ -234,7 +241,7 @@ overflow-x: auto; scrollbar-width: none;
 ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ, БЕЗ ПРОКРУТКИ
 Плитки фиксированной ширины, ряды собирает JS по фактической
 ширине страницы; каждый нечётный ряд идёт в обратном
-направлении: 1–6 слева направо, следующий — справа налево.
+направлении. Первая раскладка корректируется ResizeObserver.
 ========================================================== */
 .vk-ch-board { display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .vk-ch-row { display: flex; gap: 10px; justify-content: center; }
@@ -311,7 +318,8 @@ margin-bottom: 12px;
 /* --- Мобильная версия: та же книга, компактнее --- */
 @media (max-width: 760px) {
 .vk-app-inner { padding: 10px; }
-.vk-app-tabsbar { gap: 6px; max-width: calc(100vw - 20px); }
+/* книга складывается в столбик — сдвиг вкладок не нужен */
+.vk-app-tabsbar { transform: none; gap: 6px; max-width: calc(100vw - 20px); }
 .vk-app-tabsbar .book-tab { font-size: 11px; padding: 7px 12px 9px; margin-top: 8px; }
 .vk-app-tabsbar .book-tab.active { margin-top: 0; padding-top: 10px; }
 .book-overlay-book { height: calc(100dvh - 104px); min-height: 0; }
@@ -581,11 +589,10 @@ document.addEventListener('keydown', function (ev) {
 /* ========================================================
 ДЕЙСТВИЯ
 ======================================================== */
-function openChapter(index, el) {
+function openChapter(index) {
     closeAppModal(); showLoading();
     setTimeout(function () {
-        var ok = safe(function () { currentChapter = index; renderChapter(); return true; });
-        if (!ok && el) el.click();
+        safe(function () { currentChapter = index; renderChapter(); });
         setTimeout(hideLoading, 250); track('chapter_open');
     }, 60);
 }
@@ -643,12 +650,22 @@ var MENU_TABS = [
 { page: 'support',    label: 'Поддержать' }
 ];
 
-/* Оглавление: плитки змейкой, как в превью. Ряды набираются
-   по фактической ширине правой страницы; чётные ряды идут
-   в обратном направлении. */
-var TOC_TILE_W = 148;        /* ширина плитки — должна совпадать с CSS */
-var TOC_TILE_W_MOBILE = 118; /* и с мобильным вариантом */
-var TOC_GAP = 10;            /* отступ между плитками — как в CSS */
+/* Оглавление: плитки змейкой. Размеры плиток должны совпадать
+   с CSS (в т. ч. полноэкранным и мобильным вариантами). */
+var TOC_TILE_W = 148;
+var TOC_TILE_W_MOBILE = 118;
+var TOC_GAP = 10;
+var lastTocCols = 0;
+
+/* Сколько плиток влезает в правую страницу при текущей ширине */
+function tocColsCount(rightEl) {
+    var mobile = window.innerWidth <= 760;
+    var pad = mobile ? 28 : 88; /* внутренние поля правой страницы */
+    var tileW = mobile ? TOC_TILE_W_MOBILE : TOC_TILE_W;
+    var w = rightEl ? rightEl.clientWidth : 640;
+    if (w <= 0) w = 640;
+    return Math.max(2, Math.floor((w - pad - TOC_GAP) / (tileW + TOC_GAP)));
+}
 
 function buildToc() {
     var chapters = getChapters();
@@ -656,13 +673,9 @@ function buildToc() {
     var read = safe(function () { return readChapters; });
     var checkpoint = getCheckpoint();
 
-    /* меряем реальную ширину правой страницы минус её поля */
-    var mobile = window.innerWidth <= 760;
     var right = modal ? modal.querySelector('.book-overlay-right') : null;
-    var pad = mobile ? 28 : 88;
-    var w = right ? (right.clientWidth - pad) : 640;
-    var tileW = mobile ? TOC_TILE_W_MOBILE : TOC_TILE_W;
-    var cols = Math.max(2, Math.floor((w - TOC_GAP) / (tileW + TOC_GAP)));
+    var cols = tocColsCount(right);
+    lastTocCols = cols;
 
     var rowsHtml = '';
     for (var r = 0; r * cols < chapters.length; r++) {
@@ -689,6 +702,32 @@ function buildToc() {
     var board = rowsHtml || '<p class="vk-note">' + VK_TEXT.tocEmpty + '</p>';
     return '<h3 class="vk-page-title">Оглавление</h3><div class="vk-page-sub">Выберите главу для чтения</div>' +
         '<div class="vk-ch-board">' + board + '</div>';
+}
+
+/* Следим за шириной правой страницы: как только браузер
+   разложил окно (в том числе в первый раз), пересобираем
+   доску, если число плиток в ряду изменилось. Сама ширина
+   правой страницы от содержимого доски не зависит, поэтому
+   цикла наблюдения нет. */
+var rightObserver = null;
+function watchRightPage() {
+    if (!modal) return;
+    var right = modal.querySelector('.book-overlay-right');
+    if (!right || typeof ResizeObserver === 'undefined') return;
+    if (rightObserver) rightObserver.disconnect();
+    rightObserver = new ResizeObserver(function () {
+        if (!modal || currentPage !== 'toc') return;
+        var body = modal.querySelector('.vk-app-body');
+        if (!body) return;
+        var rightNow = modal.querySelector('.book-overlay-right');
+        if (!rightNow) return;
+        var cols = tocColsCount(rightNow);
+        if (cols !== lastTocCols) {
+            lastTocCols = cols;
+            body.innerHTML = buildToc();
+        }
+    });
+    rightObserver.observe(right);
 }
 
 /* Карточка — ровно как в renderCards на сайте */
@@ -778,9 +817,9 @@ function pageSupport() {
 
 /* ========================================================
 МОДАЛКА «МЕНЮ» — КНИЖНЫЙ ОВЕРЛЕЙ
-Закладки сверху, книга с обложкой слева и контентом справа.
-Крестик — наполовину за краем книги. Обложка обновляется
-при смене книги.
+Закладки сверху (над правой страницей), книга с обложкой
+слева и контентом справа. Крестик — наполовину за краем
+книги. Обложка обновляется при смене книги.
 ======================================================== */
 var escHandler = null;
 var currentPage = 'toc';
@@ -845,6 +884,7 @@ function openAppModal(page) {
 
     updateLeftPage();
     renderPage(page || 'toc');
+    watchRightPage(); /* первая раскладка окна может отличаться — наблюдатель поправит */
     track('menu_open');
 
     modal.addEventListener('click', function (e) {
@@ -885,16 +925,17 @@ function openAppModal(page) {
 
 function closeAppModal() {
     if (!modal) return;
+    if (rightObserver) { rightObserver.disconnect(); rightObserver = null; }
     modal.remove();
     modal = null;
     currentPage = 'toc';
+    lastTocCols = 0;
     document.body.style.overflow = '';
     if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
     setTimeout(restoreScroll, 30);
 }
 
-/* Пересобрать оглавление при изменении размера окна:
-   число плиток в ряду зависит от ширины страницы */
+/* Пересобрать оглавление при изменении размера окна */
 var resizeTimer = null;
 window.addEventListener('resize', function () {
     if (!modal || currentPage !== 'toc') return;
@@ -911,4 +952,3 @@ if (!lsGet('alba-mare-vk-onboarded')) {
 }
 
 })();
-
