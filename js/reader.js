@@ -1,7 +1,7 @@
 /* ==========================================================
    Альба-Маре — читалка (reader.js)
    Книги, главы, inline-карточки, коллекция, оверлей разделов,
-   модалка «С возвращением».
+   модалка «С возвращением», окно находки «Морская карта».
    Функции объявлены глобально — их вызывают onclick в разметке
    и vk-app.js (currentBook, bookChapters, renderChapter и т. д.).
    ========================================================== */
@@ -281,7 +281,7 @@ function revealInlineCard(el, withToast = true) {
         if (s && !s.set.has(id)) {
             s.set.add(id);
             saveSet(s.key, s.set);
-            showUnlockToast(type, id);
+            showFoundPopup(type, id);
             refreshCollectionIfOpen();
         }
     }
@@ -321,20 +321,172 @@ function refreshCollectionIfOpen() {
     }
 }
 
-function showUnlockToast(type, id) {
-    const config = {
-        artifact:  { data: artifactsData[id],  names: ['titleRu'], labelRu: 'Новый артефакт!' },
-        character: { data: charactersData[id], names: ['nameRu'], labelRu: 'Новый персонаж!' },
-        city:      { data: citiesData[id],     names: ['nameRu'], labelRu: 'Новый город!' },
-        place:     { data: placesData[id],     names: ['nameRu'], labelRu: 'Новое место!' }
-    }[type];
-    if (!config || !config.data) return;
-    const name = config.data[config.names[0]];
-    const toast = document.createElement('div');
-    toast.style.cssText = `position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg-paper); border: 2px solid var(--accent-sea); padding: 15px 25px; border-radius: 8px; z-index: 4000; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; animation: fadeIn 0.3s ease; max-width: 90vw;`;
-    toast.innerHTML = `<div style="font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: bold; color: var(--accent-sea);">${config.labelRu}</div><div style="font-size: 15px; color: var(--text-main);">${name} добавлен в Коллекцию</div>`;
-    document.body.appendChild(toast);
-    setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.5s'; setTimeout(() => toast.remove(), 500); }, 3000);
+// ==========================================
+// 6а. ОКНО НАХОДКИ — «Морская карта» (вариант 2 превью).
+// Показывает найденную карточку поверх страницы.
+// Анимации am-sheen и am-rise берутся из стилей cards.js.
+// Старый тост showUnlockToast удалён.
+// ==========================================
+(function injectFoundPopupCss() {
+    if (document.getElementById('alba-mare-found-popup-css')) return;
+    const css = `
+        .found-overlay {
+            position: fixed; inset: 0; z-index: 6000;
+            background: rgba(10, 17, 24, .78);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex; justify-content: center; align-items: center;
+            padding: 20px;
+            animation: fp-fade .25s ease;
+        }
+        @keyframes fp-fade { from { opacity: 0; } to { opacity: 1; } }
+        .found-popup {
+            position: relative; overflow: hidden;
+            width: 380px; max-width: calc(100vw - 32px);
+            padding: 30px 30px 26px; text-align: center;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
+                linear-gradient(160deg, #14324a, #0e2130);
+            border: 6px double rgba(212,175,55,.55);
+            border-radius: 10px;
+            box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.35);
+            color: #e8dcc0;
+            animation: fp-pop .45s cubic-bezier(.2, 1.4, .4, 1);
+        }
+        @keyframes fp-pop {
+            from { transform: scale(.7) translateY(20px); opacity: 0; }
+            to   { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .found-popup .fp-dashed {
+            position: absolute; inset: 9px;
+            border: 1px dashed rgba(212,175,55,.4);
+            border-radius: 5px; pointer-events: none;
+        }
+        .found-popup .fp-sheen {
+            position: absolute; inset: -60%;
+            background: linear-gradient(135deg,
+                transparent 42%, rgba(255,240,200,.16) 50%, transparent 58%);
+            animation: am-sheen 5.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .found-popup .fp-sparks {
+            position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+        }
+        .found-popup .fp-sparks i {
+            position: absolute; bottom: -8%; border-radius: 50%; opacity: 0;
+            background: radial-gradient(circle, #ffe9a8 0%, #f7d070 55%, rgba(247,208,112,0) 100%);
+            animation: am-rise var(--d, 12s) linear infinite;
+            animation-delay: var(--dl, 0s);
+        }
+        .found-popup .fp-compass {
+            font-size: 34px; color: rgba(226,190,110,.85);
+            margin-bottom: 8px; text-shadow: 0 0 12px rgba(226,190,110,.5);
+            position: relative; z-index: 2;
+        }
+        .found-popup .fp-tag {
+            font-family: 'Montserrat', sans-serif; font-size: 10px;
+            letter-spacing: 3px; text-transform: uppercase;
+            color: rgba(226,190,110,.7); margin-bottom: 8px;
+            position: relative; z-index: 2;
+        }
+        .found-popup .fp-title {
+            font-family: 'Cinzel', serif; font-size: 24px; color: #f0dfae;
+            margin: 0 0 8px; letter-spacing: 1px; position: relative; z-index: 2;
+        }
+        .found-popup .fp-desc {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 16px; font-style: italic; color: #a8b9c4;
+            line-height: 1.45; margin: 0 0 18px; position: relative; z-index: 2;
+        }
+        .found-popup .fp-marks {
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            color: rgba(226,190,110,.85); margin-bottom: 18px;
+            position: relative; z-index: 2;
+        }
+        .found-popup .fp-marks .s { font-size: 13px; }
+        .found-popup .fp-marks .l { font-size: 26px; }
+        .found-popup .fp-btn {
+            font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 600;
+            padding: 9px 22px; border-radius: 6px; cursor: pointer;
+            border: 1.5px solid rgba(212,175,55,.7); color: #f0dfae;
+            background: transparent; transition: all .25s;
+            position: relative; z-index: 2;
+        }
+        .found-popup .fp-btn:hover { background: rgba(212,175,55,.18); }
+        @media (prefers-reduced-motion: reduce) {
+            .found-popup { animation: none; }
+            .found-popup .fp-sheen, .found-popup .fp-sparks i { animation: none; opacity: 0; }
+        }
+    `;
+    const st = document.createElement('style');
+    st.id = 'alba-mare-found-popup-css';
+    st.textContent = css;
+    document.head.appendChild(st);
+})();
+
+function showFoundPopup(type, id) {
+    const sources = {
+        artifact:  { data: artifactsData,  label: 'Найден артефакт', tab: 'artifacts'  },
+        character: { data: charactersData, label: 'Новый персонаж',  tab: 'characters' },
+        city:      { data: citiesData,     label: 'Новый город',     tab: 'cities'     },
+        place:     { data: placesData,     label: 'Новое место',     tab: 'places'     }
+    };
+    const cfg = sources[type];
+    const card = cfg && cfg.data[id];
+    if (!card) return;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'found-overlay';
+    overlay.innerHTML = `
+        <div class="found-popup">
+            <div class="fp-dashed"></div>
+            <div class="fp-sheen"></div>
+            <div class="fp-sparks"></div>
+            <div class="fp-compass">✦</div>
+            <div class="fp-tag">${cfg.label}</div>
+            <h2 class="fp-title">${card.titleRu || card.nameRu || ''}</h2>
+            <p class="fp-desc">${card.descRu || card.quoteRu || ''}</p>
+            <div class="fp-marks"><span class="s">✦</span><span class="l">✦</span><span class="s">✦</span></div>
+            <button class="fp-btn" type="button">В коллекцию</button>
+        </div>`;
+
+    /* искры — та же логика, что на рубашках карточек */
+    const sparks = overlay.querySelector('.fp-sparks');
+    for (let i = 0; i < 8; i++) {
+        const p = document.createElement('i');
+        const size = (2 + Math.random() * 4).toFixed(1);
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = (4 + Math.random() * 88).toFixed(1) + '%';
+        p.style.setProperty('--d', (8 + Math.random() * 8).toFixed(1) + 's');
+        p.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's';
+        p.style.setProperty('--x', (Math.random() * 28 - 14).toFixed(0) + 'px');
+        sparks.appendChild(p);
+    }
+
+    function close() {
+        overlay.remove();
+        document.removeEventListener('keydown', onEsc);
+        document.body.style.overflow = '';
+    }
+    function onEsc(e) { if (e.key === 'Escape') close(); }
+
+    overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) close();
+    });
+    overlay.querySelector('.fp-btn').addEventListener('click', function () {
+        close();
+        /* открываем книжный оверлей на вкладке коллекции нужного типа */
+        showPage('collection-page');
+        const tabBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b =>
+            (b.getAttribute('onclick') || '').indexOf(cfg.tab) !== -1
+        );
+        switchTab(cfg.tab, tabBtn);
+    });
+    document.addEventListener('keydown', onEsc);
+
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(overlay);
 }
 
 // ==========================================
