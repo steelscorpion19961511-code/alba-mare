@@ -538,7 +538,8 @@ function showFoundPopup(type, id) {
 
 // ==========================================
 // 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ
-// Баннер, заставка, маршрут, крышки книг, кнопки (вариант 3).
+// Баннер, заставка, маршрут, крышки книг (в ряд, фикс. размер),
+// серия на левой странице, кнопки (вариант 3).
 // ==========================================================
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
@@ -614,12 +615,10 @@ function showFoundPopup(type, id) {
         }
         .route-name { color: var(--text-main); flex: 1; min-width: 0; }
         .route-flag { margin-left: auto; font-size: 13px; opacity: 0; color: var(--support-gold); }
-        /* пройденные главы: золотая точка и звёздочка справа */
         .route-item.done .route-dot { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
         .route-item.done .route-num { color: var(--support-gold); }
         .route-item.done .route-name { color: var(--text-muted); }
         .route-item.done .route-flag { opacity: 1; }
-        /* текущая глава: песочная точка с золотым кольцом и пульсом */
         .route-item.current .route-dot {
             border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0;
             animation: route-pulse 2.2s ease-in-out infinite;
@@ -636,19 +635,30 @@ function showFoundPopup(type, id) {
         .dark-mode .route-item.current .route-name { color: var(--accent-sand); }
         .dark-mode .route-item:hover { background: rgba(212,175,55,.06); }
 
-        /* --- КРЫШКИ КНИГ (вкладка «Книги») --- */
-        .books-list { display: flex; flex-direction: column; gap: 16px; max-width: 420px; margin: 0 auto 30px; }
+        /* --- КРЫШКИ КНИГ: в ряд, фиксированный размер --- */
+        .books-list {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 20px;
+            max-width: none !important;
+            margin: 0 auto 30px !important;
+        }
         .book-cover-card {
             position: relative; overflow: hidden;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             gap: 8px; text-align: center;
-            width: 100%; height: 150px;
+            width: 180px;
+            max-width: 46vw;
+            height: 240px;
+            flex: 0 0 auto;
             border-radius: 10px; cursor: pointer; padding: 16px 12px; box-sizing: border-box;
             font-family: inherit; background: none;
             transition: transform .3s, box-shadow .3s, filter .3s;
         }
         .book-cover-card:hover { transform: translateY(-3px); }
-        /* начатая/читаемая книга — открытая обложка */
         .book-cover-card.open {
             background: var(--bg-paper);
             border: 2px solid var(--support-gold);
@@ -678,7 +688,6 @@ function showFoundPopup(type, id) {
         .book-cover-card.open .bc-corner::after {
             content: '✦'; position: absolute; top: 4px; left: 4px; font-size: 8px; color: var(--support-gold);
         }
-        /* неначатая книга — закрытая рубашка */
         .book-cover-card.locked {
             background:
                 radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
@@ -704,6 +713,23 @@ function showFoundPopup(type, id) {
         }
         .dark-mode .book-cover-card.open { background: #1a2f3a; }
         .dark-mode .book-cover-card.open .bc-title { color: var(--accent-sand); }
+        /* на телефоне — в столбик, но тоже с фикс. шириной */
+        @media (max-width: 760px) {
+            .books-list { flex-direction: column !important; align-items: center; }
+            .book-cover-card { max-width: 100%; }
+        }
+
+        /* --- ЛЕВАЯ СТРАНИЦА: серия и номер книги --- */
+        .left-series {
+            font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2.5px;
+            text-transform: uppercase; color: var(--support-gold);
+            margin: 0 0 6px; position: relative; z-index: 2;
+        }
+        .left-booknum {
+            font-family: 'Cormorant Garamond', serif; font-style: italic;
+            font-size: 15px; color: var(--text-muted); margin: 2px 0 0;
+        }
+        .dark-mode .left-booknum { color: var(--accent-sand); }
 
         /* --- ЗАСТАВКА ЗАГРУЗКИ ГЛАВЫ (компас Б «Светило») --- */
         .chapter-splash-overlay {
@@ -763,22 +789,29 @@ function showFoundPopup(type, id) {
 
         /* --- КНОПКИ ПАНЕЛИ: вариант 3 «знамя снизу» --- */
         .floating-controls .tool-btn { position: relative; }
-        .floating-controls .tool-btn.active { color: var(--accent-sea); }
+        .floating-controls .tool-btn.active { color: var(--accent-sea) !important; }
         .floating-controls .tool-btn.active::after {
-            content: ''; position: absolute; bottom: 3px; left: 20%; right: 20%;
-            height: 3px; border-radius: 2px; background: var(--support-gold);
+            content: '' !important;
+            position: absolute !important;
+            bottom: 3px !important; left: 20% !important; right: 20% !important;
+            height: 3px; border-radius: 2px;
+            background: var(--support-gold) !important;
             box-shadow: 0 0 8px rgba(212,175,55,.5);
         }
+        .floating-controls .fc-fonts button { position: relative; }
         .floating-controls .fc-fonts button.active {
-            border-color: var(--support-gold);
-            color: var(--accent-sea); position: relative;
+            border-color: var(--support-gold) !important;
+            color: var(--accent-sea) !important;
         }
         .floating-controls .fc-fonts button.active::after {
-            content: ''; position: absolute; bottom: 3px; left: 22%; right: 22%;
-            height: 2px; border-radius: 2px; background: var(--support-gold);
+            content: '' !important;
+            position: absolute !important;
+            bottom: 3px !important; left: 22% !important; right: 22% !important;
+            height: 2px; border-radius: 2px;
+            background: var(--support-gold) !important;
         }
-        .dark-mode .floating-controls .tool-btn.active { color: var(--accent-sand); }
-        .dark-mode .floating-controls .fc-fonts button.active { color: var(--accent-sand); }
+        .dark-mode .floating-controls .tool-btn.active { color: var(--accent-sand) !important; }
+        .dark-mode .floating-controls .fc-fonts button.active { color: var(--accent-sand) !important; }
 
         /* --- МОДАЛКА «С ВОЗВРАЩЕНИЕМ» — морская карта с залпом --- */
         .am-resume-overlay {
