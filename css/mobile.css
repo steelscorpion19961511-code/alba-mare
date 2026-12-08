@@ -72,14 +72,12 @@
     body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
     body .author-text h2 { font-size: 26px; }
 
-    /* ПОДВАЛ: Август уходит влево, чтобы не перекрывать копирайт.
-       position: relative + left — чтобы не конфликтовать с transform
-       из правил подвала в footer.js. Подберите число на глаз. */
+     /* ПОДВАЛ: Августа на телефоне скрываем — он перекрывает
+       узкий футер и не оставляет места копирайту */
     footer img[src*="august"] {
-        position: relative;
-        left: -16px;
+        display: none;
     }
-}
+
 
 /* --- КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ --- */
 @media (max-width: 992px) {
