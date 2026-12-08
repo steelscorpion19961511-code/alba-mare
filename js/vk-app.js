@@ -1,7 +1,8 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 5.1 — кнопка «Меню» открывает модалку с вкладками
+   Версия 5.2 — кнопка «Меню» открывает модалку с вкладками
    (оглавление, коллекция, книги, автор, о проекте, поддержка).
+   Модалка — в книжном стиле: бумага, золото, морские акценты.
    Справа — «Продолжить», «В избранное», инструменты чтения.
    В полноэкранном режиме справа — рекламный блок.
    ========================================================== */
@@ -91,15 +92,14 @@ z-index: 4400; box-sizing: border-box;
 .vk-bar-menu-btn {
 display: flex; align-items: center; gap: 7px;
 height: 32px; padding: 0 14px;
-border: 1.5px solid rgba(212,175,55,.7); border-radius: 8px;
-background: linear-gradient(160deg, #14324a, #0e2130);
-color: #f0dfae; font-family: 'Cinzel', serif; font-size: 13px;
-letter-spacing: 1px; cursor: pointer; white-space: nowrap;
-box-shadow: 0 2px 8px rgba(0,0,0,.15);
-transition: transform .2s, box-shadow .2s;
+border: 1px solid var(--border-color); border-radius: 6px;
+background: var(--bg-paper); color: var(--accent-sea);
+font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700;
+cursor: pointer; white-space: nowrap; transition: all .2s;
 }
-.vk-bar-menu-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
-.vk-bar-menu-btn .lz-icon { color: rgba(226,190,110,.9); }
+.vk-bar-menu-btn:hover { border-color: var(--accent-sea); }
+.dark-mode .vk-bar-menu-btn { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
+.dark-mode .vk-bar-menu-btn:hover { border-color: var(--accent-sand); }
 
 /* центр — прогресс */
 .vk-bar-title {
@@ -126,7 +126,7 @@ font-size: 14px; cursor: pointer; transition: all .2s;
 
 @media (max-width: 580px) {
 .vk-bar-title { font-size: 11px; }
-.vk-bar-menu-btn { padding: 0 10px; font-size: 12px; }
+.vk-bar-menu-btn { padding: 0 10px; font-size: 13px; }
 .vk-bar-actions button, .vk-bar-tools button { min-width: 28px; padding: 0 3px; font-size: 12px; }
 }
 
@@ -144,63 +144,70 @@ overflow-y: auto; scrollbar-width: none;
 .vk-fs .book-reading { margin-right: 250px; }
 
 .vk-ad-card {
-position: relative;
-background:
-radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
-linear-gradient(160deg, #14324a, #0e2130);
-border: 6px double rgba(212,175,55,.55); border-radius: 10px;
-box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.2);
-padding: 16px 14px; text-align: center; color: #e8dcc0;
+background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+border: 1px solid var(--border-color); border-radius: 6px;
+box-shadow: inset 0 0 0 1px rgba(194,154,91,.25), 0 8px 20px rgba(0,0,0,.12);
+padding: 16px 14px; text-align: center;
 }
 .vk-ad-card .vk-ad-tag {
 font-family: 'Montserrat', sans-serif; font-size: 9px;
 letter-spacing: 2px; text-transform: uppercase;
-color: rgba(226,190,110,.6); margin-bottom: 10px;
+color: var(--text-muted); margin-bottom: 10px;
 }
 .vk-ad-card .vk-ad-slot {
 font-family: 'Cormorant Garamond', serif; font-style: italic;
-font-size: 14px; line-height: 1.5; color: #a8b9c4;
+font-size: 14px; line-height: 1.5; color: var(--text-muted);
 min-height: 200px; display: flex; align-items: center; justify-content: center;
 }
-.dark-mode .vk-ad-card { box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4); }
+.dark-mode .vk-ad-card {
+background: linear-gradient(160deg, #12222e 55%, #0e2130);
+border-color: #2a3f4d;
+box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 8px 24px rgba(0,0,0,.4);
+}
+.dark-mode .vk-ad-card .vk-ad-tag { color: rgba(212,175,55,.6); }
+.dark-mode .vk-ad-card .vk-ad-slot { color: #a0b2c6; }
 @media (max-width: 1100px) {
 .vk-fs .vk-fs-ad-rail { display: none; }
 .vk-fs .book-reading { margin-right: 0; }
 }
 
 /* ==========================================================
-МОДАЛКА «МЕНЮ» — СТИЛЬ «МОРСКАЯ КАРТА», ОКНО ПО ЦЕНТРУ
+МОДАЛКА «МЕНЮ» — КНИЖНЫЙ СТИЛЬ, ОКНО ПО ЦЕНТРУ
 ========================================================== */
 .vk-app-overlay {
 position: fixed; inset: 0; z-index: 5000;
-background: rgba(10, 17, 24, 0.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+background: rgba(31, 26, 18, 0.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
 display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
 }
 .vk-app-modal {
 position: relative; box-sizing: border-box; overflow: hidden;
 margin: auto; /* строго по центру на любом экране */
 width: min(560px, calc(100% - 40px)); height: min(88vh, 760px);
-background:
-radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%),
-linear-gradient(160deg, #14324a, #0e2130);
-border: 6px double rgba(212,175,55,.55); border-radius: 10px;
-box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 20px 60px rgba(0,0,0,.45);
+background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+border: 1px solid var(--border-color); border-radius: 6px;
+box-shadow:
+inset 0 0 0 1px rgba(194, 154, 91, .25),
+inset 0 0 40px rgba(194, 154, 91, .06),
+0 18px 50px rgba(0, 0, 0, .18);
 padding: 14px 22px 18px;
 overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 animation: vk-page-turn .6s cubic-bezier(.3, .7, .3, 1);
-color: #e8dcc0;
+color: var(--text-main);
 }
 .vk-app-modal::-webkit-scrollbar { display: none; }
+.dark-mode .vk-app-modal {
+background: linear-gradient(160deg, #12222e 55%, #0e2130);
+border-color: #2a3f4d;
+box-shadow:
+inset 0 0 0 1px rgba(194, 154, 91, .18),
+inset 0 0 40px rgba(0, 0, 0, .35),
+0 18px 50px rgba(0, 0, 0, .45);
+color: #e0e0e0;
+}
 @keyframes vk-page-turn {
 0% { transform: rotateY(-85deg); opacity: .25; }
 60% { transform: rotateY(6deg); opacity: 1; }
 100% { transform: rotateY(0deg); opacity: 1; }
-}
-.vk-app-dashed { position: absolute; inset: 9px; border: 1px dashed rgba(212,175,55,.4); border-radius: 5px; pointer-events: none; }
-.vk-app-sheen {
-position: absolute; inset: -60%; pointer-events: none;
-background: linear-gradient(135deg, transparent 42%, rgba(255,240,200,.14) 50%, transparent 58%);
-animation: am-sheen 5.2s ease-in-out infinite;
 }
 
 .vk-modal-close {
@@ -212,78 +219,85 @@ cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .
 }
 .vk-modal-close:hover { transform: scale(1.1); background: #9c3320; }
 
-/* Вкладки меню — липкие сверху */
+/* Вкладки меню — липкие сверху, в стиле вкладок сайта */
 .vk-app-tabs {
 position: sticky; top: 0; z-index: 5;
-display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
 padding: 8px 46px 10px; margin: 0 -8px 14px;
-background: linear-gradient(180deg, rgba(14,33,48,.96), rgba(14,33,48,.86));
-border-bottom: 1px solid rgba(212,175,55,.3);
+background: linear-gradient(180deg, rgba(252,250,245,.97), rgba(252,250,245,.88));
+border-bottom: 1px solid var(--border-color);
+}
+.dark-mode .vk-app-tabs {
+background: linear-gradient(180deg, rgba(14,33,48,.97), rgba(14,33,48,.88));
+border-bottom-color: #2a3f4d;
 }
 .vk-app-tab {
-padding: 8px 12px; border-radius: 8px; cursor: pointer;
-border: 1px solid rgba(212,175,55,.35); background: rgba(20,50,74,.55);
+padding: 8px 12px; cursor: pointer;
+border: none; border-bottom: 2px solid transparent;
+background: none;
 font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600;
-color: #a8b9c4; white-space: nowrap; transition: all .25s;
+color: var(--text-muted); white-space: nowrap; transition: all .25s;
 }
-.vk-app-tab:hover { border-color: rgba(212,175,55,.75); color: #f0dfae; }
-.vk-app-tab.active {
-border-color: rgba(212,175,55,.8); color: #f0dfae;
-background: rgba(212,175,55,.15);
-box-shadow: 0 0 0 1px rgba(212,175,55,.4) inset;
-}
+.vk-app-tab:hover { color: var(--accent-sea); }
+.vk-app-tab.active { color: var(--accent-sea); border-bottom-color: var(--accent-sand); }
+.dark-mode .vk-app-tab { color: #a0b2c6; }
+.dark-mode .vk-app-tab:hover { color: var(--accent-sand); }
+.dark-mode .vk-app-tab.active { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
 
-.vk-modal-caption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: rgba(226,190,110,.75); text-align: center; margin-bottom: 16px; position: relative; z-index: 2; }
+.vk-modal-caption { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
 
-.vk-page-title { font-family: 'Cinzel', serif; font-size: 26px; color: #f0dfae; text-align: center; margin: 2px 0 4px; position: relative; z-index: 2; }
-.vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: #a8b9c4; text-align: center; margin-bottom: 16px; position: relative; z-index: 2; }
+.vk-page-title { font-family: 'Cinzel', serif; font-size: 26px; color: var(--accent-sea); text-align: center; margin: 2px 0 4px; }
+.dark-mode .vk-page-title { color: var(--accent-sand); }
+.vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 16px; }
 
 /* Оглавление */
-.vk-toc-search { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-bottom: 14px; border: 1px solid rgba(212,175,55,.4); border-radius: 8px; background: rgba(14,33,48,.7); color: #e8dcc0; font-family: 'Montserrat', sans-serif; font-size: 14px; position: relative; z-index: 2; }
-.vk-toc-search::placeholder { color: #7f95a1; }
-.vk-toc-search:focus { outline: none; border-color: rgba(212,175,55,.8); }
-.vk-toc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; position: relative; z-index: 2; }
-.vk-toc-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid rgba(212,175,55,.35); border-radius: 6px; background: rgba(20,50,74,.55); font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; color: #e8dcc0; text-align: left; cursor: pointer; transition: all .25s; }
-.vk-toc-item:hover { border-color: rgba(212,175,55,.75); background: rgba(20,50,74,.85); }
-.vk-toc-item.vk-current { border-color: rgba(212,175,55,.8); box-shadow: 0 0 0 1px rgba(212,175,55,.5) inset; }
+.vk-toc-search { width: 100%; box-sizing: border-box; padding: 10px 12px; margin-bottom: 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-paper); color: var(--text-main); font-family: 'Montserrat', sans-serif; font-size: 14px; }
+.vk-toc-search::placeholder { color: var(--text-muted); }
+.vk-toc-search:focus { outline: none; border-color: var(--accent-sea); }
+.dark-mode .vk-toc-search { background: #12222e; color: #e0e0e0; }
+.dark-mode .vk-toc-search:focus { border-color: var(--accent-sand); }
+.vk-toc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.vk-toc-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-paper); font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 600; color: var(--text-main); text-align: left; cursor: pointer; transition: all .25s; }
+.vk-toc-item:hover { border-color: var(--accent-sea); color: var(--accent-sea); }
+.vk-toc-item.vk-current { border-color: var(--accent-sand); box-shadow: 0 0 0 1px rgba(212,175,55,.5) inset; }
 .vk-toc-item.vk-hidden { display: none; }
-.vk-toc-num { font-family: 'Cormorant Garamond', serif; font-size: 17px; color: rgba(226,190,110,.9); min-width: 24px; text-align: right; }
+.dark-mode .vk-toc-item { background: #12222e; color: #e0e0e0; }
+.dark-mode .vk-toc-item:hover { border-color: var(--accent-sand); color: var(--accent-sand); }
+.vk-toc-num { font-family: 'Cormorant Garamond', serif; font-size: 17px; color: var(--accent-sand); min-width: 24px; text-align: right; }
 .vk-toc-name { flex: 1; min-width: 0; }
 .vk-toc-mark { font-size: 14px; flex: 0 0 auto; }
-.vk-toc-top { position: sticky; bottom: 0; float: right; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(212,175,55,.7); background: rgba(14,33,48,.9); color: #f0dfae; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); display: none; margin-top: 10px; }
+.vk-toc-top { position: sticky; bottom: 0; float: right; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent-sea); background: var(--bg-paper); color: var(--accent-sea); font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.2); display: none; margin-top: 10px; }
 .vk-toc-top.show { display: block; }
+.dark-mode .vk-toc-top { background: #12222e; border-color: var(--accent-sand); color: var(--accent-sand); }
 
-/* Коллекция */
-.vk-app-modal .cards-grid { gap: 12px; position: relative; z-index: 2; }
-.vk-app-modal .collection-tabs { margin-bottom: 24px; border-bottom-color: rgba(212,175,55,.35); position: relative; z-index: 2; }
-.vk-app-modal .tab-btn { color: #a8b9c4; }
-.vk-app-modal .tab-btn:hover, .vk-app-modal .tab-btn.active { color: #f0dfae; }
-.vk-app-modal .tab-btn.active::after { background: rgba(212,175,55,.8); }
-.vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: #a8b9c4; position: relative; z-index: 2; }
+/* Коллекция — стили сайта применяются как есть, только позиции */
+.vk-app-modal .cards-grid { gap: 12px; }
+.vk-app-modal .collection-tabs { margin-bottom: 24px; }
+.vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); }
 
 /* Книги — те же крышки, что на сайте */
 .vk-app-modal .books-list { max-width: none; margin: 0 auto 20px; }
-.vk-app-modal .book-cover-card.open { background: rgba(252, 250, 245, .96); }
-.dark-mode .vk-app-modal .book-cover-card.open { background: #1a2f3a; }
 
 /* Поддержка */
-.vk-support-box { position: relative; z-index: 2; text-align: center; padding: 10px 0 4px; }
+.vk-support-box { text-align: center; padding: 10px 0 4px; }
 .vk-support-btn {
 font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600;
 padding: 12px 34px; border-radius: 8px; cursor: pointer;
-border: 1.5px solid rgba(212,175,55,.7); color: #f0dfae;
-background: rgba(212,175,55,.1); transition: all .25s;
+border: 1.5px solid var(--accent-sea); color: var(--accent-sea);
+background: rgba(42, 127, 143, .08); transition: all .25s;
 margin-bottom: 12px;
 }
-.vk-support-btn:hover { background: rgba(212,175,55,.22); }
+.vk-support-btn:hover { background: rgba(42, 127, 143, .16); }
 .vk-support-btn:disabled { opacity: .5; cursor: default; }
+.dark-mode .vk-support-btn { border-color: var(--accent-sand); color: var(--accent-sand); background: rgba(212, 175, 55, .1); }
+.dark-mode .vk-support-btn:hover { background: rgba(212, 175, 55, .2); }
 
 /* О проекте */
-.vk-about { position: relative; z-index: 2; }
-.vk-about p { font-family: 'Cormorant Garamond', serif; font-size: 16px; line-height: 1.7; color: #e8dcc0; margin: 0 0 12px; }
-.vk-about-lead { font-style: italic; font-size: 18px; color: #f0dfae; }
+.vk-about p { font-family: 'Cormorant Garamond', serif; font-size: 16px; line-height: 1.7; color: var(--text-main); margin: 0 0 12px; }
+.vk-about-lead { font-style: italic; font-size: 18px; color: var(--accent-sea); }
+.dark-mode .vk-about-lead { color: var(--accent-sand); }
 .vk-about details { margin-bottom: 12px; }
-.vk-about summary { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; color: rgba(226,190,110,.9); cursor: pointer; padding: 6px 0; }
+.vk-about summary { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; color: var(--accent-sand); cursor: pointer; padding: 6px 0; }
 
 /* Toast & Spinner */
 .vk-toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg-paper); border: 2px solid var(--accent-sea); padding: 12px 20px; border-radius: 8px; z-index: 6000; font-family: 'Montserrat', sans-serif; font-size: 14px; color: var(--text-main); box-shadow: 0 6px 24px rgba(0,0,0,.3); animation: fadeIn .25s ease; }
@@ -299,14 +313,14 @@ margin-bottom: 12px;
 .vk-app-modal { padding: 12px 14px 14px; height: calc(100dvh - 32px); }
 .vk-app-tabs {
 padding: 6px 42px 8px;
-gap: 5px;
+gap: 2px;
 flex-wrap: nowrap;
 justify-content: flex-start;
 overflow-x: auto;
 scrollbar-width: none;
 }
 .vk-app-tabs::-webkit-scrollbar { display: none; }
-.vk-app-tab { font-size: 14px; padding: 7px 10px; flex: 0 0 auto; }
+.vk-app-tab { font-size: 14px; padding: 7px 9px; flex: 0 0 auto; }
 .vk-toc-list { grid-template-columns: 1fr; }
 .vk-app-modal .cards-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
 .vk-app-modal .card-image { min-height: 120px; }
@@ -407,7 +421,7 @@ updateThemeColor();
 var bar = document.createElement('div');
 bar.className = 'vk-reader-bar';
 bar.innerHTML =
-'<button type="button" class="vk-bar-menu-btn" data-vkact="menu" title="Меню — оглавление, коллекция, книги и сведения о проекте"><span class="lz-icon">☰</span>Меню</button>' +
+'<button type="button" class="vk-bar-menu-btn" data-vkact="menu" title="Меню — оглавление, коллекция, книги и сведения о проекте">☰ Меню</button>' +
 '<span class="vk-bar-title">Альба-Маре</span>' +
 '<span class="vk-bar-actions">' +
 '<button type="button" data-vkact="continue" id="vk-continue-btn" title="Читать с начала">▶</button>' +
@@ -670,12 +684,12 @@ function cached(name, builder) {
 }
 
 var MENU_TABS = [
-{ page: 'toc',        label: '📖 Оглавление' },
-{ page: 'collection', label: '🏆 Коллекция'  },
-{ page: 'books',      label: '📚 Книги'      },
-{ page: 'contact',    label: '✉️ Автор'      },
-{ page: 'about',      label: '🌐 О проекте'  },
-{ page: 'support',    label: '💳 Поддержать' }
+{ page: 'toc',        label: 'Оглавление' },
+{ page: 'collection', label: 'Коллекция'  },
+{ page: 'books',      label: 'Книги'      },
+{ page: 'contact',    label: 'Автор'      },
+{ page: 'about',      label: 'О проекте'  },
+{ page: 'support',    label: 'Поддержать' }
 ];
 
 function buildToc() {
@@ -843,8 +857,6 @@ function openAppModal(page) {
     modal = document.createElement('div');
     modal.className = 'vk-app-overlay';
     modal.innerHTML = '<div class="vk-app-modal">' +
-        '<div class="vk-app-dashed"></div>' +
-        '<div class="vk-app-sheen"></div>' +
         '<button class="vk-modal-close" type="button" title="Закрыть">✕</button>' +
         tabsHtml(page || 'toc') +
         '<div class="vk-app-body"></div></div>';
