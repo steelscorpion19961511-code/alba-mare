@@ -1,6 +1,17 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.3
+   Версия 6.4 — меню как книжный оверлей сайта: вкладки-
+   закладки (только текст) выровнены над правой страницей,
+   левая страница-обложка (серия, название книги, номер,
+   Август), правая — контент. Меню «сращено» с листом
+   читалки: та же бумага, кант и тень, ширина — лист + 60px.
+   Оглавление — змейкой плитками; раскладка пересчитывается
+   после первой отрисовки (ResizeObserver).
+   Панель инструментов — стиль «Штурвал»: плавающий блок,
+   прогресс с золотой шкалой. Читалка центрирована, в полно-
+   экранном режиме — в свободной от рекламной планки области;
+   планка занимает немного меньше половины страницы.
+   Звезда избранного — слева, красная.
    ========================================================== */
 
 (function () {
@@ -53,7 +64,8 @@ function updateThemeColor() {
 СТИЛИ
 Большую часть вида меню дают стили сайта (reader.css) и
 reader.js/cards.js. Здесь — посадка меню в мини-приложение,
-панель «Штурвал» и плитки оглавления.
+панель «Штурвал», плитки оглавления и сращивание меню
+с листом читалки.
 ======================================================== */
 var style = document.createElement('style');
 style.textContent = `
@@ -163,18 +175,19 @@ color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all .2s;
 }
 
 /* --- Рекламный блок в полноэкранном режиме (справа) ---
-   Планка широкая, карточка растянута на всю её высоту.
+   Планка занимает немного меньше половины страницы (46vw,
+   с границами 320–720px), карточка растянута на всю высоту.
    Место под планку резервируется полем контейнера, а лист
    читалки центрируется margin:auto в оставшейся области —
    отступы от листа до краёв экрана получаются равными. */
 .vk-fs-ad-rail {
 display: none;
 position: fixed; top: 66px; right: 12px; bottom: 12px;
-width: 300px; box-sizing: border-box;
+width: clamp(320px, 46vw, 720px); box-sizing: border-box;
 z-index: 400;
 }
 .vk-fs .vk-fs-ad-rail { display: block; }
-.vk-fs .vk-mode { padding-right: 324px; }
+.vk-fs .vk-mode { padding-right: clamp(344px, calc(46vw + 24px), 744px); }
 
 .vk-ad-card {
 height: 100%;
@@ -242,9 +255,9 @@ flex: 1 1 auto; min-width: 0;
 width: 0; height: 0; display: none;
 }
 
-/* вкладки-закладки: сдвинуты над правой страницей книги
-   (левая страница занимает 30% ширины книги + корешок 14px,
-   центр правой страницы = 65% ширины книги + 7px) */
+/* вкладки-закладки: сдвиг по центру правой страницы книги
+   пересчитывается в syncBookWithReader() от фактической
+   ширины книги (15% + половина корешка 14px) */
 .vk-app-tabsbar {
 display: flex; gap: 10px; justify-content: center;
 position: relative; z-index: 3;
@@ -259,6 +272,20 @@ transform: translateX(calc(min(1240px, 96vw) * .15 + 7px));
 .vk-page-title { font-family: 'Cinzel', serif; font-size: 26px; color: var(--accent-sea); text-align: center; margin: 2px 0 4px; }
 .dark-mode .vk-page-title { color: var(--accent-sand); }
 .vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 14px; }
+
+/* ==========================================================
+СРАЩИВАНИЕ МЕНЮ С ЛИСТОМ ЧИТАЛКИ
+База: общий кант и скругление. Фактические цвет бумаги,
+кант, тень и ширину (лист + 60px) JS переносит с листа
+читалки в syncBookWithReader() — меню и читалка выглядят
+как страницы одной книги.
+========================================================== */
+.vk-app-overlay .book-overlay-book {
+border: 1px solid var(--border-color);
+border-radius: 14px;
+box-shadow: 0 24px 60px rgba(10, 30, 40, .35);
+}
+.dark-mode .vk-app-overlay .book-overlay-book { border-color: #2a3f4d; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
 
 /* ==========================================================
 ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ, БЕЗ ПРОКРУТКИ
@@ -347,6 +374,8 @@ margin-bottom: 12px;
 .vk-app-tabsbar .book-tab { font-size: 11px; padding: 7px 12px 9px; margin-top: 8px; }
 .vk-app-tabsbar .book-tab.active { margin-top: 0; padding-top: 10px; }
 .book-overlay-book { height: calc(100dvh - 104px); min-height: 0; }
+/* в столбике размер книги не задаём из JS — медиазапрос старше */
+.vk-app-overlay .book-overlay-book { width: auto !important; border-radius: 10px; }
 .book-left { padding: 16px 8px; }
 .left-series { font-size: 8px; letter-spacing: 1.5px; }
 .left-title { font-size: 17px; }
@@ -436,7 +465,11 @@ function applyTheme(dark) {
     if (b) b.textContent = dark ? '☀️' : '🌙';
     updateThemeColor();
 }
-function toggleTheme() { applyTheme(!isDark()); }
+function toggleTheme() {
+    applyTheme(!isDark());
+    /* computed-стили листа изменились — перекрашиваем меню синхронно */
+    if (typeof syncBookWithReader === 'function') syncBookWithReader();
+}
 updateThemeColor();
 
 /* ========================================================
@@ -765,6 +798,52 @@ function watchRightPage() {
     rightObserver.observe(right);
 }
 
+/* ========================================================
+СРАЩИВАНИЕ МЕНЮ С ЛИСТОМ ЧИТАЛКИ
+Меню-книга получает ту же бумагу, кант и тень, что и лист
+читалки, и делается чуть больше него (READER_EXTRA px).
+Сдвиг вкладок-закладок пересчитывается от фактической
+ширины книги (15% ширины + половина корешка).
+======================================================== */
+var READER_EXTRA = 60; /* насколько меню шире листа читалки */
+
+function syncBookWithReader() {
+    if (!modal) return;
+    var bookEl = modal.querySelector('.book-overlay-book');
+    var page = document.querySelector('.book-reading .book-right');
+    if (!bookEl || !page) return;
+
+    var cs = getComputedStyle(page);
+    var isPaper = cs.backgroundImage && cs.backgroundImage !== 'none';
+    var bg = isPaper ? cs.background : cs.backgroundColor;
+
+    var r = parseInt(cs.borderTopLeftRadius, 10) || 10;
+
+    if (window.innerWidth > 760) {
+        /* чуть больше листа, но не шире экрана */
+        var maxW = Math.min(window.innerWidth, 1240) - 32;
+        var w = Math.min(Math.round(page.getBoundingClientRect().width + READER_EXTRA), maxW);
+        bookEl.style.width = w + 'px';
+        /* вкладки-закладки — по центру правой страницы новой ширины */
+        var tabsbar = modal.querySelector('.vk-app-tabsbar');
+        if (tabsbar) tabsbar.style.transform = 'translateX(' + (w * 0.15 + 7) + 'px)';
+    } else {
+        bookEl.style.width = '';
+        var tabsbarM = modal.querySelector('.vk-app-tabsbar');
+        if (tabsbarM) tabsbarM.style.transform = '';
+    }
+
+    bookEl.style.borderRadius = (r + 4) + 'px';
+    bookEl.style.borderColor = cs.borderTopColor;
+    bookEl.style.borderWidth = '1px';
+    bookEl.style.background = bg;
+
+    /* правая страница меню — та же бумага, что и лист читалки;
+       левая обложка остаётся со своим тёмным градиентом */
+    var right = modal.querySelector('.book-overlay-right');
+    if (right) right.style.background = bg;
+}
+
 /* Карточка — ровно как в renderCards на сайте */
 function cardHtml(d, isOpen, cfg) {
     var name = d.nameRu !== undefined ? d.nameRu : d.titleRu;
@@ -920,6 +999,7 @@ function openAppModal(page) {
     updateLeftPage();
     renderPage(page || 'toc');
     watchRightPage(); /* первая раскладка окна может отличаться — наблюдатель поправит */
+    requestAnimationFrame(syncBookWithReader); /* снять мерки с листа читалки */
     track('menu_open');
 
     modal.addEventListener('click', function (e) {
@@ -970,12 +1050,15 @@ function closeAppModal() {
     setTimeout(restoreScroll, 30);
 }
 
-/* Пересобрать оглавление при изменении размера окна */
+/* Пересобрать оглавление и подогнать меню при изменении окна */
 var resizeTimer = null;
 window.addEventListener('resize', function () {
-    if (!modal || currentPage !== 'toc') return;
+    if (!modal) return;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { renderPage('toc'); }, 200);
+    resizeTimer = setTimeout(function () {
+        if (currentPage === 'toc') renderPage('toc');
+        syncBookWithReader();
+    }, 200);
 });
 
 /* ========================================================
