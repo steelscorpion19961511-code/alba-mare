@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Альба-Маре: свет, рождённый морем</title>
     <meta name="description" content="«Август Фьорд» — приключенческая повесть о музыке, потере и обретении дома. Читать онлайн бесплатно, без регистрации. 43 главы, русский и английский.">
 
@@ -24,7 +24,9 @@
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/mobile.css">
 
-    <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){var d=document.documentElement;d.classList.add('dark-mode');document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('dark-mode');});}}catch(e){}})();</script>
+    <!-- Мгновенное применение темы до отрисовки (FOUC prevention).
+         header.js потом синхронизирует classList на html и body — идемпотентно. -->
+    <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){document.documentElement.classList.add('dark-mode');}}catch(e){}})();</script>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
@@ -38,10 +40,12 @@
 <body>
 
     <button id="scrollToTopBtn" class="scroll-to-top" title="Вернуться наверх" aria-label="Вернуться наверх">
-        <svg viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
     </button>
 
-    <!-- Шапка -->
+    <!-- Шапка: разметку и стили строит header.js.
+         Скрипт синхронный сразу после <header>, чтобы стили шапки
+         вставились в <head> до первой отрисовки (иначе мигание). -->
     <header id="site-header"></header>
     <script src="js/header.js"></script>
 
@@ -75,9 +79,9 @@
 
         <div class="hero-image" data-aos="fade-left">
             <div class="hero-image-grid">
-                <img src="images/hero1.jpg" alt="Альба-Маре" class="hero-grid-img">
-                <img src="images/hero2.jpg" alt="Ал-Шаран" class="hero-grid-img">
-                <img src="images/hero3.jpg" alt="Север" class="hero-grid-img">
+                <img src="images/hero1.jpg" alt="Альба-Маре" class="hero-grid-img" width="500" height="360" loading="eager">
+                <img src="images/hero2.jpg" alt="Ал-Шаран" class="hero-grid-img" width="500" height="360" loading="lazy">
+                <img src="images/hero3.jpg" alt="Север" class="hero-grid-img" width="500" height="360" loading="lazy">
             </div>
         </div>
     </div>
@@ -89,26 +93,26 @@
             <p>История Августа Фьорда в трёх книгах</p>
         </div>
 
-        <div class="books-container" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 30px; justify-content: center;">
+        <div class="books-container">
             <!-- Книга 1 -->
-            <div class="book-card" data-aos="fade-up" data-aos-delay="100" style="width: min(320px, 100%);">
-                <img src="images/cover.png" alt="Август Фьорд" class="book-cover">
+            <div class="book-card" data-aos="fade-up" data-aos-delay="100">
+                <img src="images/cover.png" alt="Август Фьорд" class="book-cover" width="220" height="330" loading="lazy">
                 <span class="book-status">Доступна</span>
                 <h3>Август Фьорд</h3>
                 <p>Первая книга цикла. История о музыке, потере и обретении дома.</p>
             </div>
 
             <!-- Книга 2 -->
-            <div class="book-card" data-aos="fade-up" data-aos-delay="200" style="width: min(320px, 100%);">
-                <img src="images/cover2.png" alt="Восточный ветер" class="book-cover">
+            <div class="book-card" data-aos="fade-up" data-aos-delay="200">
+                <img src="images/cover2.png" alt="Восточный ветер" class="book-cover" width="220" height="330" loading="lazy">
                 <span class="book-status">Доступна</span>
                 <h3>Восточный ветер</h3>
                 <p>Вторая книга цикла. Продолжение истории Августа.</p>
             </div>
 
             <!-- Книга 3 -->
-            <div class="book-card" data-aos="fade-up" data-aos-delay="300" style="width: min(320px, 100%);">
-                <img src="images/cover3.png" alt="Там, где рождается холод" class="book-cover">
+            <div class="book-card" data-aos="fade-up" data-aos-delay="300">
+                <img src="images/cover3.png" alt="Там, где рождается холод" class="book-cover" width="220" height="330" loading="lazy">
                 <span class="book-status coming">Скоро</span>
                 <h3>Там, где рождается холод</h3>
                 <p>Третья книга цикла. Завершение истории.</p>
@@ -121,9 +125,9 @@
             </p>
 
             <a href="universe.html" class="universe-btn">
-                <span class="universe-btn-icon">🌊</span>
+                <span class="universe-btn-icon" aria-hidden="true">🌊</span>
                 <span class="universe-btn-text">Вся вселенная</span>
-                <span class="universe-btn-arrow">→</span>
+                <span class="universe-btn-arrow" aria-hidden="true">→</span>
             </a>
         </div>
     </section>
@@ -136,17 +140,17 @@
 
         <div class="reviews-book" data-aos="fade-up">
             <div class="reviews-left">
-                <img src="images/decor/August3.png" alt="Август с пером и чернилами" class="reviews-august">
+                <img src="images/decor/August3.png" alt="Август с пером и чернилами" class="reviews-august" width="300" height="400" loading="lazy">
                 <div class="reviews-left-note">Книга дочитана —<br>оставьте несколько строк<br>о своём пути</div>
                 <button class="btn btn-red" id="open-review-btn" type="button">Написать отзыв</button>
-                <div class="reviews-left-ornament">✒ ✦ ✒</div>
+                <div class="reviews-left-ornament" aria-hidden="true">✒ ✦ ✒</div>
             </div>
-            <div class="reviews-spine"></div>
+            <div class="reviews-spine" aria-hidden="true"></div>
             <div class="reviews-right">
                 <div class="reviews-track" id="reviews-track"></div>
                 <div class="reviews-nav">
                     <button class="carousel-nav-btn" id="reviews-prev" type="button" aria-label="Предыдущий отзыв">←</button>
-                    <div class="reviews-counter" id="reviews-counter"></div>
+                    <div class="reviews-counter" id="reviews-counter" aria-live="polite"></div>
                     <button class="carousel-nav-btn" id="reviews-next" type="button" aria-label="Следующий отзыв">→</button>
                 </div>
             </div>
@@ -157,7 +161,7 @@
         <div class="author-container" data-aos="fade-up">
             <div class="author-image-wrapper">
                 <div class="author-image">
-                    <img src="images/author.jpg" alt="Дмитрий Иванов" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">
+                    <img src="images/author.jpg" alt="Дмитрий Иванов" width="280" height="380" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">
                 </div>
             </div>
             <div class="author-text">
@@ -212,35 +216,35 @@
 
     <!-- Модалка отзыва -->
     <div class="review-modal-overlay" id="review-modal-overlay" hidden>
-        <div class="review-modal">
-            <button class="review-modal-close" type="button" title="Закрыть">✕</button>
+        <div class="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+            <button class="review-modal-close" type="button" title="Закрыть" aria-label="Закрыть окно отзыва">✕</button>
             <div class="review-form-wrapper">
                 <form action="https://formspree.io/f/xzerdyby" method="POST" class="review-form">
                     <div class="form-title-row">
-                        <h3 class="serif">Оцените книгу</h3>
-                        <div class="star-rating" id="star-rating">
-                            <span class="star" data-value="1">★</span>
-                            <span class="star" data-value="2">★</span>
-                            <span class="star" data-value="3">★</span>
-                            <span class="star" data-value="4">★</span>
-                            <span class="star" data-value="5">★</span>
+                        <h3 class="serif" id="review-modal-title">Оцените книгу</h3>
+                        <div class="star-rating" id="star-rating" role="radiogroup" aria-label="Оценка книги от 1 до 5">
+                            <span class="star" data-value="1" role="radio" aria-checked="false" tabindex="0">★</span>
+                            <span class="star" data-value="2" role="radio" aria-checked="false" tabindex="-1">★</span>
+                            <span class="star" data-value="3" role="radio" aria-checked="false" tabindex="-1">★</span>
+                            <span class="star" data-value="4" role="radio" aria-checked="false" tabindex="-1">★</span>
+                            <span class="star" data-value="5" role="radio" aria-checked="false" tabindex="-1">★</span>
                             <input type="hidden" name="rating" id="rating-value" value="">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Ваше имя</label>
-                            <input type="text" name="name" required placeholder="Август" minlength="2" maxlength="50">
+                            <label for="review-name">Ваше имя</label>
+                            <input type="text" id="review-name" name="name" required placeholder="Август" minlength="2" maxlength="50" autocomplete="name">
                         </div>
                         <div class="form-group">
-                            <label>Email</label>
-                            <input type="email" name="email" required placeholder="your@email.com">
+                            <label for="review-email">Email</label>
+                            <input type="email" id="review-email" name="email" required placeholder="your@email.com" autocomplete="email">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Ваш отзыв:</label>
-                        <textarea name="message" required rows="6" placeholder="Поделитесь впечатлениями о книге. Ваше мнение очень важно!" minlength="15" maxlength="1000" id="review-message"></textarea>
-                        <div class="char-counter" id="char-counter">0 / 1000</div>
+                        <label for="review-message">Ваш отзыв:</label>
+                        <textarea id="review-message" name="message" required rows="6" placeholder="Поделитесь впечатлениями о книге. Ваше мнение очень важно!" minlength="15" maxlength="1000"></textarea>
+                        <div class="char-counter" id="char-counter" aria-live="polite">0 / 1000</div>
                     </div>
                     <button type="submit" class="btn btn-red" style="width: 100%;">Отправить отзыв</button>
                 </form>
@@ -249,10 +253,10 @@
     </div>
 
     <!-- Модалка «Спасибо» -->
-    <div class="thanks-modal-overlay" id="thanks-modal">
+    <div class="thanks-modal-overlay" id="thanks-modal" role="dialog" aria-modal="true" aria-labelledby="thanks-modal-title">
         <div class="thanks-modal-content">
-            <div class="thanks-icon">✨</div>
-            <h3 class="serif">Спасибо за отзыв!</h3>
+            <div class="thanks-icon" aria-hidden="true">✨</div>
+            <h3 class="serif" id="thanks-modal-title">Спасибо за отзыв!</h3>
             <p>Ваше мнение очень важно для нас. Я обязательно прочитаю его!</p>
             <button onclick="closeThanksModal()" class="btn btn-red" style="margin-top: 20px;">Отлично</button>
         </div>
@@ -266,6 +270,68 @@
 
     <script>
     (function () {
+        'use strict';
+
+        // ---------- AOS (если footer.js не инициализирует) ----------
+        if (window.AOS && typeof AOS.init === 'function') {
+            AOS.init({ once: true, duration: 600, offset: 80, disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+        }
+
+        // ---------- ФОЛБЭК: copyText (если footer.js не определил) ----------
+        if (typeof window.copyText !== 'function') {
+            window.copyText = function (text, e) {
+                if (e) e.stopPropagation();
+                var box = e && e.currentTarget ? e.currentTarget : document.querySelector('.copy-box');
+                var tip = box && box.querySelector('.copy-tooltip');
+                function showTip() {
+                    if (!tip) return;
+                    tip.classList.add('show');
+                    setTimeout(function () { tip.classList.remove('show'); }, 1500);
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(showTip).catch(function () {
+                        fallbackCopy(text, showTip);
+                    });
+                } else {
+                    fallbackCopy(text, showTip);
+                }
+            };
+            function fallbackCopy(text, done) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'absolute';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (err) {}
+                document.body.removeChild(ta);
+                if (done) done();
+            }
+        }
+
+        // ---------- ФОЛБЭК: closeThanksModal ----------
+        if (typeof window.closeThanksModal !== 'function') {
+            window.closeThanksModal = function () {
+                var m = document.getElementById('thanks-modal');
+                if (m) m.classList.remove('active');
+            };
+        }
+
+        // ---------- Кнопка «Наверх» (если footer.js не навесил) ----------
+        var topBtn = document.getElementById('scrollToTopBtn');
+        if (topBtn && !topBtn.dataset.bound) {
+            topBtn.dataset.bound = '1';
+            function syncTopBtn() {
+                topBtn.classList.toggle('show', window.scrollY > 300);
+            }
+            syncTopBtn();
+            window.addEventListener('scroll', syncTopBtn, { passive: true });
+            topBtn.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
         // ---------- МОДАЛКА ОТЗЫВА ----------
         // Звёзды, счётчик и отправка формы — в footer.js.
         var overlay = document.getElementById('review-modal-overlay');
@@ -274,6 +340,8 @@
             if (!overlay) return;
             overlay.hidden = false;
             document.body.style.overflow = 'hidden';
+            var first = overlay.querySelector('input, textarea, button');
+            if (first) first.focus();
         }
         function closeReview() {
             if (!overlay) return;
