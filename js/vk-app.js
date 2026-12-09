@@ -1,14 +1,6 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.2 — меню как книжный оверлей сайта: вкладки-
-   закладки (только текст) выровнены над правой страницей,
-   левая страница-обложка (серия, название книги, номер,
-   Август), правая — контент. Оглавление — змейкой плитками;
-   раскладка пересчитывается после первой отрисовки (Resize-
-   Observer), поэтому первый показ всегда правильный.
-   Читалка центрирована, в полноэкранном режиме — в свободной
-   от рекламной планки области. Вкладки «О проекте» и «Автор»
-   удалены. Звезда избранного — слева, красная.
+   Версия 6.3
    ========================================================== */
 
 (function () {
@@ -60,8 +52,8 @@ function updateThemeColor() {
 /* ========================================================
 СТИЛИ
 Большую часть вида меню дают стили сайта (reader.css) и
-reader.js/cards.js. Здесь — посадка меню в мини-приложение
-и плитки оглавления.
+reader.js/cards.js. Здесь — посадка меню в мини-приложение,
+панель «Штурвал» и плитки оглавления.
 ======================================================== */
 var style = document.createElement('style');
 style.textContent = `
@@ -75,103 +67,132 @@ html, body, .vk-mode, .book-reading, .book-right { scrollbar-width: none; -ms-ov
 
 .vk-mode {
 display: flex; flex-direction: column; height: 100vh; height: 100dvh;
-padding-top: 46px; overflow: hidden; box-sizing: border-box;
+padding-top: 58px; overflow: hidden; box-sizing: border-box;
 }
 /* читалка центрируется: когда глава короче экрана — ровно посередине */
 .vk-mode .book-reading { flex: 1 1 auto; min-height: 0; margin: auto; overflow-y: auto; }
 .vk-mode .book-reading .book-right { padding: 26px 44px 40px; }
 
-/* --- Верхняя панель --- */
+/* ==========================================================
+ВЕРХНЯЯ ПАНЕЛЬ — СТИЛЬ «ШТУРВАЛ»
+Плавающий блок по центру на прозрачной подложке: звезда
+(красная, пунктирная рамка), «Меню», прогресс с золотой
+шкалой, инструменты без рамок.
+========================================================== */
 .vk-reader-bar {
-position: fixed; top: 0; left: 0; right: 0; height: 46px;
-display: none; align-items: center; gap: 6px; padding: 0 10px;
-background: var(--bg-sand); border-bottom: 1px solid var(--border-color);
-z-index: 4400; box-sizing: border-box;
+position: fixed; top: 0; left: 0; right: 0; height: 58px;
+display: none; align-items: center; justify-content: center;
+padding: 8px 12px; box-sizing: border-box;
+z-index: 4400;
 }
-.dark-mode .vk-reader-bar { background: #0e2130; border-bottom-color: #2a3f4d; }
 .vk-mode .vk-reader-bar { display: flex; }
-.vk-mode #progress-container { top: 0; z-index: 4401; }
+.vk-mode #progress-container { display: none; } /* прогресс живёт в панели */
 
-/* слева — красная звезда избранного и «Меню» */
+.vk-bar-pill {
+display: flex; align-items: center; gap: 10px;
+max-width: min(860px, 100%); width: 100%; justify-content: center;
+padding: 8px 16px;
+background: var(--bg-paper);
+border: 1px solid var(--border-color); border-radius: 12px;
+box-shadow: 0 6px 18px rgba(0,0,0,.14);
+box-sizing: border-box;
+}
+.dark-mode .vk-bar-pill { background: #1a2f3a; border-color: #2a3f4d; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+
 .vk-bar-fav {
-height: 32px; padding: 0 12px;
-border: 1px solid var(--border-color); border-radius: 6px;
-background: var(--bg-paper); color: var(--accent-red);
+width: 34px; height: 32px; flex: 0 0 auto;
+border: 1px dashed var(--border-color); border-radius: 8px;
+background: transparent; color: var(--accent-red);
 font-size: 16px; line-height: 1; cursor: pointer; transition: all .2s;
 }
-.vk-bar-fav:hover { border-color: var(--accent-red); transform: scale(1.05); }
-.dark-mode .vk-bar-fav { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-red); }
+.vk-bar-fav:hover { border-color: var(--accent-red); border-style: solid; transform: scale(1.06); }
+.dark-mode .vk-bar-fav { color: var(--accent-red); }
 
 .vk-bar-menu-btn {
-display: flex; align-items: center; gap: 7px;
-height: 32px; padding: 0 14px;
-border: 1px solid var(--border-color); border-radius: 6px;
-background: var(--bg-paper); color: var(--accent-sea);
+height: 32px; padding: 0 14px; flex: 0 0 auto;
+border: 1px solid var(--border-color); border-radius: 8px;
+background: transparent; color: var(--accent-sea);
 font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700;
 cursor: pointer; white-space: nowrap; transition: all .2s;
 }
-.vk-bar-menu-btn:hover { border-color: var(--accent-sea); }
-.dark-mode .vk-bar-menu-btn { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
-.dark-mode .vk-bar-menu-btn:hover { border-color: var(--accent-sand); }
+.vk-bar-menu-btn:hover { background: rgba(42,110,124,.08); border-color: var(--accent-sea); }
+.dark-mode .vk-bar-menu-btn { color: var(--accent-sand); border-color: #2a3f4d; }
+.dark-mode .vk-bar-menu-btn:hover { background: rgba(212,175,55,.1); border-color: var(--accent-sand); }
 
-/* центр — прогресс */
-.vk-bar-title {
-flex: 1; min-width: 0; text-align: center;
+/* центр — прогресс с золотой шкалой под текстом */
+.vk-bar-progress {
+flex: 0 1 200px; min-width: 120px;
+text-align: center; cursor: default; user-select: none;
+}
+.vk-bar-progress .vk-bar-label {
 font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 600;
 color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.dark-mode .vk-bar-title { color: #b8c6d4; }
-
-/* справа — инструменты чтения */
-.vk-bar-tools { flex: 0 0 auto; display: flex; gap: 4px; }
-.vk-bar-tools button {
-min-width: 32px; height: 32px; padding: 0 4px;
-border: 1px solid var(--border-color); border-radius: 6px;
-background: var(--bg-paper); color: var(--text-main);
-font-size: 14px; cursor: pointer; transition: all .2s;
+.vk-bar-progress .vk-bar-track {
+display: block; height: 3px; margin-top: 4px; border-radius: 2px;
+background: rgba(203,165,110,.35); overflow: hidden;
 }
-.vk-bar-tools button.on { background: var(--accent-sea); border-color: var(--accent-sea); color: #fff; }
-.dark-mode .vk-bar-tools button { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
-.dark-mode .vk-bar-tools button.on { background: var(--accent-sand); border-color: var(--accent-sand); color: #0e2130; }
+.vk-bar-progress .vk-bar-fill {
+display: block; height: 100%; width: 0; border-radius: 2px;
+background: linear-gradient(90deg, var(--accent-sea), var(--support-gold));
+transition: width .4s ease;
+}
+.dark-mode .vk-bar-progress .vk-bar-label { color: #b8c6d4; }
+.dark-mode .vk-bar-progress .vk-bar-track { background: rgba(212,175,55,.2); }
+
+/* справа — инструменты без рамок, как в «Штурвале» */
+.vk-bar-tools { flex: 0 0 auto; display: flex; gap: 3px; }
+.vk-bar-tools button {
+min-width: 30px; height: 32px; padding: 0 4px;
+border: none; border-radius: 8px; background: transparent;
+color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all .2s;
+}
+.vk-bar-tools button:hover { color: var(--accent-sea); background: rgba(42,110,124,.08); }
+.vk-bar-tools button.on { background: var(--support-gold); color: #fff; }
+.dark-mode .vk-bar-tools button { color: #8aa0b5; }
+.dark-mode .vk-bar-tools button:hover { color: var(--accent-sand); background: rgba(212,175,55,.1); }
+.dark-mode .vk-bar-tools button.on { background: var(--support-gold); color: #0e2130; }
 
 @media (max-width: 580px) {
-.vk-bar-title { font-size: 11px; }
-.vk-bar-fav { padding: 0 9px; font-size: 14px; }
+.vk-bar-pill { padding: 6px 10px; gap: 7px; }
+.vk-bar-progress { min-width: 90px; }
+.vk-bar-progress .vk-bar-label { font-size: 11px; }
+.vk-bar-fav { width: 30px; font-size: 14px; }
 .vk-bar-menu-btn { padding: 0 10px; font-size: 13px; }
-.vk-bar-tools button { min-width: 28px; padding: 0 3px; font-size: 12px; }
+.vk-bar-tools button { min-width: 27px; height: 29px; font-size: 12px; }
 }
 
 /* --- Рекламный блок в полноэкранном режиме (справа) ---
+   Планка широкая, карточка растянута на всю её высоту.
    Место под планку резервируется полем контейнера, а лист
    читалки центрируется margin:auto в оставшейся области —
-   так он не уезжает вправо к планке. */
+   отступы от листа до краёв экрана получаются равными. */
 .vk-fs-ad-rail {
 display: none;
-position: fixed; top: 46px; right: 0; bottom: 0;
-width: 240px; box-sizing: border-box;
-padding: 14px 12px;
+position: fixed; top: 66px; right: 12px; bottom: 12px;
+width: 300px; box-sizing: border-box;
 z-index: 400;
-overflow-y: auto; scrollbar-width: none;
 }
-.vk-fs-ad-rail::-webkit-scrollbar { display: none; }
 .vk-fs .vk-fs-ad-rail { display: block; }
-.vk-fs .vk-mode { padding-right: 250px; }
+.vk-fs .vk-mode { padding-right: 324px; }
 
 .vk-ad-card {
+height: 100%;
+display: flex; flex-direction: column;
 background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
-border: 1px solid var(--border-color); border-radius: 6px;
+border: 1px solid var(--border-color); border-radius: 10px;
 box-shadow: inset 0 0 0 1px rgba(194,154,91,.25), 0 8px 20px rgba(0,0,0,.12);
-padding: 16px 14px; text-align: center;
+padding: 16px 14px; box-sizing: border-box;
 }
 .vk-ad-card .vk-ad-tag {
 font-family: 'Montserrat', sans-serif; font-size: 9px;
 letter-spacing: 2px; text-transform: uppercase;
-color: var(--text-muted); margin-bottom: 10px;
+color: var(--text-muted); margin-bottom: 10px; flex: 0 0 auto;
 }
 .vk-ad-card .vk-ad-slot {
 font-family: 'Cormorant Garamond', serif; font-style: italic;
 font-size: 14px; line-height: 1.5; color: var(--text-muted);
-min-height: 200px; display: flex; align-items: center; justify-content: center;
+flex: 1; display: flex; align-items: center; justify-content: center;
 }
 .dark-mode .vk-ad-card {
 background: linear-gradient(160deg, #12222e 55%, #0e2130);
@@ -241,15 +262,16 @@ transform: translateX(calc(min(1240px, 96vw) * .15 + 7px));
 
 /* ==========================================================
 ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ, БЕЗ ПРОКРУТКИ
-Плитки фиксированной ширины, ряды собирает JS по фактической
-ширине страницы; каждый нечётный ряд идёт в обратном
-направлении. Первая раскладка корректируется ResizeObserver.
+Плитки растягиваются на всю ширину ряда; ряды собирает JS
+по фактической ширине страницы; каждый нечётный ряд идёт
+в обратном направлении. Первая раскладка корректируется
+ResizeObserver.
 ========================================================== */
-.vk-ch-board { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-.vk-ch-row { display: flex; gap: 10px; justify-content: center; }
+.vk-ch-board { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.vk-ch-row { display: flex; gap: 10px; justify-content: center; width: 100%; }
 .vk-ch-row.rev { flex-direction: row-reverse; }
 .vk-ch-cell {
-width: 148px; height: 104px; flex: 0 0 auto;
+flex: 1 1 0; min-width: 0; height: 104px;
 display: flex; flex-direction: column; align-items: center; justify-content: center;
 gap: 8px; padding: 10px 6px;
 border: 1px solid var(--border-color); border-radius: 10px;
@@ -335,7 +357,7 @@ margin-bottom: 12px;
 .book-overlay-right { padding: 18px 14px 30px; }
 .vk-page-title { font-size: 20px; }
 .vk-page-sub { font-size: 13px; margin-bottom: 12px; }
-.vk-ch-cell { width: 118px; height: 96px; padding: 8px 4px; }
+.vk-ch-cell { height: 96px; padding: 8px 4px; }
 .vk-ch-num { width: 26px; height: 26px; font-size: 12px; }
 .vk-ch-name { font-size: 10.5px; }
 .book-overlay-right .vk-app-body .cards-grid { gap: 14px 8px; }
@@ -348,7 +370,7 @@ margin-bottom: 12px;
 .vk-fs .book-overlay-right .vk-app-body .cards-grid { gap: 28px 20px; }
 .vk-fs .vk-page-title { font-size: 34px; }
 .vk-fs .vk-page-sub { font-size: 18px; margin-bottom: 22px; }
-.vk-fs .vk-ch-cell { width: 168px; height: 118px; }
+.vk-fs .vk-ch-cell { height: 118px; }
 .vk-fs .vk-ch-num { width: 38px; height: 38px; font-size: 19px; }
 .vk-fs .vk-ch-name { font-size: 14px; }
 .vk-fs .vk-note { font-size: 16px; }
@@ -418,23 +440,29 @@ function toggleTheme() { applyTheme(!isDark()); }
 updateThemeColor();
 
 /* ========================================================
-ВЕРХНЯЯ ПАНЕЛЬ
-Слева — красная звезда избранного и «Меню», в центре —
-прогресс, справа — инструменты чтения.
+ВЕРХНЯЯ ПАНЕЛЬ «ШТУРВАЛ»
+Слева — красная звезда избранного (пунктирная рамка) и
+«Меню», в центре — прогресс с золотой шкалой, справа —
+инструменты чтения без рамок.
 ======================================================== */
 var bar = document.createElement('div');
 bar.className = 'vk-reader-bar';
 bar.innerHTML =
+'<div class="vk-bar-pill">' +
 '<button type="button" class="vk-bar-fav" data-vkact="fav" title="Добавить в избранное">★</button>' +
 '<button type="button" class="vk-bar-menu-btn" data-vkact="menu" title="Меню — главы, коллекция, книги">☰ Меню</button>' +
-'<span class="vk-bar-title">Альба-Маре</span>' +
+'<span class="vk-bar-progress" title="Прогресс по прочитанным главам">' +
+'<span class="vk-bar-label">Альба-Маре</span>' +
+'<span class="vk-bar-track"><span class="vk-bar-fill"></span></span>' +
+'</span>' +
 '<span class="vk-bar-tools">' +
-'<button type="button" data-vkact="fontminus">A−</button>' +
-'<button type="button" data-vkact="fontplus">A+</button>' +
-'<button type="button" data-vkact="bold" id="vk-bold-btn">B</button>' +
+'<button type="button" data-vkact="fontminus" title="Меньше шрифт">A−</button>' +
+'<button type="button" data-vkact="fontplus" title="Больше шрифт">A+</button>' +
+'<button type="button" data-vkact="bold" id="vk-bold-btn" title="Жирный текст">B</button>' +
 '<button type="button" data-vkact="theme" id="vk-theme-btn" title="День/ночь">🌙</button>' +
 '<button type="button" data-vkact="fullscreen" id="vk-fs-btn" title="Полный экран">⛶</button>' +
-'</span>';
+'</span>' +
+'</div>';
 document.body.appendChild(bar);
 
 /* Рекламный блок справа (виден только в полноэкранном режиме) */
@@ -461,9 +489,14 @@ function updateBarTitle() {
     var done = read ? read.size : 0;
     var pct = total > 0 ? Math.round(done / total * 100) : 0;
 
-    bar.querySelector('.vk-bar-title').textContent = total > 0
-        ? 'Глава ' + cur + '/' + total + ' (' + pct + '%)'
-        : 'Альба-Маре';
+    var label = bar.querySelector('.vk-bar-label');
+    var fill = bar.querySelector('.vk-bar-fill');
+    if (label) {
+        label.textContent = total > 0
+            ? 'Глава ' + cur + '/' + total + ' (' + pct + '%)'
+            : 'Альба-Маре';
+    }
+    if (fill) fill.style.width = pct + '%';
 
     var boldBtn = document.getElementById('vk-bold-btn');
     var reader = document.getElementById('reader-text');
@@ -652,10 +685,10 @@ var MENU_TABS = [
 { page: 'support',    label: 'Поддержать' }
 ];
 
-/* Оглавление: плитки змейкой. Размеры плиток должны совпадать
-   с CSS (в т. ч. полноэкранным и мобильным вариантами). */
-var TOC_TILE_W = 148;
-var TOC_TILE_W_MOBILE = 118;
+/* Оглавление: плитки змейкой, растягиваются на ширину ряда.
+   Константа — минимальная ширина плитки при расчёте колонок. */
+var TOC_TILE_W = 124;
+var TOC_TILE_W_MOBILE = 96;
 var TOC_GAP = 10;
 var lastTocCols = 0;
 
