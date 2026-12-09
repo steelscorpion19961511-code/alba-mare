@@ -536,20 +536,7 @@ bar.innerHTML =
 '</span>' +
 '</div>';
 document.body.appendChild(bar);
-
-(function mountAdRail() {
-    var rail = document.createElement('aside');
-    rail.className = 'vk-fs-ad-rail';
-    rail.innerHTML =
-        '<div class="vk-ad-card">' +
-        '<div class="vk-ad-tag">Реклама</div>' +
-        '<div class="vk-ad-slot" id="vk-ad-slot">' +
-        'Здесь появится реклама ВКонтакте, когда блок подключён.' +
-        '</div>' +
-        '</div>';
-    document.body.appendChild(rail);
-})();
-
+   
 function updateBarTitle() {
     var chapters = getChapters();
     var total = chapters.length;
