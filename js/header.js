@@ -8,7 +8,7 @@
   // Мгновенное применение темы — до построения шапки и отрисовки
   function applyThemeClass(dark) {
     html.classList.toggle('dark-mode', dark);
-    body.classList.toggle('dark-mode', dark);
+    if (body) body.classList.toggle('dark-mode', dark);
   }
   applyThemeClass(localStorage.getItem('alba-mare-theme') === 'dark');
 
@@ -21,20 +21,21 @@
 /* ---------- Шапка: плавающая карточка ---------- */
 #site-header {
   position: sticky;
-  top: 10px;
+  top: 0;                     /* было 10px — убираем зазор сверху */
   z-index: 1000;
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 10px 14px;
+  margin: 0 14px;             /* было 10px 14px — убираем верхний отступ */
   padding: 8px 20px;
-  border-radius: 16px;
+  border-radius: 0 0 16px 16px; /* скругляем только низ, верх прилипает к краю */
   background: rgba(252, 250, 245, .82);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(212, 175, 55, .25);
+  border-top: none;           /* верхняя граница не нужна — прилипает к краю */
   box-shadow: 0 4px 18px rgba(20, 60, 70, .10);
-  transition: padding .3s, box-shadow .3s, background .3s;
+  transition: padding .3s, box-shadow .3s, background .3s, border-radius .3s;
 }
 .dark-mode #site-header {
   background: rgba(13, 28, 40, .82);
@@ -45,6 +46,7 @@
   padding: 5px 18px;
   background: rgba(252, 250, 245, .94);
   box-shadow: 0 8px 26px rgba(20, 60, 70, .16);
+  border-radius: 0 0 14px 14px;
 }
 .dark-mode #site-header.scrolled {
   background: rgba(13, 28, 40, .94);
@@ -65,8 +67,12 @@
   pointer-events: none;
 }
 
-/* компенсация overflow-x у body — иначе sticky ломается */
-body { overflow-x: clip; }
+/* компенсация overflow-x у body — иначе sticky ломается.
+   Применяем к html с фолбэком для старых Safari. */
+html { overflow-x: clip; }
+@supports not (overflow: clip) {
+  html { overflow-x: hidden; }
+}
 
 /* ---------- Логотип ---------- */
 .logo { display: inline-flex; align-items: center; text-decoration: none; flex-shrink: 0; }
@@ -328,7 +334,7 @@ html.dark-mode .theme-knob {
         <a href="index.html#support" class="support-link">Поддержать</a>
       </nav>
       <span class="hdr-divider" aria-hidden="true"></span>
-      <button class="theme-toggle" id="theme-switch" onclick="toggleTheme()" role="switch" aria-checked="false" aria-label="Переключить тему" title="Переключить тему">
+      <button class="theme-toggle" id="theme-switch" role="switch" aria-checked="false" aria-label="Переключить тему" title="Переключить тему">
         <span class="theme-track">
           <span class="theme-icon theme-sun">${sunSvg}</span>
           <span class="theme-icon theme-moon">${moonSvg}</span>
@@ -342,16 +348,17 @@ html.dark-mode .theme-knob {
 
   document.documentElement.lang = 'ru';
 
-  var btn = document.getElementById('theme-switch');
-  if (btn) btn.setAttribute('aria-checked', html.classList.contains('dark-mode') ? 'true' : 'false');
-
-  window.toggleTheme = function () {
-    var dark = !html.classList.contains('dark-mode');
-    applyThemeClass(dark);
-    var b = document.getElementById('theme-switch');
-    if (b) b.setAttribute('aria-checked', dark ? 'true' : 'false');
-    localStorage.setItem('alba-mare-theme', dark ? 'dark' : 'light');
-  };
+  // --- Тема ---
+  var themeBtn = document.getElementById('theme-switch');
+  if (themeBtn) {
+    themeBtn.setAttribute('aria-checked', html.classList.contains('dark-mode') ? 'true' : 'false');
+    themeBtn.addEventListener('click', function () {
+      var dark = !html.classList.contains('dark-mode');
+      applyThemeClass(dark);
+      themeBtn.setAttribute('aria-checked', dark ? 'true' : 'false');
+      try { localStorage.setItem('alba-mare-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+  }
 
   // Тень и сжатие при прокрутке
   function onScroll() {
@@ -360,16 +367,21 @@ html.dark-mode .theme-knob {
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Подсветка активного пункта меню
+  // Подсветка активного пункта меню (упрощённая и предсказуемая)
   var current = location.pathname.split('/').pop() || 'index.html';
-  var currentHash = location.hash;
+  var currentHash = location.hash.replace('#', '');
   var links = header.querySelectorAll('#main-nav a');
   links.forEach(function (link) {
     var href = link.getAttribute('href') || '';
-    var path = href.split('#')[0];
-    var hash = href.split('#')[1] || '';
-    var active = (path === current && (!hash || hash === currentHash)) ||
-                 (path === current && hash && !currentHash && hash === 'reviews');
+    var parts = href.split('#');
+    var path = parts[0] || current;
+    var hash = parts[1] || '';
+    var isSamePage = path === current;
+    var active = false;
+    if (isSamePage) {
+      if (hash) active = (hash === currentHash);
+      else active = !currentHash; // «главная без якоря» активна только без хэша
+    }
     if (active) link.classList.add('active');
   });
 
@@ -392,33 +404,33 @@ html.dark-mode .theme-knob {
   var navToggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('main-nav');
   if (navToggle && nav) {
-    navToggle.addEventListener('click', function () {
+    function closeMenu() {
+      nav.classList.remove('open');
+      navToggle.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    navToggle.addEventListener('click', function (e) {
+      e.stopPropagation();
       var open = nav.classList.toggle('open');
       navToggle.classList.toggle('open', open);
       navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+
     nav.addEventListener('click', function (e) {
-      if (e.target.tagName === 'A') {
-        nav.classList.remove('open');
-        navToggle.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      }
+      // closest надёжнее, чем tagName === 'A' (ловит клики по вложенным элементам)
+      if (e.target.closest('a')) closeMenu();
     });
 
-    // Закрытие меню по Esc и клику мимо
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('open')) {
-        nav.classList.remove('open');
-        navToggle.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      }
+      if (e.key === 'Escape' && nav.classList.contains('open')) closeMenu();
     });
+
     document.addEventListener('click', function (e) {
       if (nav.classList.contains('open') &&
-          !nav.contains(e.target) && !navToggle.contains(e.target)) {
-        nav.classList.remove('open');
-        navToggle.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
+          !nav.contains(e.target) &&
+          !navToggle.contains(e.target)) {
+        closeMenu();
       }
     });
   }
