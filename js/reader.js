@@ -1,9 +1,11 @@
 /* ==========================================================
-   Альба-Маре — читалка (reader.js)
+   Альба-Маре — читалка (reader.js) — версия 2.0
    Книги, главы, inline-карточки, коллекция, оверлей разделов,
    окно находки «Морская карта», баннер «Глава прочитана»,
-   оглавление-маршрут, крышки книг, модалка «С возвращением»,
-   заставка загрузки главы.
+   оглавление-КАРТА змейкой (с декором), крышки книг,
+   модалка «С возвращением», заставка загрузки главы.
+   Скролл прогресса и баннера работает и на сайте, и в
+   мини-приложении (vk-mode) — меряется активный контейнер.
    Функции объявлены глобально — их вызывают onclick в разметке
    и vk-app.js (currentBook, bookChapters, renderChapter и т. д.).
    ========================================================== */
@@ -53,6 +55,24 @@ let readChapters = loadSet('alba-mare-read-chapters-' + currentBook);
 let unlockedCharacters = loadSet('alba-mare-characters');
 let unlockedCities = loadSet('alba-mare-cities');
 let unlockedPlaces = loadSet('alba-mare-places');
+
+/* Активный скроллер: в vk-режиме листается .book-reading,
+   на сайте — окно. Прогресс и баннер используют один и тот
+   же источник прокрутки, поэтому ведут себя одинаково. */
+function getScroller() {
+    return document.body.classList.contains('vk-mode')
+        ? (document.querySelector('.book-reading') || document.documentElement)
+        : document.documentElement;
+}
+function scrollPos() {
+    const sc = getScroller();
+    return sc === document.documentElement ? window.scrollY : sc.scrollTop;
+}
+function scrollToReaderTop() {
+    const sc = getScroller();
+    if (sc === document.documentElement) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else sc.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 // ==========================================
 // 3. ПЕРЕКЛЮЧЕНИЕ КНИГИ
@@ -112,7 +132,6 @@ async function loadChapterList(startChapter = 0) {
             <p style="text-align:center; padding: 40px 0; font-family: 'Montserrat', sans-serif; font-size: 16px; color: var(--text-muted);">
                 Эта книга ещё в работе.
             </p>
-
         `;
         document.getElementById('book-progress-top').innerText = '';
         document.getElementById('chapter-progress-top').innerText = '';
@@ -155,29 +174,11 @@ async function renderChapter() {
         `;
         applyFontSettings();
 
-        // Скрываем старые карточки в главах и готовим их к клику
-        document.querySelectorAll('.character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card').forEach(el => {
-            const isAlreadyOpened = el.classList.contains('opened');
-            if (!isAlreadyOpened) {
-                const img = el.querySelector('img');
-                if (img) {
-                    el.dataset.image = img.getAttribute('src');
-                    img.style.display = 'none';
-                }
-                const overlay = el.querySelector('.card-overlay');
-                if (overlay) overlay.style.display = 'none';
-
-                if (!el.querySelector('.inline-card-closed-text')) {
-                    const textDiv = document.createElement('div');
-                    textDiv.className = 'inline-card-closed-text';
-                    textDiv.textContent = 'Нажмите, чтобы открыть';
-                    el.appendChild(textDiv);
-                }
-            }
-        });
-
-        // Восстанавливаем уже открытые inline-карточки
-        document.querySelectorAll('.character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card').forEach(el => {
+        // Один проход по inline-карточкам: закрываем ещё не открытые,
+        // восстанавливаем уже открытые, навешиваем клик.
+        document.querySelectorAll(
+            '.character-inline-card, .artifact-inline-card, .city-inline-card, .place-inline-card'
+        ).forEach(el => {
             let type = el.dataset.type;
             let id = el.dataset.id;
 
@@ -194,20 +195,35 @@ async function renderChapter() {
                     el.dataset.id = id;
                 }
             }
-            if (el.hasAttribute('onclick')) {
-                el.removeAttribute('onclick');
-            }
-            el.onclick = function() { openInlineCard(this); };
+            if (el.hasAttribute('onclick')) el.removeAttribute('onclick');
+            el.onclick = function () { openInlineCard(this); };
 
-            if (!type || !id) return;
-            const sets = {
-                character: unlockedCharacters,
-                artifact:  foundArtifacts,
-                city:      unlockedCities,
-                place:     unlockedPlaces
-            };
-            if (sets[type] && sets[type].has(id)) {
-                revealInlineCard(el, false);
+            if (!el.classList.contains('opened')) {
+                const img = el.querySelector('img');
+                if (img) {
+                    el.dataset.image = img.getAttribute('src');
+                    img.style.display = 'none';
+                }
+                const overlay = el.querySelector('.card-overlay');
+                if (overlay) overlay.style.display = 'none';
+                if (!el.querySelector('.inline-card-closed-text')) {
+                    const textDiv = document.createElement('div');
+                    textDiv.className = 'inline-card-closed-text';
+                    textDiv.textContent = 'Нажмите, чтобы открыть';
+                    el.appendChild(textDiv);
+                }
+            }
+
+            if (type && id) {
+                const sets = {
+                    character: unlockedCharacters,
+                    artifact:  foundArtifacts,
+                    city:      unlockedCities,
+                    place:     unlockedPlaces
+                };
+                if (sets[type] && sets[type].has(id)) {
+                    revealInlineCard(el, false);
+                }
             }
         });
 
@@ -236,7 +252,7 @@ async function renderChapter() {
         document.getElementById('btn-next').disabled = currentChapter === bookChapters.length - 1;
 
         localStorage.setItem(book.progressKey, currentChapter);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToReaderTop();
         // первые полторы секунды после смены главы баннер «прочитано» молчит:
         // события скролла от плавной прокрутки наверх не считаются дочитыванием
         suppressBannerUntil = Date.now() + 1500;
@@ -334,7 +350,7 @@ function refreshCollectionIfOpen() {
 }
 
 // ==========================================
-// 6а. ОКНО НАХОДКИ — «Морская карта» (вариант 2 превью).
+// 6а. ОКНО НАХОДКИ — «Морская карта».
 // Показывает найденную карточку поверх страницы.
 // При появлении из-под таблички разово выстреливают искры.
 // Анимации am-sheen и am-rise берутся из стилей cards.js.
@@ -541,8 +557,9 @@ function showFoundPopup(type, id) {
 
 // ==========================================
 // 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ
-// Баннер, заставка, маршрут, крышки книг (в ряд, фикс. размер),
-// серия на левой странице, кнопки (вариант 3).
+// Баннер, заставка, ОГЛАВЛЕНИЕ-КАРТА (змейкой, с декором),
+// крышки книг (в ряд, фикс. размер), серия на левой странице,
+// кнопки (вариант 3).
 // ==========================================================
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
@@ -585,58 +602,120 @@ function showFoundPopup(type, id) {
             100% { transform: translateX(-50%) translateY(40%) scale(.96);  opacity: 0; }
         }
 
-        /* --- ОГЛАВЛЕНИЕ КАК МАРШРУТ --- */
-        .book-overlay-right .toc-list {
-            display: flex !important;
-            flex-direction: column;
-            gap: 2px;
-            max-width: 420px;
-            margin: 0 auto;
-        }
-        .toc-route { position: relative; }
-        .toc-route::before {
-            content: ''; position: absolute; left: 21px; top: 26px; bottom: 26px;
-            border-left: 2px dashed rgba(212,175,55,.5);
-        }
-        .route-item {
-            display: flex; align-items: center; gap: 14px;
-            padding: 8px 10px; cursor: pointer; border-radius: 8px;
-            font-family: 'Montserrat', sans-serif; font-size: 13px; transition: background .2s;
+        /* ==========================================================
+           ОГЛАВЛЕНИЕ-КАРТА: змейкой, с декором
+           Плитки фиксированной ширины, ряды собирает JS; нечётные
+           ряды идут в обратном направлении. Вокруг — «картуш»:
+           двойной золотой кант, точечная сетка старой карты,
+           роза-компас в углу; сквозь ряды идёт пунктир маршрута,
+           видимый в промежутках между плитками.
+           ========================================================== */
+        .vk-ch-map {
             position: relative;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 28px 24px 24px;
+            border: 1px solid rgba(212,175,55,.5);
+            outline: 1px solid rgba(212,175,55,.22);
+            outline-offset: 5px;
+            border-radius: 12px;
+            background:
+                radial-gradient(rgba(203,165,110,.18) 1px, transparent 1.4px),
+                linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+            background-size: 26px 26px, auto;
+            box-shadow: 0 10px 28px rgba(0,0,0,.14);
+            box-sizing: border-box;
         }
-        .route-item:hover { background: rgba(212,175,55,.08); }
-        .route-dot {
-            width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%;
+        /* роза-компас в правом верхнем углу карты */
+        .vk-ch-map::after {
+            content: '✦';
+            position: absolute; top: 8px; right: 14px;
+            font-size: 24px; line-height: 1;
+            color: rgba(212,175,55,.55);
+            text-shadow: 0 0 12px rgba(212,175,55,.35);
+            pointer-events: none;
+        }
+        .vk-ch-map .map-caption {
+            font-family: 'Cinzel', serif; font-size: 11px;
+            letter-spacing: 3px; text-transform: uppercase;
+            color: var(--support-gold);
+            text-align: center; margin-bottom: 16px;
+        }
+        .dark-mode .vk-ch-map {
+            background:
+                radial-gradient(rgba(212,175,55,.09) 1px, transparent 1.4px),
+                linear-gradient(160deg, #12222e 55%, #0e2130);
+            border-color: rgba(212,175,55,.35);
+            box-shadow: 0 10px 28px rgba(0,0,0,.4);
+        }
+
+        .vk-ch-board { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+        .vk-ch-row { display: flex; gap: 10px; justify-content: center; position: relative; }
+        .vk-ch-row.rev { flex-direction: row-reverse; }
+        /* пунктир маршрута сквозь ряд — виден между плитками */
+        .vk-ch-row::before {
+            content: ''; position: absolute;
+            left: 6%; right: 6%; top: 50%;
+            border-top: 2px dashed rgba(212,175,55,.3);
+            pointer-events: none;
+        }
+        .dark-mode .vk-ch-row::before { border-top-color: rgba(212,175,55,.22); }
+        .vk-ch-cell {
+            width: 148px; height: 104px; flex: 0 0 auto;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 8px; padding: 10px 6px;
+            border: 1px solid var(--border-color); border-radius: 10px;
+            background: var(--bg-paper); cursor: pointer; text-align: center;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+            box-sizing: border-box;
+            position: relative; z-index: 1;
+        }
+        .vk-ch-cell:hover {
+            border-color: var(--accent-sea);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(0,0,0,.12);
+        }
+        .vk-ch-num {
+            width: 32px; height: 32px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            font-size: 10px; position: relative; z-index: 1;
-            background: var(--bg-paper); border: 2px solid var(--border-color);
-            color: var(--text-muted); box-sizing: border-box;
+            font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700;
+            color: var(--accent-sea); border: 2px solid var(--border-color);
+            background: var(--bg-paper); box-sizing: border-box; flex: 0 0 auto;
         }
-        .route-num {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 15px; font-weight: 700; min-width: 20px; text-align: center;
+        .vk-ch-name {
+            font-family: 'Montserrat', sans-serif; font-size: 12px; line-height: 1.3;
+            color: var(--text-main); text-align: center;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden;
         }
-        .route-name { color: var(--text-main); flex: 1; min-width: 0; }
-        .route-flag { margin-left: auto; font-size: 13px; opacity: 0; color: var(--support-gold); }
-        .route-item.done .route-dot { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
-        .route-item.done .route-num { color: var(--support-gold); }
-        .route-item.done .route-name { color: var(--text-muted); }
-        .route-item.done .route-flag { opacity: 1; }
-        .route-item.current .route-dot {
-            border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0;
+        .vk-ch-flag { font-size: 9px; color: var(--support-gold); line-height: 1; visibility: hidden; }
+        .vk-ch-cell.done { border-color: rgba(212, 175, 55, .55); }
+        .vk-ch-cell.done .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
+        .vk-ch-cell.done .vk-ch-name { color: var(--text-muted); }
+        .vk-ch-cell.done .vk-ch-flag { visibility: visible; }
+        .vk-ch-cell.current {
+            border-color: var(--support-gold);
+            box-shadow: inset 0 0 0 1px rgba(212,175,55,.4);
             animation: route-pulse 2.2s ease-in-out infinite;
         }
-        .route-item.current .route-num { color: var(--support-gold); }
-        .route-item.current .route-name { font-weight: 600; color: var(--accent-sea); }
+        .vk-ch-cell.current .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
+        .vk-ch-cell.current .vk-ch-name { font-weight: 600; color: var(--accent-sea); }
+        .dark-mode .vk-ch-cell { background: #1a2f3a; border-color: #2a3f4d; }
+        .dark-mode .vk-ch-cell.done .vk-ch-num,
+        .dark-mode .vk-ch-cell.current .vk-ch-num { background: rgba(212,175,55,.14); }
+        .dark-mode .vk-ch-cell.current .vk-ch-name { color: var(--accent-sand); }
+        .dark-mode .vk-ch-cell:hover { border-color: var(--accent-sand); }
         @keyframes route-pulse {
-            0%, 100% { box-shadow: 0 0 0 4px rgba(212,175,55,.18); }
-            50%      { box-shadow: 0 0 0 9px rgba(212,175,55,.07); }
+            0%, 100% { box-shadow: inset 0 0 0 1px rgba(212,175,55,.4), 0 0 0 4px rgba(212,175,55,.18); }
+            50%      { box-shadow: inset 0 0 0 1px rgba(212,175,55,.4), 0 0 0 9px rgba(212,175,55,.07); }
         }
-        .dark-mode .route-dot { background: #1a2f3a; border-color: #2a3f4d; }
-        .dark-mode .route-item.done .route-dot,
-        .dark-mode .route-item.current .route-dot { background: rgba(212,175,55,.14); }
-        .dark-mode .route-item.current .route-name { color: var(--accent-sand); }
-        .dark-mode .route-item:hover { background: rgba(212,175,55,.06); }
+        @media (max-width: 760px) {
+            .vk-ch-cell { width: 118px; height: 96px; padding: 8px 4px; }
+            .vk-ch-num { width: 26px; height: 26px; font-size: 12px; }
+            .vk-ch-name { font-size: 10.5px; }
+            .vk-ch-map { padding: 20px 12px 16px; }
+            .vk-ch-map::after { font-size: 18px; top: 6px; right: 10px; }
+        }
 
         /* --- КРЫШКИ КНИГ: в ряд, фиксированный размер --- */
         .books-list {
@@ -831,7 +910,7 @@ function showFoundPopup(type, id) {
             .chapter-banner.show { animation: none; opacity: 0; }
             .chapter-splash-overlay .splash-compass-b .star,
             .chapter-splash-overlay .splash-compass-b .rays,
-            .route-item.current .route-dot { animation: none; }
+            .vk-ch-cell.current { animation: none; }
         }
     `;
     const st = document.createElement('style');
@@ -873,6 +952,7 @@ function hideChapterSplash() {
 // ==========================================
 // 6г. БАННЕР «ГЛАВА ПРОЧИТАНА»
 // Показывается один раз на главу — когда дочитали до конца.
+// Работает и в vk-режиме (скролл .book-reading), и на сайте.
 // ==========================================
 (function initChapterBanner() {
     function mount() {
@@ -900,7 +980,10 @@ let suppressBannerUntil = 0;
 function maybeShowChapterBanner() {
     if (document.hidden) return;
     if (Date.now() < suppressBannerUntil) return;
-    const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
+    const sc = getScroller();
+    const nearBottom = sc === document.documentElement
+        ? window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60
+        : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 60;
     if (!nearBottom) return;
     const key = 'alba-mare-banner-' + currentBook;
     const shown = loadSet(key);
@@ -915,7 +998,6 @@ function maybeShowChapterBanner() {
     void b.offsetWidth;
     b.classList.add('show');
 }
-window.addEventListener('scroll', maybeShowChapterBanner, { passive: true });
 
 // ==========================================
 // 7. КОЛЛЕКЦИЯ
@@ -1026,17 +1108,27 @@ function changeFontSize(step) {
 }
 
 function updateProgressBar() {
-    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const sc = getScroller();
+    const isWindow = sc === document.documentElement;
+    const totalHeight = isWindow
+        ? document.documentElement.scrollHeight - window.innerHeight
+        : sc.scrollHeight - sc.clientHeight;
+    const pos = isWindow ? window.scrollY : sc.scrollTop;
     const progressBar = document.getElementById('progress-bar');
     if (!progressBar) return;
-    if (totalHeight > 0) {
-        const scrollPercentage = (window.scrollY / totalHeight) * 100;
-        progressBar.style.width = scrollPercentage + '%';
-    } else {
-        progressBar.style.width = '100%';
-    }
+    progressBar.style.width = (totalHeight > 0 ? (pos / totalHeight) * 100 : 100) + '%';
 }
-window.addEventListener('scroll', updateProgressBar);
+
+/* Слушаем и окно, и лист читалки: в vk-режиме скроллится
+   .book-reading, на сайте — окно; лишний слушатель не мешает. */
+window.addEventListener('scroll', updateProgressBar, { passive: true });
+window.addEventListener('scroll', maybeShowChapterBanner, { passive: true });
+(function bindReaderScroll() {
+    const sc = document.querySelector('.book-reading');
+    if (!sc) return;
+    const onScroll = () => { updateProgressBar(); maybeShowChapterBanner(); };
+    sc.addEventListener('scroll', onScroll, { passive: true });
+})();
 
 // ==========================================
 // 9. ЖИРНОСТЬ ШРИФТА И КНОПКИ ПАНЕЛИ
@@ -1066,8 +1158,10 @@ function toggleFontWeight() {
 
 // ==========================================
 // 10. ОВЕРЛЕЙ: ОТКРЫТИЕ / ЗАКРЫТИЕ / ВКЛАДКИ
+// Оверлей берём лениво — скрипт может грузиться из <head>,
+// когда body ещё нет.
 // ==========================================
-const bookOverlay = document.getElementById('book-overlay');
+function getBookOverlay() { return document.getElementById('book-overlay'); }
 
 /* Серия и номер книги на левой странице-обложке оверлея */
 function updateBookLeftPage() {
@@ -1107,13 +1201,15 @@ function showPage(pageId) {
     if (pageId === 'toc-page') renderTOC();
     if (pageId === 'collection-page') renderCollection();
     if (pageId === 'books-page') renderBooksPage();
-    bookOverlay.hidden = false;
+    const overlay = getBookOverlay();
+    if (overlay) overlay.hidden = false;
     document.body.style.overflow = 'hidden';
 }
 
 function hideAllPages() {
-    if (!bookOverlay) return;
-    bookOverlay.hidden = true;
+    const overlay = getBookOverlay();
+    if (!overlay) return;
+    overlay.hidden = true;
     document.body.style.overflow = '';
 }
 
@@ -1153,25 +1249,87 @@ function renderBooksPage() {
     });
 }
 
+/* ==========================================
+   ОГЛАВЛЕНИЕ-КАРТА: змейкой, как в приложении.
+   Ряды набираются по фактической ширине страницы;
+   нечётные ряды идут в обратном направлении. Вокруг —
+   «картуш»: рамка, точечная сетка, роза-компас,
+   пунктир маршрута между плитками.
+   ========================================== */
+const TOC_TILE_W = 148;
+const TOC_GAP = 10;
+
 function renderTOC() {
     const list = document.getElementById('toc-list');
     if (!list) return;
+
+    const map = document.createElement('div');
+    map.className = 'vk-ch-map';
+    const caption = document.createElement('div');
+    caption.className = 'map-caption';
+    caption.textContent = 'Маршрут по главам';
+    map.appendChild(caption);
+
+    const board = document.createElement('div');
+    board.className = 'vk-ch-board';
+
+    /* сколько плиток в ряд — по реальной ширине контейнера */
+    const avail = Math.max(280, (list.clientWidth || 640) - 60);
+    const cols = Math.min(8, Math.max(2, Math.floor((avail - TOC_GAP) / (TOC_TILE_W + TOC_GAP))));
+
+    for (let r = 0; r * cols < bookChapters.length; r++) {
+        const row = document.createElement('div');
+        row.className = 'vk-ch-row' + (r % 2 === 1 ? ' rev' : '');
+
+        for (let c = 0; c < cols; c++) {
+            const index = r * cols + c;
+            if (index >= bookChapters.length) break;
+            const chapter = bookChapters[index];
+            const isRead = readChapters.has(index);
+            const isCurrent = index === currentChapter;
+            const cleanTitle = String(chapter.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
+
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'vk-ch-cell' + (isRead ? ' done' : '') + (isCurrent ? ' current' : '');
+            cell.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
+
+            const numEl = document.createElement('span');
+            numEl.className = 'vk-ch-num';
+            numEl.textContent = index + 1;
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'vk-ch-name';
+            nameEl.textContent = cleanTitle;
+
+            const flagEl = document.createElement('span');
+            flagEl.className = 'vk-ch-flag';
+            flagEl.textContent = '✦';
+            if (!isRead) flagEl.style.visibility = 'hidden';
+
+            cell.appendChild(numEl);
+            cell.appendChild(nameEl);
+            cell.appendChild(flagEl);
+            row.appendChild(cell);
+        }
+        board.appendChild(row);
+    }
+
+    map.appendChild(board);
     list.innerHTML = '';
-    list.classList.add('toc-route');
-    bookChapters.forEach((chapter, index) => {
-        const isCurrent = index === currentChapter;
-        const isRead = readChapters.has(index);
-        const cleanTitle = String(chapter.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
-        const item = document.createElement('div');
-        item.className = `route-item ${isRead ? 'done' : ''} ${isCurrent ? 'current' : ''}`;
-        item.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
-        item.innerHTML = `
-            <span class="route-dot"><span class="route-num">${index + 1}</span></span>
-            <span class="route-name">${cleanTitle}</span>
-            <span class="route-flag">✦</span>`;
-        list.appendChild(item);
-    });
+    list.appendChild(map);
 }
+
+/* Пересобрать карту при изменении окна, пока вкладка открыта */
+var tocResizeTimer = null;
+window.addEventListener('resize', function () {
+    const overlay = getBookOverlay();
+    if (!overlay || overlay.hidden) return;
+    const tocPage = document.getElementById('toc-page');
+    if (!tocPage || !tocPage.classList.contains('active')) return;
+    clearTimeout(tocResizeTimer);
+    tocResizeTimer = setTimeout(renderTOC, 200);
+});
 
 // ==========================================
 // 11. ПАНЕЛЬ ИНСТРУМЕНТОВ: прячется при скролле вниз,
@@ -1242,7 +1400,11 @@ window.closeResumeModal = function (event) {
 
 window.resumeReading = function () {
     const modal = document.getElementById('resume-modal');
-    currentChapter = parseInt(modal.dataset.chapter);
+    let idx = parseInt(modal.dataset.chapter) || 0;
+    /* защита: глава могла исчезнуть из списка, если он менялся */
+    if (idx >= bookChapters.length) idx = Math.max(0, bookChapters.length - 1);
+    if (idx < 0) idx = 0;
+    currentChapter = idx;
     modal.style.display = 'none';
     renderChapter();
 };
