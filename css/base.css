@@ -135,21 +135,67 @@ section { padding: 100px 10%; scroll-margin-top: 100px; }
 .dark-mode .header-read-btn { background: linear-gradient(160deg, #8a2f2f, #6e2424); }
 .dark-mode .btn-green    { background: linear-gradient(160deg, #23854f, #175e36); }
 
-/* Знак возрастного ограничения 16+ */
+/* --- Знак возрастного ограничения 16+ --- */
 .age-badge {
-    display: inline-block;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     align-self: center;
-    padding: 3px 9px;
-    border: 1px solid var(--support-gold);
-    border-radius: 4px;
+    min-width: 38px;
+    height: 27px;
+    padding: 0 11px;
     font-family: 'Montserrat', sans-serif;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     color: var(--support-gold);
+    border: none;
+    border-radius: 4px;
+    cursor: help;
     user-select: none;
+    background: linear-gradient(160deg,
+        rgba(212, 175, 55, .16),
+        rgba(212, 175, 55, .04) 55%,
+        rgba(212, 175, 55, .12));
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .5),
+        0 2px 6px rgba(20, 60, 70, .15);
+    transition: transform .3s, box-shadow .3s, color .3s;
 }
+/* внутренний золотой контур — тиснение, как на кнопках */
+.age-badge::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid rgba(212, 175, 55, .35);
+    border-radius: 2px;
+    pointer-events: none;
+}
+.age-badge:hover {
+    transform: translateY(-1px);
+    color: #e8c25c;
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .8),
+        0 4px 10px rgba(20, 60, 70, .2),
+        0 0 14px rgba(212, 175, 55, .35);
+}
+
 .dark-mode .age-badge {
     color: var(--accent-sand);
-    border-color: var(--accent-sand);
+    background: linear-gradient(160deg,
+        rgba(194, 154, 91, .2),
+        rgba(194, 154, 91, .06) 55%,
+        rgba(194, 154, 91, .15));
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .6),
+        0 2px 6px rgba(0, 0, 0, .4);
+}
+.dark-mode .age-badge::before { border-color: rgba(194, 154, 91, .4); }
+.dark-mode .age-badge:hover {
+    color: #d8b877;
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .85),
+        0 4px 10px rgba(0, 0, 0, .45),
+        0 0 14px rgba(194, 154, 91, .3);
 }
