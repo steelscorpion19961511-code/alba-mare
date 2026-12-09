@@ -30,7 +30,7 @@ const charactersData = {
 // --- ГОРОДА (data-id в главе: data-type="city") ---
 const citiesData = {
     'alba-mare':       { image: 'images/cities/alba-mare.jpg', nameRu: 'Альба-Маре',     roleRu: '«Свет, рождённый морем»',       quoteRu: '«Небо здесь встречается с морем так близко, что граница между ними исчезает»' },
-    'greymut': { image: 'images/cities/greymut.jpg', nameRu: 'Греймут', roleRu: 'Серый город у Серых Хребтов', quoteRu: '«Пахнет хвоей, смолой и дымом лесопилок»' },
+    'greymut': { image: 'images/cities/greymut.jpg', nameRu: 'Греймут', roleRu: 'Город у Серых Хребтов', quoteRu: '«Пахнет хвоей, смолой и дымом лесопилок»' },
     'ytes':       { image: 'images/cities/...', nameRu: 'Морской Утёс',     roleRu: 'Портовый город',       quoteRu: ' описание' },
     'vindholm':       { image: 'images/cities/vindholm.jpg', nameRu: 'Виндхольм',     roleRu: 'Портовый город',       quoteRu: ' описание' },
     'vistaria':       { image: 'images/cities/vistaria.jpg', nameRu: 'Вистария',     roleRu: 'Столица южного королевства',       quoteRu: 'Город цветов и солнца' }
