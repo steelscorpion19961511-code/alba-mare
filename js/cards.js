@@ -12,7 +12,8 @@ const artifactsData = {
     'guitar':  { image: 'images/artifacts/guitar.jpg', titleRu: 'Гитара',    roleRu: ' ',            descRu: 'Инструмент, оставленный купцом' },
     'rukopis':     { image: 'images/artifacts/rukopis.jpg', titleRu: 'Рукопись', roleRu: ' ', descRu: '«Я ждал тебя на берегу… Хоть и видел там вдали грозу…»' },
     'swords':   { image: 'images/artifacts/swords.jpg',    titleRu: 'Клинок отца',     roleRu: ' ',    descRu: 'Полуторный меч с потертой рукоятью' },
-    'compass': { image: 'images/artifacts/trava.jpg', titleRu: 'Целебные травы',   roleRu: ' ',    descRu: 'Мешочек трав от Эльзы' },
+    
+    'trava': { image: 'images/artifacts/trava.jpg', titleRu: 'Целебные травы',   roleRu: ' ',    descRu: 'Мешочек трав от Эльзы' },
     'noj':     { image: 'images/artifacts/noj.jpg', titleRu: 'Нож', roleRu: ' ', descRu: 'Нож подаренный Бьорном' },
     'boock':     { image: 'images/artifacts/boock.jpg', titleRu: 'Книга старейшины', roleRu: ' ', descRu: 'Содержит традиции, сказки и историю севера' }
 };
@@ -20,6 +21,8 @@ const artifactsData = {
 // --- ПЕРСОНАЖИ (data-id в главе: data-type="character") ---
 const charactersData = {
     'matteo': { image: 'images/characters/matteo.jpg', nameRu: 'Маттео', roleRu: 'Торговец и Наставник', quoteRu: '«Инструмент — это просто дерево и струны. Главное — внутри»' },
+    'arno': { image: 'images/characters/arno.jpg', nameRu: 'Арно', roleRu: 'Старый Бард', quoteRu: '«Зло легче ненавидеть, когда оно простое. Но люди редко бывают простыми.»' },
+    
     'mira':   { nameRu: 'Мира',  roleRu: 'Странница',        quoteRu: '«Дом — это не стены. Это те, кто ждёт тебя»' },
     'einar':  { nameRu: 'Эйнар', roleRu: 'Северный охотник', quoteRu: '«Тишина иногда громче любого крика»' }
 };
@@ -27,15 +30,19 @@ const charactersData = {
 // --- ГОРОДА (data-id в главе: data-type="city") ---
 const citiesData = {
     'alba-mare':       { image: 'images/cities/alba-mare.jpg', nameRu: 'Альба-Маре',     roleRu: '«Свет, рождённый морем»',       quoteRu: '«Небо здесь встречается с морем так близко, что граница между ними исчезает»' },
-    'vistaria':       { image: 'images/cities/vistaria.jpg', nameRu: 'Вистария',     roleRu: 'Столица южного королевства',       quoteRu: 'Город цветов и солнца' },
-    'greymut': { image: 'images/cities/greymut.jpg', nameRu: 'Греймут', roleRu: 'Серый город у Серых Хребтов', quoteRu: '«Пахнет хвоей, смолой и дымом лесопилок»' }
+    'greymut': { image: 'images/cities/greymut.jpg', nameRu: 'Греймут', roleRu: 'Серый город у Серых Хребтов', quoteRu: '«Пахнет хвоей, смолой и дымом лесопилок»' },
+    'ytes':       { image: 'images/cities/...', nameRu: 'Морской Утёс',     roleRu: 'Портовый город',       quoteRu: ' описание' },
+    'vindholm':       { image: 'images/cities/vindholm.jpg', nameRu: 'Виндхольм',     roleRu: 'Портовый город',       quoteRu: ' описание' },
+    'vistaria':       { image: 'images/cities/vistaria.jpg', nameRu: 'Вистария',     roleRu: 'Столица южного королевства',       quoteRu: 'Город цветов и солнца' }
 };
 
 // --- МЕСТА (data-id в главе: data-type="place") ---
 const placesData = {
     'tainaya':      { image: 'images/places/tainaya.jpg', nameRu: 'Тайная бухта',       roleRu: 'Бухта',   quoteRu: '«Может быть, ещё не поздно всё изменить»' },
     'proshianiya': { image: 'images/places/proshianiya.jpg', nameRu: 'Бухта прощанья',  roleRu: 'Бухта', quoteRu: '«Море принимает своих — так здесь говорили, провожая пепел по ветру»' },
-    'graychiken': { image: 'images/places/graychiken.jpg', nameRu: 'Таверна «Серый Петух»',  roleRu: 'Таверна', quoteRu: '«Первая сцена»' }
+    'graychiken': { image: 'images/places/graychiken.jpg', nameRu: 'Таверна «Серый Петух»',  roleRu: 'Таверна', quoteRu: '«Первая сцена»' },
+    'severz': { image: 'images/places/severz.jpg', nameRu: '«Северная Заря»',  roleRu: 'Корабль', quoteRu: ' описание' }
+};
 };
 
 // =====================================================
