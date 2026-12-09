@@ -1,12 +1,14 @@
 /* ==========================================================
    Альба-Маре — index.css
    Только главная страница: hero, книги, отзывы, автор, поддержка.
+   Шапка полностью в header.js (sticky-карточка), поэтому отступы
+   сверху рассчитаны на неё, а не на старую fixed-шапку.
    ========================================================== */
 
 /* --- ГЛАВНЫЙ ЭКРАН --- */
 .hero {
     position: relative;
-    padding: 150px 10% 100px;
+    padding: 60px 10% 100px;   /* было 150px — под fixed-шапку; sticky занимает место в потоке */
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -72,7 +74,8 @@
     flex-direction: column;
     overflow: hidden;
     position: relative;
-    width: 300px;
+    width: 100%;              /* было 300px — на узких экранах вылезала */
+    max-width: 300px;
     box-shadow:
         inset 0 0 0 1px rgba(194, 154, 91, .25),
         inset 0 0 40px rgba(194, 154, 91, .06),
@@ -366,6 +369,7 @@
     flex: 0 0 100%;
     width: 100%;
     height: min(58vh, 500px);
+    min-height: 320px;        /* защита на низких экранах */
     margin: 0;
     display: flex;
     flex-direction: column;
@@ -636,6 +640,24 @@
     box-sizing: border-box;
 }
 .copy-box:hover { background: #0e2130; border-color: rgba(212, 175, 55, .7); }
-.copy-box span { font-family: monospace; font-size: 14px; color: #fff; letter-spacing: 1px; white-space: nowrap; }
+.copy-box span {
+    font-family: monospace;
+    font-size: 14px;
+    color: #fff;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow-x: auto;         /* длинный номер не вылезает за рамку */
+    max-width: 100%;
+    scrollbar-width: none;
+}
+.copy-box span::-webkit-scrollbar { display: none; }
 .copy-tooltip { position: absolute; top: -25px; right: 0; background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .copy-tooltip.show { opacity: 1; }
+
+/* --- Уважение к отключённым анимациям --- */
+@media (prefers-reduced-motion: reduce) {
+    .reviews-august { animation: none; }
+    .thanks-icon { animation: none; }
+    .hero-grid-img:hover { transform: none; }
+    .book-card:hover { transform: none; }
+}
