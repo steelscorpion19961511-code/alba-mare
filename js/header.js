@@ -1,7 +1,4 @@
 // header.js — общая шапка сайта «Альба-Маре»
-// Всё в одном файле: стили встроятся в страницу сами.
-// Подключение: <script src="header.js"></script> перед </body> на каждой странице.
-// Отдельный header.css больше НЕ нужен — можно удалить и убрать его <link>.
 
 (function () {
   var html = document.documentElement;
