@@ -40,7 +40,7 @@ const citiesData = {
 const placesData = {
     'tainaya':      { image: 'images/places/tainaya.jpg', nameRu: 'Тайная бухта',       roleRu: 'Бухта',   quoteRu: '«Может быть, ещё не поздно всё изменить»' },
     'proshianiya': { image: 'images/places/proshianiya.jpg', nameRu: 'Бухта прощанья',  roleRu: 'Бухта', quoteRu: '«Море принимает своих — так здесь говорили, провожая пепел по ветру»' },
-    'graychiken': { image: 'images/places/graychiken.jpg', nameRu: 'Таверна «Серый Петух»',  roleRu: 'Таверна', quoteRu: '«Первая сцена»' },
+    'graychiken': { image: 'images/places/graychiken.jpg', nameRu: '«Серый Петух»',  roleRu: 'Таверна', quoteRu: '«Первая сцена»' },
     'severz': { image: 'images/places/severz.jpg', nameRu: '«Северная Заря»',  roleRu: 'Корабль', quoteRu: ' описание' }
 };
 
