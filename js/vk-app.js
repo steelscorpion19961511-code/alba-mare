@@ -1,6 +1,6 @@
-/* ==========================================================
+ /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.5
+   Версия 6.7
    ========================================================== */
 
 (function () {
@@ -38,6 +38,10 @@ donateThanks: 'Спасибо за поддержку!'
 };
 
 if (hasBridge()) safe(function () { vkBridge.send('VKWebAppInit'); });
+
+/* ВАЖНО: без этого класса не работает ни панель, ни сжатие под
+   рекламный рейл, ни центрирование листа читалки. */
+document.body.classList.add('vk-mode');
 
 function updateThemeColor() {
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -176,7 +180,8 @@ width: clamp(320px, 46vw, 720px); box-sizing: border-box;
 z-index: 400;
 }
 .vk-fs .vk-fs-ad-rail { display: block; }
-.vk-fs .vk-mode { padding-right: clamp(344px, calc(46vw + 24px), 744px); }
+/* оба класса на body — селектор без пробела */
+.vk-fs.vk-mode { padding-right: clamp(344px, calc(46vw + 24px), 744px); }
 
 .vk-ad-card {
 height: 100%;
@@ -195,6 +200,7 @@ color: var(--text-muted); margin-bottom: 10px; flex: 0 0 auto;
 font-family: 'Cormorant Garamond', serif; font-style: italic;
 font-size: 14px; line-height: 1.5; color: var(--text-muted);
 flex: 1; display: flex; align-items: center; justify-content: center;
+text-align: center; padding: 0 10px;
 }
 .dark-mode .vk-ad-card {
 background: linear-gradient(160deg, #12222e 55%, #0e2130);
@@ -205,7 +211,7 @@ box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 8px 24px rgba(0,0,0,.4);
 .dark-mode .vk-ad-card .vk-ad-slot { color: #a0b2c6; }
 @media (max-width: 1100px) {
 .vk-fs .vk-fs-ad-rail { display: none; }
-.vk-fs .vk-mode { padding-right: 0; }
+.vk-fs.vk-mode { padding-right: 0; }
 }
 
 /* ==========================================================
@@ -378,7 +384,8 @@ margin-bottom: 12px;
 .vk-ch-cell { height: 96px; padding: 8px 4px; }
 .vk-ch-num { width: 26px; height: 26px; font-size: 12px; }
 .vk-ch-name { font-size: 10.5px; }
-.book-overlay-right .vk-app-body .cards-grid { gap: 14px 8px; }
+/* коллекция в 2 колонки — 4 слишком тесно */
+.book-overlay-right .vk-app-body .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 14px 8px; }
 .card-name { font-size: 13px; }
 .card-quote { font-size: 11px; }
 }
@@ -453,12 +460,10 @@ function applyTheme(dark) {
     var b = document.getElementById('vk-theme-btn');
     if (b) b.textContent = dark ? '☀️' : '🌙';
     updateThemeColor();
-}
-function toggleTheme() {
-    applyTheme(!isDark());
     /* computed-стили листа изменились — перекрашиваем меню синхронно */
-    if (typeof syncBookWithReader === 'function') syncBookWithReader();
+    if (modal) syncBookWithReader();
 }
+function toggleTheme() { applyTheme(!isDark()); }
 updateThemeColor();
 
 /* ========================================================
@@ -508,7 +513,7 @@ function updateBarTitle() {
     var total = chapters.length;
     var cur = currentChapterIndex() + 1;
     var read = safe(function () { return readChapters; });
-    var done = read ? read.size : 0;
+    var done = (read && typeof read.size === 'number') ? read.size : 0;
     var pct = total > 0 ? Math.round(done / total * 100) : 0;
 
     var label = bar.querySelector('.vk-bar-label');
@@ -542,12 +547,22 @@ function restoreScroll() {
 if (readerScroller) readerScroller.addEventListener('scroll', saveScroll, { passive: true });
 
 var readerEl = document.getElementById('reader-text');
+var scrollResetTimer = null;
 var observer = new MutationObserver(function () {
     updateBarTitle();
-    if (readerScroller) { readerScroller.scrollTop = 0; restoreScroll(); }
+    if (!readerScroller) return;
+    clearTimeout(scrollResetTimer);
+    scrollResetTimer = setTimeout(function () {
+        readerScroller.scrollTop = 0;
+        restoreScroll();
+    }, 50);
 });
 if (readerEl) observer.observe(readerEl, { childList: true, subtree: true, characterData: true });
-window.addEventListener('pagehide', function () { if (observer) observer.disconnect(); });
+window.addEventListener('pagehide', function () {
+    if (observer) observer.disconnect();
+    if (rightObserver) { rightObserver.disconnect(); rightObserver = null; }
+    if (readerObserver) { readerObserver.disconnect(); readerObserver = null; }
+});
 
 /* ========================================================
 FULLSCREEN, TOAST, LOADING
@@ -557,6 +572,7 @@ function applyFsClass(on) {
     document.body.classList.toggle('vk-fs', on);
     var fsBtn = document.getElementById('vk-fs-btn');
     if (fsBtn) fsBtn.textContent = on ? '⤢' : '⛶';
+    if (modal) setTimeout(syncBookWithReader, 50);
 }
 document.addEventListener('fullscreenchange', function () { clearTimeout(fsTimer); applyFsClass(!!document.fullscreenElement); });
 function toggleFullscreen() {
@@ -596,8 +612,12 @@ bar.addEventListener('click', function (e) {
     var act = btn.dataset.vkact;
     if (act === 'menu') { openAppModal('toc'); return; }
     if (act === 'fav') {
-        if (hasBridge()) { vkBridge.send('VKWebAppAddToFavorites'); toast(VK_TEXT.fromFavToast); }
-        else toast(VK_TEXT.noBridgeToast);
+        if (!hasBridge()) { toast(VK_TEXT.noBridgeToast); return; }
+        safe(function () {
+            vkBridge.send('VKWebAppAddToFavorites')
+                .then(function () { toast(VK_TEXT.fromFavToast); })
+                .catch(function () { toast(VK_TEXT.noBridgeToast); });
+        });
         return;
     }
     if (act === 'fontminus' && window.changeFontSize) changeFontSize(-2);
@@ -687,7 +707,7 @@ function sendDonate() {
 var pageCache = {};
 function cacheKey(name) {
     var read = safe(function () { return readChapters; });
-    var size = read ? read.size : 0;
+    var size = (read && typeof read.size === 'number') ? read.size : 0;
     var bk = safe(function () { return currentBook; }) || 1;
     return name + ':' + bk + ':' + size;
 }
@@ -782,10 +802,26 @@ function watchRightPage() {
         if (cols !== lastTocCols) {
             lastTocCols = cols;
             body.innerHTML = buildToc();
+            syncBookWithReader();
         }
     });
     rightObserver.observe(right);
 }
+
+/* Следим за самим листом читалки: при fullscreen/ресайзе/
+   подгрузке шрифтов его ширина меняется — меню должно
+   «срастаться» с ним заново. */
+var readerObserver = null;
+function watchReaderPage() {
+    var page = document.querySelector('.book-reading .book-right');
+    if (!page || typeof ResizeObserver === 'undefined') return;
+    if (readerObserver) readerObserver.disconnect();
+    readerObserver = new ResizeObserver(function () {
+        if (modal) syncBookWithReader();
+    });
+    readerObserver.observe(page);
+}
+watchReaderPage();
 
 /* ========================================================
 СРАЩИВАНИЕ МЕНЮ С ЛИСТОМ ЧИТАЛКИ
@@ -802,16 +838,19 @@ function syncBookWithReader() {
     var page = document.querySelector('.book-reading .book-right');
     if (!bookEl || !page) return;
 
+    var rect = page.getBoundingClientRect();
+    /* раскладка ещё не готова — не портим ширину нулём/мусором */
+    if (rect.width < 50) return;
+
     var cs = getComputedStyle(page);
     var isPaper = cs.backgroundImage && cs.backgroundImage !== 'none';
     var bg = isPaper ? cs.background : cs.backgroundColor;
-
     var r = parseInt(cs.borderTopLeftRadius, 10) || 10;
 
     if (window.innerWidth > 760) {
         /* чуть больше листа, но не шире экрана */
         var maxW = Math.min(window.innerWidth, 1240) - 32;
-        var w = Math.min(Math.round(page.getBoundingClientRect().width + READER_EXTRA), maxW);
+        var w = Math.min(Math.round(rect.width + READER_EXTRA), maxW);
         bookEl.style.width = w + 'px';
         /* вкладки-закладки — по центру правой страницы новой ширины */
         var tabsbar = modal.querySelector('.vk-app-tabsbar');
@@ -935,15 +974,18 @@ function updateLeftPage() {
     var series = modal.querySelector('.left-series');
     var title = modal.querySelector('.left-title');
     var num = modal.querySelector('.left-booknum');
+    var sub = modal.querySelector('.left-subtitle');
     if (series) series.textContent = 'Альба-Маре · ' + VK_TEXT.caption;
     if (title) title.textContent = b.titleRu || 'Альба-Маре';
     if (num) num.textContent = 'Книга ' + (roman[currentBook] || currentBook);
+    if (sub) sub.textContent = 'Книга ' + (roman[currentBook] || currentBook);
 }
 
 function renderPage(name) {
     if (!modal) return;
     currentPage = name;
     var body = modal.querySelector('.vk-app-body');
+    if (!body) return;
     var tabs = modal.querySelectorAll('.book-tab');
     tabs.forEach(function (t) {
         t.classList.toggle('active', t.dataset.vkpage === name);
@@ -987,8 +1029,24 @@ function openAppModal(page) {
 
     updateLeftPage();
     renderPage(page || 'toc');
-    watchRightPage(); /* первая раскладка окна может отличаться — наблюдатель поправит */
-    requestAnimationFrame(syncBookWithReader); /* снять мерки с листа читалки */
+    watchRightPage();
+    /* двойной rAF: дать браузеру применить ширину книги,
+       затем снять мерки с листа и при необходимости пересобрать toc */
+    requestAnimationFrame(function () {
+        syncBookWithReader();
+        requestAnimationFrame(function () {
+            if (!modal || currentPage !== 'toc') return;
+            var rightNow = modal.querySelector('.book-overlay-right');
+            var body = modal.querySelector('.vk-app-body');
+            if (!rightNow || !body) return;
+            var cols = tocColsCount(rightNow);
+            if (cols !== lastTocCols) {
+                lastTocCols = cols;
+                body.innerHTML = buildToc();
+                syncBookWithReader();
+            }
+        });
+    });
     track('menu_open');
 
     modal.addEventListener('click', function (e) {
