@@ -7,22 +7,27 @@
 
 (function () {
     /* --- VK Mini Apps: загрузка bridge + инициализация --- */
-    var s = document.createElement('script');
-    s.src = 'https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js';
-    s.onload = function () {
-        if (!window.vkBridge) return;
-        vkBridge.send('VKWebAppInit');
+    function bootVK() {
+        var s = document.createElement('script');
+        s.src = 'https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js';
+        s.onload = function () {
+            if (!window.vkBridge) return;
+            vkBridge.send('VKWebAppInit');
 
-        var inVK = location.search.indexOf('vk_app_id=') !== -1;
-        if (inVK) {
-            document.body.classList.add('vk-mode');
+            var inVK = location.search.indexOf('vk_app_id=') !== -1;
+            if (inVK) {
+                document.body.classList.add('vk-mode');
 
-            var vkScript = document.createElement('script');
-            vkScript.src = 'js/vk-app.js';
-            document.body.appendChild(vkScript);
-        }
-    };
-    document.head.appendChild(s);
+                var vkScript = document.createElement('script');
+                vkScript.src = 'js/vk-app.js';
+                document.body.appendChild(vkScript);
+            }
+        };
+        document.head.appendChild(s);
+    }
+    /* если footer.js подключён в <head>, body ещё нет — ждём DOM */
+    if (document.body) bootVK();
+    else document.addEventListener('DOMContentLoaded', bootVK);
 
     var container = document.getElementById('site-footer');
     if (container) {
@@ -140,7 +145,7 @@
             color: var(--accent-sea);
             border-bottom-color: var(--accent-sea);
         }
- .footer-character {
+        .footer-character {
             position: absolute;
             left: 24px;
             bottom: calc(100% - 100px);
@@ -270,36 +275,82 @@
             color: var(--text-muted);
             margin-bottom: 14px;
         }
-        .sb-row {
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border-color);
+
+        /* --- Компактный прайс: единый формат, от 10 000 --- */
+        .sb-price-note {
+            border-left: 3px solid var(--support-gold);
+            background: rgba(212, 175, 55, .07);
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 14px;
         }
-        .sb-row:last-of-type { border-bottom: none; }
-        .sb-row-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 12px;
-            margin-bottom: 4px;
+        .sb-price-note strong { color: var(--text-main); }
+        .sb-services {
+            list-style: none;
+            margin: 0 0 18px;
+            padding: 0;
         }
-        .sb-row-name {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-        .sb-row-price {
-            font-family: 'Montserrat', sans-serif;
+        .sb-services li {
+            position: relative;
+            padding: 9px 0 9px 24px;
+            border-bottom: 1px dashed var(--border-color);
             font-size: 14px;
-            font-weight: 600;
-            color: var(--accent-red);
-            white-space: nowrap;
-        }
-        .sb-row-desc {
-            font-size: 14px;
-            line-height: 1.55;
+            line-height: 1.5;
             color: var(--text-muted);
         }
+        .sb-services li:last-child { border-bottom: none; }
+        .sb-services li::before {
+            content: '✦';
+            position: absolute;
+            left: 4px;
+            top: 12px;
+            color: var(--support-gold);
+            font-size: 11px;
+        }
+        .sb-services b {
+            color: var(--text-main);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        /* --- Творческие проекты: выделенный «картуш» --- */
+        .sb-creative {
+            position: relative;
+            border: 1.5px solid var(--support-gold);
+            outline: 1px dashed rgba(212, 175, 55, .45);
+            outline-offset: 4px;
+            border-radius: 10px;
+            padding: 16px 18px 16px;
+            background: linear-gradient(160deg, rgba(212, 175, 55, .08), rgba(212, 175, 55, .02));
+            margin-bottom: 16px;
+        }
+        .sb-creative .sb-cr-tag {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--support-gold);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .sb-creative p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+        .sb-creative strong { color: var(--accent-sea); }
+        .dark-mode .sb-creative { background: linear-gradient(160deg, rgba(212, 175, 55, .1), rgba(212, 175, 55, .03)); }
+        .dark-mode .sb-creative p { color: #d8e2ea; }
+        .dark-mode .sb-creative strong { color: var(--accent-sand); }
+        .dark-mode .sb-services b { color: #d8e2ea; }
+        .dark-mode .sb-price-note strong { color: #d8e2ea; }
+
         .sb-hosting {
             margin-top: 16px;
             padding: 14px 16px;
@@ -436,31 +487,30 @@
             </div>
             <div class="sb-right">
                 <h4>Что я делаю</h4>
-                <p class="sb-note-small">Все сайты собираются вручную под задачу — цены ориентировочные.</p>
-                <div class="sb-row">
-                    <div class="sb-row-top"><span class="sb-row-name">Лендинг</span><span class="sb-row-price">от 20 000 ₽</span></div>
-                    <div class="sb-row-desc">Одна длинная страница, которая продаёт услугу или продукт: о вас, преимущества, цены, форма заявки. Для тех, кому нужно быстро появиться в интернете.</div>
+                <p class="sb-note-small">Сайты собираются вручную, без конструкторов и серверной части: быстрые, надёжные, простые в размещении.</p>
+
+                <div class="sb-price-note">
+                    Один формат — <strong>сайт без серверной части</strong>, <strong>от 10 000 ₽</strong>.
+                    Внутрь можно положить что угодно из списка. Точная цена — после короткого разговора о задаче.
                 </div>
-                <div class="sb-row">
-                    <div class="sb-row-top"><span class="sb-row-name">Сайт-визитка</span><span class="sb-row-price">от 15 000 ₽</span></div>
-                    <div class="sb-row-desc">2–3 страницы: кто вы, что предлагаете, сколько стоит и как связаться. Простое и аккуратное представление в сети.</div>
-                </div>
-                <div class="sb-row">
-                    <div class="sb-row-top"><span class="sb-row-name">Портфолио</span><span class="sb-row-price">от 15 000 ₽</span></div>
-                    <div class="sb-row-desc">Витрина работ: галерея, примеры, отзывы клиентов. Для тех, кого выбирают «по работам».</div>
-                </div>
-                <div class="sb-row">
-                    <div class="sb-row-top"><span class="sb-row-name">Страница события</span><span class="sb-row-price">от 12 000 ₽</span></div>
-                    <div class="sb-row-desc">Красивое онлайн-приглашение: дата, программа дня, карта до места и форма «придёшь?». Свадьбы, юбилеи, концерты.</div>
-                </div>
-                <div class="sb-row">
-                    <div class="sb-row-top"><span class="sb-row-name">Мини-каталог услуг</span><span class="sb-row-price">от 25 000 ₽</span></div>
-                    <div class="sb-row-desc">Карточки услуг с ценами, заявка уходит через форму — без корзины и онлайн-оплаты. Для мастеров, репетиторов, фотографов.</div>
-                </div>
-                <div class="sb-row">
-                    <div class="sb-row-top"><span class="sb-row-name">Промо-сайт книги или проекта</span><span class="sb-row-price">от 15 000 ₽</span></div>
-                    <div class="sb-row-desc">Страница, которая представляет книгу, альбом или творческий проект: обложка, описание, отзывы, где купить.</div>
-                </div>
+
+                <ul class="sb-services">
+                    <li><b>Лендинг</b> — одна страница, которая продаёт услугу или продукт</li>
+                    <li><b>Сайт-визитка</b> — 2–3 страницы: кто вы, что предлагаете, как связаться</li>
+                    <li><b>Портфолио</b> — витрина работ: галерея, примеры, отзывы</li>
+                    <li><b>Страница события</b> — онлайн-приглашение: программа, карта, форма «приду»</li>
+                    <li><b>Мини-каталог услуг</b> — карточки с ценами, заявка через форму</li>
+                    <li><b>Промо-сайт книги или проекта</b> — обложка, описание, где купить</li>
+                </ul>
+
+                <aside class="sb-creative">
+                    <span class="sb-cr-tag">✦ Творческие проекты ✦</span>
+                    <p><strong>Мне интересны творческие проекты</strong> — авторская книга,
+                    сайт-выставка арт-фотографии, музыкальный проект и всё в этом духе.
+                    За такое берусь охотнее и дешевле: возможна скидка или индивидуальные условия.
+                    Есть идея — напишите, договоримся.</p>
+                </aside>
+
                 <div class="sb-hosting">
                     <strong>Домен и размещение.</strong> Домен — адрес сайта вида imya.ru — включён в стоимость на первый год. Со второго года его продление оплачивается отдельно регистратору доменов, обычно это небольшая сумма в год (ориентировочно 300–800 ₽). Сам сайт размещается на бесплатном хостинге, поэтому отдельной платы за «содержание» нет: сайт работает, пока оплачен домен.
                 </div>
@@ -816,7 +866,7 @@
 
     function starsHtml(rating) {
         var n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
-        if (!n) return '<div class="review-icon">📖</div>';
+        if (!n) return '<div class="review-icon">✦</div>';
         var s = '';
         for (var i = 1; i <= 5; i++) s += '<span class="star' + (i <= n ? ' filled' : '') + '">★</span>';
         return '<div class="review-stars">' + s + '</div>';
