@@ -43,7 +43,6 @@ const placesData = {
     'graychiken': { image: 'images/places/graychiken.jpg', nameRu: 'Таверна «Серый Петух»',  roleRu: 'Таверна', quoteRu: '«Первая сцена»' },
     'severz': { image: 'images/places/severz.jpg', nameRu: '«Северная Заря»',  roleRu: 'Корабль', quoteRu: ' описание' }
 };
-};
 
 // =====================================================
 // СТИЛИ КАРТОЧЕК v5 — данные + внешний вид.
