@@ -1,6 +1,6 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.8 — устойчивость к reader.js без window.*
+   Версия 6.9 — ждёт reader:ready, читает window.* через геттеры
    ========================================================== */
 
 (function () {
@@ -8,23 +8,53 @@
 
 if (location.search.indexOf('vk_app_id=') === -1) return;
 
-/* reader-text может появиться позже — ждём */
+/* ==========================================================
+   ЖДЁМ ГОТОВНОСТИ ЧИТАЛКИ
+   1) #reader-text в DOM
+   2) window.readerReady (reader.js v2.1+) или событие reader:ready
+   Без этого vk-app.js не строит панель — иначе updateBarTitle
+   получит пустой bookChapters.
+   ========================================================== */
 function whenReaderReady(cb) {
-    if (document.getElementById('reader-text')) return cb();
-    var mo = new MutationObserver(function () {
-        if (document.getElementById('reader-text')) {
-            mo.disconnect();
-            cb();
-        }
-    });
-    mo.observe(document.documentElement, { childList: true, subtree: true });
-    setTimeout(function () { mo.disconnect(); cb(); }, 5000);
+    if (document.getElementById('reader-text') && window.readerReady) return cb();
+    var fired = false;
+    function fire() { if (fired) return; fired = true; cb(); }
+
+    /* ждём #reader-text в DOM */
+    function waitForReaderText() {
+        if (document.getElementById('reader-text')) return onReaderText();
+        var mo = new MutationObserver(function () {
+            if (document.getElementById('reader-text')) {
+                mo.disconnect();
+                onReaderText();
+            }
+        });
+        mo.observe(document.documentElement, { childList: true, subtree: true });
+        setTimeout(function () { mo.disconnect(); onReaderText(); }, 5000);
+    }
+
+    /* ждём window.readerReady (reader.js v2.1+) */
+    function onReaderText() {
+        if (window.readerReady) return fire();
+        document.addEventListener('reader:ready', function once() {
+            document.removeEventListener('reader:ready', once);
+            fire();
+        });
+        var tries = 0;
+        var t = setInterval(function () {
+            if (window.readerReady || ++tries > 25) {
+                clearInterval(t);
+                fire();
+            }
+        }, 200);
+    }
+
+    waitForReaderText();
 }
 
 whenReaderReady(boot);
 
 function boot() {
-if (!document.getElementById('reader-text')) return;
 
 /* ========================================================
 УТИЛИТЫ
@@ -56,6 +86,8 @@ var VK_TEXT = {
 
 if (hasBridge()) safe(function () { vkBridge.send('VKWebAppInit'); });
 
+/* vk-mode ставим СРАЗУ — reader.js при загрузке проверяет isVkMode()
+   и не показывает заставку/баннер/#resume-modal */
 document.body.classList.add('vk-mode');
 
 function updateThemeColor() {
@@ -74,8 +106,9 @@ function updateThemeColor() {
 var style = document.createElement('style');
 style.textContent = `
 .vk-mode #site-header, .vk-mode .floating-controls, .vk-mode .site-footer { display: none !important; }
-/* старый книжный оверлей сайта — скрыт, у vk-app свой */
 .vk-mode #book-overlay { display: none !important; }
+.vk-mode #resume-modal { display: none !important; }
+.vk-mode .chapter-banner, .vk-mode .chapter-splash-overlay { display: none !important; }
 
 .vk-mode::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar,
 .book-reading::-webkit-scrollbar, .book-right::-webkit-scrollbar,
@@ -382,17 +415,28 @@ margin-bottom: 12px;
 document.head.appendChild(style);
 
 /* ========================================================
-ДАННЫЕ ЧИТАЛКИ — через window.* ИЛИ DOM-фолбэк
+ДАННЫЕ ЧИТАЛКИ — через window.* (геттеры из reader.js v2.1)
 ======================================================== */
 function getChapters() {
     var list = safe(function () { return window.bookChapters; });
     if (Array.isArray(list) && list.length) return list;
+    /* fallback 1: старый #toc-list .toc-item */
     var out = [];
     var toc = document.getElementById('toc-list');
     if (toc) {
         toc.querySelectorAll('.toc-item').forEach(function (el, i) {
             var title = el.querySelector('.toc-title');
             out.push({ title: title ? title.textContent.trim() : ('Глава ' + (i + 1)), el: el });
+        });
+        if (out.length) return out;
+        /* fallback 2: новая вёрстка .vk-ch-cell */
+        toc.querySelectorAll('.vk-ch-cell').forEach(function (el, i) {
+            var numEl = el.querySelector('.vk-ch-num');
+            var nameEl = el.querySelector('.vk-ch-name');
+            out.push({
+                title: nameEl ? (numEl ? numEl.textContent + '. ' : '') + nameEl.textContent.trim() : ('Глава ' + (i + 1)),
+                el: el
+            });
         });
     }
     return out;
@@ -402,6 +446,7 @@ function getCheckpoint() {
     return safe(function () {
         var BOOKS = window.BOOKS;
         var cb = window.currentBook || 1;
+        if (!BOOKS || !BOOKS[cb]) return -1;
         var s = localStorage.getItem(BOOKS[cb].progressKey);
         return (s !== null && parseInt(s) > 0) ? parseInt(s) : -1;
     });
@@ -424,12 +469,19 @@ function collectionConfig() {
 }
 
 function currentChapterIndex() {
+    /* 1) явная функция из reader.js v2.1 */
+    var fn = safe(function () { return window.getCurrentChapter; });
+    if (typeof fn === 'function') {
+        var v = safe(fn);
+        if (typeof v === 'number') return v;
+    }
+    /* 2) геттер window.currentChapter */
     var idx = safe(function () { return window.currentChapter; });
     if (typeof idx === 'number') return idx;
-    /* DOM-фолбэк: активный .toc-item */
-    var active = document.querySelector('#toc-list .toc-item.active');
+    /* 3) DOM-фолбэк: активная плитка */
+    var active = document.querySelector('#toc-list .vk-ch-cell.current, #toc-list .toc-item.active');
     if (active) {
-        var all = Array.prototype.slice.call(document.querySelectorAll('#toc-list .toc-item'));
+        var all = Array.prototype.slice.call(document.querySelectorAll('#toc-list .vk-ch-cell, #toc-list .toc-item'));
         return all.indexOf(active);
     }
     return 0;
@@ -454,7 +506,16 @@ function toggleTheme() { applyTheme(!isDark()); }
 updateThemeColor();
 
 /* ========================================================
+ЛЕНИВЫЙ ДОСТУП К .book-reading (может ещё не быть)
+======================================================== */
+function getReaderScroller() {
+    return document.querySelector('.book-reading') || document.documentElement;
+}
+
+/* ========================================================
 ВЕРХНЯЯ ПАНЕЛЬ «ШТУРВАЛ»
+Создаётся сразу — updateBarTitle вызовем после
+читалки, чтобы bookChapters был актуален.
 ======================================================== */
 var bar = document.createElement('div');
 bar.className = 'vk-reader-bar';
@@ -489,8 +550,6 @@ document.body.appendChild(bar);
     document.body.appendChild(rail);
 })();
 
-var readerScroller = document.querySelector('.book-reading');
-
 function updateBarTitle() {
     var chapters = getChapters();
     var total = chapters.length;
@@ -519,31 +578,42 @@ function updateBarTitle() {
         boldBtn.classList.toggle('on', fw === '700' || fw === 'bold');
     }
 }
+/* обновим после того, как reader.js отработал (boot уже вызван через whenReaderReady) */
 updateBarTitle();
+/* и ещё раз — когда reader.js пришлёт reader:ready (после loadChapterList) */
+document.addEventListener('reader:ready', function () { updateBarTitle(); });
 
 /* ========================================================
 СКРОЛЛ
 ======================================================== */
 function scrollKey(book, ch) { return 'alba-mare-pos-' + (book || 1) + '-' + (ch || 0); }
 function saveScroll() {
-    if (!readerScroller) return;
-    lsSet(scrollKey(safe(function () { return window.currentBook; }) || 1, currentChapterIndex()), readerScroller.scrollTop);
+    var sc = getReaderScroller();
+    if (!sc || sc === document.documentElement) return;
+    lsSet(scrollKey(safe(function () { return window.currentBook; }) || 1, currentChapterIndex()), sc.scrollTop);
 }
 function restoreScroll() {
-    if (!readerScroller) return;
+    var sc = getReaderScroller();
+    if (!sc || sc === document.documentElement) return;
     var pos = parseInt(lsGet(scrollKey(safe(function () { return window.currentBook; }) || 1, currentChapterIndex())) || '0', 10);
-    readerScroller.scrollTop = pos || 0;
+    sc.scrollTop = pos || 0;
 }
-if (readerScroller) readerScroller.addEventListener('scroll', saveScroll, { passive: true });
+(function bindScroll() {
+    var sc = getReaderScroller();
+    if (sc && sc !== document.documentElement) {
+        sc.addEventListener('scroll', saveScroll, { passive: true });
+    }
+})();
 
 var readerEl = document.getElementById('reader-text');
 var scrollResetTimer = null;
 var observer = new MutationObserver(function () {
     updateBarTitle();
-    if (!readerScroller) return;
+    var sc = getReaderScroller();
+    if (!sc || sc === document.documentElement) return;
     clearTimeout(scrollResetTimer);
     scrollResetTimer = setTimeout(function () {
-        readerScroller.scrollTop = 0;
+        sc.scrollTop = 0;
         restoreScroll();
     }, 50);
 });
@@ -622,20 +692,21 @@ bar.addEventListener('click', function (e) {
 СВАЙПЫ
 ======================================================== */
 (function bindSwipe() {
-    if (!readerScroller) return;
+    var sc = getReaderScroller();
+    if (!sc || sc === document.documentElement) return;
     var startY = 0, startX = 0, startT = 0, active = false;
-    readerScroller.addEventListener('touchstart', function (e) {
+    sc.addEventListener('touchstart', function (e) {
         if (e.touches.length !== 1) { active = false; return; }
         active = true; startY = e.touches[0].clientY; startX = e.touches[0].clientX; startT = Date.now();
     }, { passive: true });
-    readerScroller.addEventListener('touchend', function (e) {
+    sc.addEventListener('touchend', function (e) {
         if (!active) return;
         active = false;
         var t = e.changedTouches[0];
         var dy = t.clientY - startY, dx = t.clientX - startX, dt = Date.now() - startT;
         if (dt > 600 || Math.abs(dy) < 50 || Math.abs(dy) < Math.abs(dx) * 1.5) return;
-        var step = Math.round(readerScroller.clientHeight * 0.85);
-        readerScroller.scrollBy({ top: dy < 0 ? step : -step, behavior: 'smooth' });
+        var step = Math.round(sc.clientHeight * 0.85);
+        sc.scrollBy({ top: dy < 0 ? step : -step, behavior: 'smooth' });
     }, { passive: true });
 })();
 
@@ -648,10 +719,11 @@ document.addEventListener('keydown', function (ev) {
     if (modal) return;
     var t = ev.target;
     if (t && t.closest && t.closest('button, input, textarea, select, a')) return;
-    if (!readerScroller) return;
-    var step = Math.round(readerScroller.clientHeight * 0.85);
-    if (ev.key === 'ArrowDown' || ev.key === ' ' || ev.code === 'Space') { ev.preventDefault(); readerScroller.scrollBy({ top: step, behavior: 'smooth' }); }
-    else if (ev.key === 'ArrowUp') { ev.preventDefault(); readerScroller.scrollBy({ top: -step, behavior: 'smooth' }); }
+    var sc = getReaderScroller();
+    if (!sc || sc === document.documentElement) return;
+    var step = Math.round(sc.clientHeight * 0.85);
+    if (ev.key === 'ArrowDown' || ev.key === ' ' || ev.code === 'Space') { ev.preventDefault(); sc.scrollBy({ top: step, behavior: 'smooth' }); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); sc.scrollBy({ top: -step, behavior: 'smooth' }); }
 });
 
 /* ========================================================
@@ -659,23 +731,48 @@ document.addEventListener('keydown', function (ev) {
 ======================================================== */
 function openChapter(index) {
     closeAppModal(); showLoading();
-    setTimeout(function () {
-        var ok = safe(function () { window.currentChapter = index; window.renderChapter(); return true; });
-        if (!ok) {
-            /* DOM-фолбэк: клик по .toc-item */
-            var items = document.querySelectorAll('#toc-list .toc-item');
-            if (items[index]) items[index].click();
-        }
-        setTimeout(hideLoading, 250); track('chapter_open');
-    }, 60);
+    function go() {
+        setTimeout(function () {
+            var ok = safe(function () {
+                if (typeof window.setCurrentChapter === 'function') {
+                    window.setCurrentChapter(index);
+                } else {
+                    window.currentChapter = index;
+                }
+                if (typeof window.renderChapter === 'function') {
+                    window.renderChapter();
+                    return true;
+                }
+                return false;
+            });
+            if (!ok) {
+                /* DOM-фолбэк: клик по плитке */
+                var items = document.querySelectorAll('#toc-list .vk-ch-cell, #toc-list .toc-item');
+                if (items[index]) items[index].click();
+            }
+            setTimeout(hideLoading, 250); track('chapter_open');
+        }, 60);
+    }
+    if (!window.bookChapters || !window.bookChapters.length) {
+        whenReaderReady(go);
+        return;
+    }
+    go();
 }
 function openBook(n) {
     closeAppModal(); showLoading();
-    setTimeout(function () {
-        var ok = safe(function () { window.switchBook(n); return true; });
-        if (!ok) { var el = document.querySelector('#books-page .book-switcher-btn[data-book="' + n + '"]'); if (el) el.click(); }
-        setTimeout(hideLoading, 250); track('book_switch');
-    }, 60);
+    function go() {
+        setTimeout(function () {
+            var ok = safe(function () { window.switchBook(n); return true; });
+            if (!ok) { var el = document.querySelector('#books-page .book-switcher-btn[data-book="' + n + '"]'); if (el) el.click(); }
+            setTimeout(hideLoading, 250); track('book_switch');
+        }, 60);
+    }
+    if (!window.bookChapters || !window.bookChapters.length) {
+        whenReaderReady(go);
+        return;
+    }
+    go();
 }
 
 /* ========================================================
