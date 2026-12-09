@@ -1,4 +1,4 @@
-// header.js — общая шапка сайта «Альба-Маре»
+ // header.js — общая шапка сайта «Альба-Маре» (вариант 1: липкая шапка, скролл-тень, активные ссылки)
 (function () {
   var html = document.documentElement;
   var body = document.body;
@@ -54,6 +54,41 @@
     localStorage.setItem('alba-mare-theme', dark ? 'dark' : 'light');
   };
 
+  // === НОВОЕ: тень и подчёркивание-волна при прокрутке ===
+  function onScroll() {
+    header.classList.toggle('scrolled', window.scrollY > 8);
+  }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // === НОВОЕ: подсветка активного пункта меню ===
+  var current = location.pathname.split('/').pop() || 'index.html';
+  var currentHash = location.hash;
+  var links = header.querySelectorAll('#main-nav a');
+  links.forEach(function (link) {
+    var href = link.getAttribute('href') || '';
+    var path = href.split('#')[0];
+    var hash = href.split('#')[1] || '';
+    var active = (path === current && (!hash || hash === currentHash)) ||
+                 (path === current && hash && !currentHash && hash === 'reviews');
+    if (active) link.classList.add('active');
+  });
+
+  // === НОВОЕ: фолбэк, если логотип не загрузился ===
+  var logoImg = header.querySelector('.logo-img');
+  if (logoImg) {
+    logoImg.addEventListener('error', function () {
+      var a = logoImg.closest('.logo');
+      if (a && !a.querySelector('.logo-text')) {
+        var span = document.createElement('span');
+        span.className = 'logo-text';
+        span.textContent = 'Альба-Маре';
+        a.appendChild(span);
+      }
+      logoImg.style.display = 'none';
+    });
+  }
+
   // Бургер-меню
   var navToggle = document.getElementById('nav-toggle');
   var nav = document.getElementById('main-nav');
@@ -70,6 +105,22 @@
         navToggle.setAttribute('aria-expanded', 'false');
       }
     });
+
+    // === НОВОЕ: закрытие меню по Esc и клику мимо ===
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        navToggle.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('open') &&
+          !nav.contains(e.target) && !navToggle.contains(e.target)) {
+        nav.classList.remove('open');
+        navToggle.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
   }
 })();
-
