@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="css/mobile.css">
 
     <!-- Мгновенное применение темы до отрисовки (FOUC prevention).
-         header.js потом синхронизирует classList на html и body — идемпотентно. -->
+         header.js синхронизирует classList на html и body — идемпотентно. -->
     <script>(function(){try{if(localStorage.getItem('alba-mare-theme')==='dark'){document.documentElement.classList.add('dark-mode');}}catch(e){}})();</script>
 
     <!-- Favicon -->
@@ -149,9 +149,9 @@
             <div class="reviews-right">
                 <div class="reviews-track" id="reviews-track"></div>
                 <div class="reviews-nav">
-                    <button class="carousel-nav-btn" id="reviews-prev" type="button" aria-label="Предыдущий отзыв">←</button>
+                    <button class="carousel-nav-btn" id="reviews-prev" type="button" aria-label="Предыдущий отзыв" aria-controls="reviews-track">←</button>
                     <div class="reviews-counter" id="reviews-counter" aria-live="polite"></div>
-                    <button class="carousel-nav-btn" id="reviews-next" type="button" aria-label="Следующий отзыв">→</button>
+                    <button class="carousel-nav-btn" id="reviews-next" type="button" aria-label="Следующий отзыв" aria-controls="reviews-track">→</button>
                 </div>
             </div>
         </div>
@@ -272,9 +272,11 @@
     (function () {
         'use strict';
 
-        // ---------- AOS (если footer.js не инициализирует) ----------
+        // ---------- ФОЛБЭК: AOS (если footer.js не загрузился) ----------
+        // footer.js вызывает AOS.init() с disable при prefers-reduced-motion.
+        // Здесь — только страховка на случай, если footer.js не выполнился.
         if (window.AOS && typeof AOS.init === 'function') {
-            AOS.init({ once: true, duration: 600, offset: 80, disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+            try { AOS.refreshHard && AOS.refreshHard(); } catch (e) {}
         }
 
         // ---------- ФОЛБЭК: copyText (если footer.js не определил) ----------
@@ -319,6 +321,8 @@
         }
 
         // ---------- Кнопка «Наверх» (если footer.js не навесил) ----------
+        // footer.js ставит topBtn.dataset.bound = '1', поэтому здесь
+        // фолбэк сработает только если footer.js не выполнился.
         var topBtn = document.getElementById('scrollToTopBtn');
         if (topBtn && !topBtn.dataset.bound) {
             topBtn.dataset.bound = '1';
@@ -340,8 +344,10 @@
             if (!overlay) return;
             overlay.hidden = false;
             document.body.style.overflow = 'hidden';
-            var first = overlay.querySelector('input, textarea, button');
-            if (first) first.focus();
+            requestAnimationFrame(function () {
+                var first = overlay.querySelector('input, textarea, button');
+                if (first) { try { first.focus(); } catch (e) {} }
+            });
         }
         function closeReview() {
             if (!overlay) return;
@@ -355,8 +361,10 @@
             if (e.target.closest('.review-modal-close')) { closeReview(); return; }
             if (overlay && !overlay.hidden && e.target === overlay) closeReview();
         });
+        // Escape закрывает review-модалку ТОЛЬКО если она открыта,
+        // иначе сбрасывался body.overflow на любой Escape.
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closeReview();
+            if (e.key === 'Escape' && overlay && !overlay.hidden) closeReview();
         });
 
         // ---------- КАРУСЕЛЬ ОТЗЫВОВ ----------
