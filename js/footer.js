@@ -9,8 +9,9 @@
     'use strict';
 
     /* --- VK Mini Apps: загрузка bridge + инициализация.
-       Грузим ТОЛЬКО если мы внутри VK (vk_app_id= в URL),
-       иначе это лишние ~50 КБ на каждой странице. --- */
+       Грузим ТОЛЬКО если мы внутри VK (vk_app_id= в URL).
+       vk-app.js грузим ПОСЛЕ window.load — чтобы reader.js
+       успел выполниться и выставил window.* переменные. --- */
     function bootVK() {
         var inVK = location.search.indexOf('vk_app_id=') !== -1;
         if (!inVK) return;
@@ -24,10 +25,15 @@
                 if (p && typeof p.catch === 'function') p.catch(function () {});
             } catch (e) { /* старый bridge может кидать синхронно */ }
 
-            document.body.classList.add('vk-mode');
-            var vkScript = document.createElement('script');
-            vkScript.src = 'js/vk-app.js';
-            document.body.appendChild(vkScript);
+            function loadVkApp() {
+                var vkScript = document.createElement('script');
+                vkScript.src = 'js/vk-app.js';
+                document.body.appendChild(vkScript);
+            }
+
+            /* ждём полной загрузки страницы — reader.js точно выполнился */
+            if (document.readyState === 'complete') loadVkApp();
+            else window.addEventListener('load', loadVkApp, { once: true });
         };
         document.head.appendChild(s);
     }
@@ -589,10 +595,8 @@
             open: function () {
                 overlay.hidden = false;
                 document.body.style.overflow = 'hidden';
-                // Доступность: фокус на первый интерактивный элемент
                 var first = overlay.querySelector('input, textarea, button, [tabindex]:not([tabindex="-1"])');
                 if (first) {
-                    // requestAnimationFrame — чтобы элемент уже был видим
                     requestAnimationFrame(function () { try { first.focus(); } catch (e) {} });
                 }
                 if (hooks && hooks.onOpen) hooks.onOpen();
@@ -624,7 +628,6 @@
     function startMatrix() {
         var canvas = document.getElementById('sb-matrix');
         if (!canvas) return;
-        // offsetWidth может быть 0 в первый кадр после hidden=false — ждём RAF
         requestAnimationFrame(function () {
             canvas.width = canvas.offsetWidth || 300;
             canvas.height = canvas.offsetHeight || 200;
@@ -639,7 +642,7 @@
 
             ctx.font = fontSize + 'px monospace';
 
-            stopMatrix(); // на всякий случай
+            stopMatrix();
             matrixTimer = setInterval(function () {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 for (var i = 0; i < cols; i++) {
@@ -758,7 +761,6 @@
        ========================================================== */
 
     // AOS: проявление секций.
-    // disable при prefers-reduced-motion — иначе анимации мешают.
     function initAOS() {
         if (window.AOS && typeof window.AOS.init === 'function') {
             var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -769,8 +771,8 @@
         document.addEventListener('DOMContentLoaded', initAOS);
     } else initAOS();
 
-    // Кнопка «Наверх» — ставим dataset.bound, чтобы inline-фолбэк в index.html
-    // не навесил второй обработчик.
+    // Кнопка «Наверх» — ставим dataset.bound, чтобы inline-фолбэк
+    // в index.html не навесил второй обработчик.
     var topBtn = document.getElementById('scrollToTopBtn');
     if (topBtn && !topBtn.dataset.bound) {
         topBtn.dataset.bound = '1';
