@@ -23,8 +23,8 @@ const charactersData = {
     'matteo': { image: 'images/characters/matteo.jpg', nameRu: 'Маттео', roleRu: 'Торговец и Наставник', quoteRu: '«Инструмент — это просто дерево и струны. Главное — внутри»' },
     'arno': { image: 'images/characters/arno.jpg', nameRu: 'Арно', roleRu: 'Старый Бард', quoteRu: '«Зло легче ненавидеть, когда оно простое. Но люди редко бывают простыми.»' },
     
-    'mira':   { nameRu: 'Мира',  roleRu: 'Странница',        quoteRu: '«Дом — это не стены. Это те, кто ждёт тебя»' },
-    'einar':  { nameRu: 'Эйнар', roleRu: 'Северный охотник', quoteRu: '«Тишина иногда громче любого крика»' }
+    'mira':   { nameRu: 'images/characters/...', 'Мира',  roleRu: 'Странница',        quoteRu: '«Дом — это не стены. Это те, кто ждёт тебя»' },
+    'einar':  { nameRu: 'images/characters/...', 'Эйнар', roleRu: 'Северный охотник', quoteRu: '«Тишина иногда громче любого крика»' }
 };
 
 // --- ГОРОДА (data-id в главе: data-type="city") ---
