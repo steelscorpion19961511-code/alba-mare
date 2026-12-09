@@ -1,13 +1,13 @@
 /* ==========================================================
-   Альба-Маре — читалка (reader.js) — версия 2.0
+   Альба-Маре — читалка (reader.js) — версия 2.1
    Книги, главы, inline-карточки, коллекция, оверлей разделов,
    окно находки «Морская карта», баннер «Глава прочитана»,
    оглавление-КАРТА змейкой (с декором), крышки книг,
    модалка «С возвращением», заставка загрузки главы.
    Скролл прогресса и баннера работает и на сайте, и в
    мини-приложении (vk-mode) — меряется активный контейнер.
-   Функции объявлены глобально — их вызывают onclick в разметке
-   и vk-app.js (currentBook, bookChapters, renderChapter и т. д.).
+   Экспорт для vk-app.js — через defineProperty с геттерами,
+   чтобы window.* всегда видел актуальные значения.
    ========================================================== */
 
 // ==========================================
@@ -56,6 +56,56 @@ let unlockedCharacters = loadSet('alba-mare-characters');
 let unlockedCities = loadSet('alba-mare-cities');
 let unlockedPlaces = loadSet('alba-mare-places');
 
+/* ==========================================================
+   ЭКСПОРТ ДЛЯ vk-app.js — через defineProperty с геттерами.
+   window.bookChapters всегда читает актуальную let-переменную.
+   ========================================================== */
+(function exportForVkApp() {
+    function defineGetter(name, getter, setter) {
+        try {
+            Object.defineProperty(window, name, {
+                configurable: true,
+                get: getter,
+                set: setter || function () {}
+            });
+        } catch (e) {
+            /* если свойство уже неконфигурируемое — fallback */
+            try { window[name] = getter(); } catch (e2) {}
+        }
+    }
+
+    defineGetter('BOOKS', function () { return BOOKS; });
+    defineGetter('ROMAN', function () { return ROMAN; });
+
+    defineGetter('bookChapters', function () { return bookChapters; });
+    defineGetter('currentBook', function () { return currentBook; }, function (v) { currentBook = v; });
+    defineGetter('currentChapter', function () { return currentChapter; }, function (v) { currentChapter = v; });
+    defineGetter('readChapters', function () { return readChapters; });
+    defineGetter('foundArtifacts', function () { return foundArtifacts; });
+    defineGetter('unlockedCharacters', function () { return unlockedCharacters; });
+    defineGetter('unlockedCities', function () { return unlockedCities; });
+    defineGetter('unlockedPlaces', function () { return unlockedPlaces; });
+
+    /* cards.js может определять данные через let/const — тогда
+       они не свойства window. Пытаемся достать через try. */
+    try { if (typeof artifactsData !== 'undefined') defineGetter('artifactsData', function () { return artifactsData; }); } catch (e) {}
+    try { if (typeof charactersData !== 'undefined') defineGetter('charactersData', function () { return charactersData; }); } catch (e) {}
+    try { if (typeof citiesData !== 'undefined') defineGetter('citiesData', function () { return citiesData; }); } catch (e) {}
+    try { if (typeof placesData !== 'undefined') defineGetter('placesData', function () { return placesData; }); } catch (e) {}
+
+    /* функции — прямые ссылки */
+    window.renderChapter = renderChapter;
+    window.switchBook = switchBook;
+    window.changeFontSize = changeFontSize;
+    window.toggleFontWeight = toggleFontWeight;
+
+    /* явные get/set для vk-app.js, чтобы не полагаться на defineProperty */
+    window.getCurrentChapter = function () { return currentChapter; };
+    window.setCurrentChapter = function (i) { currentChapter = i; };
+    window.getCurrentBook = function () { return currentBook; };
+    window.setCurrentBook = function (b) { currentBook = b; };
+})();
+
 /* Активный скроллер: в vk-режиме листается .book-reading,
    на сайте — окно. Прогресс и баннер используют один и тот
    же источник прокрутки, поэтому ведут себя одинаково. */
@@ -72,6 +122,20 @@ function scrollToReaderTop() {
     const sc = getScroller();
     if (sc === document.documentElement) window.scrollTo({ top: 0, behavior: 'smooth' });
     else sc.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function isVkMode() {
+    return document.body.classList.contains('vk-mode');
+}
+
+/* Флаг готовности: vk-app.js ждёт его перед updateBarTitle/buildToc */
+window.readerReady = false;
+function markReaderReady() {
+    if (window.readerReady) return;
+    window.readerReady = true;
+    try {
+        document.dispatchEvent(new CustomEvent('reader:ready'));
+    } catch (e) {}
 }
 
 // ==========================================
@@ -99,6 +163,7 @@ function switchBook(bookNum) {
             showResumeModal(startChapter);
         }
         hideAllPages();
+        markReaderReady();
     });
 }
 
@@ -123,6 +188,7 @@ async function loadChapterList(startChapter = 0) {
         currentChapter = Math.min(startChapter, bookChapters.length - 1);
         if (currentChapter < 0) currentChapter = 0;
         renderChapter();
+        markReaderReady();
         return true;
     } catch (error) {
         console.error('Ошибка загрузки списка глав книги', currentBook, error);
@@ -137,6 +203,7 @@ async function loadChapterList(startChapter = 0) {
         document.getElementById('chapter-progress-top').innerText = '';
         document.getElementById('btn-prev').disabled = true;
         document.getElementById('btn-next').disabled = true;
+        markReaderReady();
         return false;
     }
 }
@@ -145,7 +212,15 @@ async function loadChapterList(startChapter = 0) {
 // 5. ОТРИСОВКА ГЛАВЫ
 // ==========================================
 async function renderChapter() {
-    if (bookChapters.length === 0) return;
+    /* Если список глав ещё не загружен — загружаем сами.
+       Это чинит openChapter из vk-app.js, когда он вызывается
+       до окончания loadChapterList. */
+    if (bookChapters.length === 0) {
+        const savedChapter = localStorage.getItem(BOOKS[currentBook].progressKey);
+        const startChapter = (savedChapter !== null && parseInt(savedChapter) > 0) ? parseInt(savedChapter) : 0;
+        await loadChapterList(startChapter);
+        if (bookChapters.length === 0) return;
+    }
 
     const chapterInfo = bookChapters[currentChapter];
     const book = BOOKS[currentBook];
@@ -160,7 +235,8 @@ async function renderChapter() {
         <h2>${chapterTitle}</h2>
     `;
 
-    showChapterSplash();
+    /* Заставка загрузки — только на сайте, в VK-режиме не нужна */
+    if (!isVkMode()) showChapterSplash();
 
     try {
         const response = await fetch(chapterPath);
@@ -260,6 +336,8 @@ async function renderChapter() {
 
         // Заставка гаснет: минимум 450 мс, чтобы не мигала на быстрой сети
         setTimeout(hideChapterSplash, 450);
+
+        markReaderReady();
 
     } catch (error) {
         console.error('Ошибка загрузки главы:', error);
@@ -604,11 +682,6 @@ function showFoundPopup(type, id) {
 
         /* ==========================================================
            ОГЛАВЛЕНИЕ-КАРТА: змейкой, с декором
-           Плитки фиксированной ширины, ряды собирает JS; нечётные
-           ряды идут в обратном направлении. Вокруг — «картуш»:
-           двойной золотой кант, точечная сетка старой карты,
-           роза-компас в углу; сквозь ряды идёт пунктир маршрута,
-           видимый в промежутках между плитками.
            ========================================================== */
         .vk-ch-map {
             position: relative;
@@ -626,7 +699,6 @@ function showFoundPopup(type, id) {
             box-shadow: 0 10px 28px rgba(0,0,0,.14);
             box-sizing: border-box;
         }
-        /* роза-компас в правом верхнем углу карты */
         .vk-ch-map::after {
             content: '✦';
             position: absolute; top: 8px; right: 14px;
@@ -652,7 +724,6 @@ function showFoundPopup(type, id) {
         .vk-ch-board { display: flex; flex-direction: column; gap: 12px; align-items: center; }
         .vk-ch-row { display: flex; gap: 10px; justify-content: center; position: relative; }
         .vk-ch-row.rev { flex-direction: row-reverse; }
-        /* пунктир маршрута сквозь ряд — виден между плитками */
         .vk-ch-row::before {
             content: ''; position: absolute;
             left: 6%; right: 6%; top: 50%;
@@ -795,7 +866,6 @@ function showFoundPopup(type, id) {
         }
         .dark-mode .book-cover-card.open { background: #1a2f3a; }
         .dark-mode .book-cover-card.open .bc-title { color: var(--accent-sand); }
-        /* на телефоне — в столбик, но тоже с фикс. шириной */
         @media (max-width: 760px) {
             .books-list { flex-direction: column !important; align-items: center; }
             .book-cover-card { max-width: 100%; }
@@ -924,6 +994,7 @@ function showFoundPopup(type, id) {
 // ==========================================
 function showChapterSplash() {
     if (document.getElementById('chapter-splash')) return;
+    if (isVkMode()) return; /* в VK-режиме своя панель-индикатор */
     const sp = document.createElement('div');
     sp.id = 'chapter-splash';
     sp.className = 'chapter-splash-overlay';
@@ -952,9 +1023,10 @@ function hideChapterSplash() {
 // ==========================================
 // 6г. БАННЕР «ГЛАВА ПРОЧИТАНА»
 // Показывается один раз на главу — когда дочитали до конца.
-// Работает и в vk-режиме (скролл .book-reading), и на сайте.
+// В VK-режиме не показываем: у vk-app.js свой прогресс.
 // ==========================================
 (function initChapterBanner() {
+    if (isVkMode()) return;
     function mount() {
         if (document.getElementById('chapter-banner')) return;
         const b = document.createElement('div');
@@ -978,6 +1050,7 @@ function hideChapterSplash() {
 let suppressBannerUntil = 0;
 
 function maybeShowChapterBanner() {
+    if (isVkMode()) return; /* в VK-режиме не показываем */
     if (document.hidden) return;
     if (Date.now() < suppressBannerUntil) return;
     const sc = getScroller();
@@ -1251,10 +1324,6 @@ function renderBooksPage() {
 
 /* ==========================================
    ОГЛАВЛЕНИЕ-КАРТА: змейкой, как в приложении.
-   Ряды набираются по фактической ширине страницы;
-   нечётные ряды идут в обратном направлении. Вокруг —
-   «картуш»: рамка, точечная сетка, роза-компас,
-   пунктир маршрута между плитками.
    ========================================== */
 const TOC_TILE_W = 148;
 const TOC_GAP = 10;
@@ -1352,11 +1421,11 @@ window.addEventListener('resize', function () {
 
 // ==========================================
 // 12. МОДАЛКА «С ВОЗВРАЩЕНИЕМ»
-// Морская карта с залпом искр. Разметка вставляется скриптом,
-// поэтому в reader.html её нет. Одна кнопка: «Продолжить».
+// В VK-режиме не создаётся — у vk-app.js свой интерфейс.
 // ==========================================
 (function () {
 function initResumeModal() {
+if (isVkMode()) return; /* в VK-режиме не нужна */
 document.body.insertAdjacentHTML('beforeend', `
 <div class="am-resume-overlay" id="resume-modal" onclick="closeResumeModal(event)">
     <div class="found-popup" onclick="event.stopPropagation()">
@@ -1372,7 +1441,9 @@ document.body.insertAdjacentHTML('beforeend', `
 `);
 
 window.showResumeModal = function (chapterIndex) {
+    if (isVkMode()) return; /* в VK-режиме не показываем */
     const modal = document.getElementById('resume-modal');
+    if (!modal) return;
     const text = document.getElementById('resume-text');
     const rawTitle = bookChapters[chapterIndex] ? bookChapters[chapterIndex].title : '';
     const cleanTitle = String(rawTitle || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '').trim();
@@ -1394,12 +1465,14 @@ window.showResumeModal = function (chapterIndex) {
 
 window.closeResumeModal = function (event) {
     if (!event || event.target.id === 'resume-modal') {
-        document.getElementById('resume-modal').style.display = 'none';
+        const m = document.getElementById('resume-modal');
+        if (m) m.style.display = 'none';
     }
 };
 
 window.resumeReading = function () {
     const modal = document.getElementById('resume-modal');
+    if (!modal) return;
     let idx = parseInt(modal.dataset.chapter) || 0;
     /* защита: глава могла исчезнуть из списка, если он менялся */
     if (idx >= bookChapters.length) idx = Math.max(0, bookChapters.length - 1);
