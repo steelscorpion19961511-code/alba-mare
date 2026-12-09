@@ -6,26 +6,31 @@
    ========================================================== */
 
 (function () {
-    /* --- VK Mini Apps: загрузка bridge + инициализация --- */
+    'use strict';
+
+    /* --- VK Mini Apps: загрузка bridge + инициализация.
+       Грузим ТОЛЬКО если мы внутри VK (vk_app_id= в URL),
+       иначе это лишние ~50 КБ на каждой странице. --- */
     function bootVK() {
+        var inVK = location.search.indexOf('vk_app_id=') !== -1;
+        if (!inVK) return;
+
         var s = document.createElement('script');
         s.src = 'https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js';
         s.onload = function () {
             if (!window.vkBridge) return;
-            vkBridge.send('VKWebAppInit');
+            try {
+                var p = vkBridge.send('VKWebAppInit');
+                if (p && typeof p.catch === 'function') p.catch(function () {});
+            } catch (e) { /* старый bridge может кидать синхронно */ }
 
-            var inVK = location.search.indexOf('vk_app_id=') !== -1;
-            if (inVK) {
-                document.body.classList.add('vk-mode');
-
-                var vkScript = document.createElement('script');
-                vkScript.src = 'js/vk-app.js';
-                document.body.appendChild(vkScript);
-            }
+            document.body.classList.add('vk-mode');
+            var vkScript = document.createElement('script');
+            vkScript.src = 'js/vk-app.js';
+            document.body.appendChild(vkScript);
         };
         document.head.appendChild(s);
     }
-    /* если footer.js подключён в <head>, body ещё нет — ждём DOM */
     if (document.body) bootVK();
     else document.addEventListener('DOMContentLoaded', bootVK);
 
@@ -235,6 +240,9 @@
         @keyframes sb-sway {
             0%, 100% { transform: rotate(-2.5deg); }
             50%      { transform: rotate(2.5deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .sb-left .sb-img { animation: none; }
         }
         .sb-left .sb-title {
             font-family: 'Cinzel', serif;
@@ -475,12 +483,12 @@
 
     <!-- Модалка заказа сайтов -->
     <div class="review-modal-overlay" id="services-modal-overlay" hidden>
-        <div class="services-book">
-            <button class="review-modal-close" type="button" data-close-services title="Закрыть">✕</button>
+        <div class="services-book" role="dialog" aria-modal="true" aria-labelledby="services-title">
+            <button class="review-modal-close" type="button" data-close-services title="Закрыть" aria-label="Закрыть">✕</button>
             <div class="sb-left">
                 <canvas id="sb-matrix" class="sb-canvas"></canvas>
                 <img src="images/decor/August2.png" alt="" class="sb-img" aria-hidden="true">
-                <h3 class="sb-title">Создание сайтов на заказ</h3>
+                <h3 class="sb-title" id="services-title">Создание сайтов на заказ</h3>
                 <p class="sb-subtitle">Сайты и веб-приложения — вручную, без конструкторов</p>
                 <p class="sb-note">Этот сайт написан мной с нуля: HTML, CSS и JavaScript. Так же я могу сделать сайт для вас — с адаптивом, тёмной темой и формами связи. Готовый сайт останется полностью вашим, включая исходники.</p>
                 <button type="button" class="btn btn-red" id="services-contact-btn">Написать мне</button>
@@ -521,29 +529,29 @@
 
     <!-- Модалка обратной связи -->
     <div class="review-modal-overlay" id="contact-modal-overlay" hidden>
-        <div class="review-modal">
-            <button class="review-modal-close" type="button" data-close-contact title="Закрыть">✕</button>
+        <div class="review-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+            <button class="review-modal-close" type="button" data-close-contact title="Закрыть" aria-label="Закрыть">✕</button>
             <div class="review-form-wrapper">
-                <h3 class="serif" style="font-size: 28px; color: var(--accent-sea); margin-bottom: 10px;">Обратная связь</h3>
+                <h3 class="serif" id="contact-title" style="font-size: 28px; color: var(--accent-sea); margin-bottom: 10px;">Обратная связь</h3>
                 <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 20px;">Напишите мне — отвечу лично.</p>
                 <form action="https://formspree.io/f/xzerdyby" method="POST" class="contact-form">
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Ваше имя</label>
-                            <input type="text" name="name" required placeholder="Август" minlength="2" maxlength="50">
+                            <label for="contact-name">Ваше имя</label>
+                            <input type="text" id="contact-name" name="name" required placeholder="Август" minlength="2" maxlength="50" autocomplete="name">
                         </div>
                         <div class="form-group">
-                            <label>Email</label>
-                            <input type="email" name="email" required placeholder="your@email.com">
+                            <label for="contact-email">Email</label>
+                            <input type="email" id="contact-email" name="email" required placeholder="your@email.com" autocomplete="email">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Тема обращения</label>
-                        <input type="text" name="subject" required placeholder="О чём хотите написать?" minlength="3" maxlength="100" id="contact-subject">
+                        <label for="contact-subject">Тема обращения</label>
+                        <input type="text" id="contact-subject" name="subject" required placeholder="О чём хотите написать?" minlength="3" maxlength="100">
                     </div>
                     <div class="form-group">
-                        <label>Сообщение:</label>
-                        <textarea name="message" required rows="6" placeholder="Ваше сообщение..." minlength="10" maxlength="1000" style="min-height: 140px;"></textarea>
+                        <label for="contact-message">Сообщение:</label>
+                        <textarea id="contact-message" name="message" required rows="6" placeholder="Ваше сообщение..." minlength="10" maxlength="1000" style="min-height: 140px;"></textarea>
                     </div>
                     <button type="submit" class="btn btn-red" style="width: 100%;">Отправить</button>
                 </form>
@@ -553,12 +561,12 @@
 
     <!-- Модалка политики конфиденциальности -->
     <div class="review-modal-overlay" id="policy-modal-overlay" hidden>
-        <div class="review-modal" style="width: min(620px, calc(100% - 40px));">
-            <button class="review-modal-close" type="button" data-close-policy title="Закрыть">✕</button>
-            <h3 class="serif" style="font-size: 26px; color: var(--accent-sea); margin-bottom: 16px;">Политика конфиденциальности</h3>
+        <div class="review-modal" role="dialog" aria-modal="true" aria-labelledby="policy-title" style="width: min(620px, calc(100% - 40px));">
+            <button class="review-modal-close" type="button" data-close-policy title="Закрыть" aria-label="Закрыть">✕</button>
+            <h3 class="serif" id="policy-title" style="font-size: 26px; color: var(--accent-sea); margin-bottom: 16px;">Политика конфиденциальности</h3>
             <div style="font-size: 15px; color: var(--text-muted); line-height: 1.7;">
                 <p style="margin-bottom: 14px;">Сайт «Альба-Маре» — личный проект автора. Здесь нет регистрации, аккаунтов и рекламы.</p>
-                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Статистика посещений.</strong> На сайте работает счётчик Яндекс.Метрики: он анонимно собирает сведения о посещениях — какие страницы открываются, сколько времени на них проводят, с какого типа устройства. В этих данных нет вашего имени, и меня они интересуют только как автору: чтобы понимать, сколько людей читает книгу.</p>
+                <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Статистика посещений.</strong> На сайте работает счётчик Яндекс.Метрики: он анонимно собирает сведения о посещениях — какие страницы открываются, сколько времени на них проводят, с какого типа устройства. В этих данных нет вашего имени, и меня они интересуют только как автора: чтобы понимать, сколько людей читает книгу.</p>
                 <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Запись действий.</strong> Метрика также записывает обезличенные действия на странице — прокрутку и движения курсора. Я использую это, чтобы понять, удобно ли читать главы, и не буду публиковать или передавать эти записи третьим лицам. Подробнее об обработке данных — в <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener" style="color: var(--accent-sea);">политике конфиденциальности Яндекса</a>.</p>
                 <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Письма и отзывы.</strong> Если вы отправляете отзыв или сообщение через формы сайта, я получаю указанные вами имя, email и текст. Они используются только для ответа вам, не публикуются и не рассылаются. Доставку писем выполняет сервис Formspree как технический посредник.</p>
                 <p style="margin-bottom: 14px;"><strong style="color: var(--text-main);">Файлы cookie.</strong> Сайт хранит в вашем браузере выбранную тему оформления (светлая или тёмная). Свои cookie ставит и Яндекс.Метрика — они нужны для работы счётчика. Ни те, ни другие не содержат личных данных.</p>
@@ -581,6 +589,12 @@
             open: function () {
                 overlay.hidden = false;
                 document.body.style.overflow = 'hidden';
+                // Доступность: фокус на первый интерактивный элемент
+                var first = overlay.querySelector('input, textarea, button, [tabindex]:not([tabindex="-1"])');
+                if (first) {
+                    // requestAnimationFrame — чтобы элемент уже был видим
+                    requestAnimationFrame(function () { try { first.focus(); } catch (e) {} });
+                }
                 if (hooks && hooks.onOpen) hooks.onOpen();
             },
             close: function () {
@@ -593,9 +607,10 @@
         overlay.addEventListener('click', function (e) {
             if (e.target === overlay) api.close();
         });
-        overlay.querySelectorAll('[' + closeAttr + ']').forEach(function (btn) {
-            btn.addEventListener('click', api.close);
-        });
+        var closers = overlay.querySelectorAll('[' + closeAttr + ']');
+        for (var i = 0; i < closers.length; i++) {
+            closers[i].addEventListener('click', api.close);
+        }
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !overlay.hidden) api.close();
         });
@@ -609,41 +624,45 @@
     function startMatrix() {
         var canvas = document.getElementById('sb-matrix');
         if (!canvas) return;
-        canvas.width = canvas.offsetWidth;
-        canvas.height = canvas.offsetHeight;
+        // offsetWidth может быть 0 в первый кадр после hidden=false — ждём RAF
+        requestAnimationFrame(function () {
+            canvas.width = canvas.offsetWidth || 300;
+            canvas.height = canvas.offsetHeight || 200;
 
-        var ctx = canvas.getContext('2d');
-        if (!ctx) return;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return;
 
-        var fontSize = 14;
-        var cols = Math.max(1, Math.ceil(canvas.width / fontSize));
-        var drops = [];
-        for (var i = 0; i < cols; i++) drops[i] = Math.floor(Math.random() * -25);
+            var fontSize = 14;
+            var cols = Math.max(1, Math.ceil(canvas.width / fontSize));
+            var drops = [];
+            for (var i = 0; i < cols; i++) drops[i] = Math.floor(Math.random() * -25);
 
-        ctx.font = fontSize + 'px monospace';
+            ctx.font = fontSize + 'px monospace';
 
-        matrixTimer = setInterval(function () {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (var i = 0; i < cols; i++) {
-                var x = i * fontSize + fontSize / 2;
-                var headY = drops[i] * fontSize;
+            stopMatrix(); // на всякий случай
+            matrixTimer = setInterval(function () {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (var i = 0; i < cols; i++) {
+                    var x = i * fontSize + fontSize / 2;
+                    var headY = drops[i] * fontSize;
 
-                for (var k = 8; k >= 0; k--) {
-                    var y = headY - k * fontSize;
-                    if (y < 0 || y > canvas.height) continue;
-                    ctx.fillStyle = k === 0
-                        ? 'rgba(200,255,210,0.95)'
-                        : 'rgba(0,255,65,' + (0.5 - k * 0.055) + ')';
-                    ctx.fillText(Math.random() > 0.5 ? '1' : '0', x, y);
+                    for (var k = 8; k >= 0; k--) {
+                        var y = headY - k * fontSize;
+                        if (y < 0 || y > canvas.height) continue;
+                        ctx.fillStyle = k === 0
+                            ? 'rgba(200,255,210,0.95)'
+                            : 'rgba(0,255,65,' + (0.5 - k * 0.055) + ')';
+                        ctx.fillText(Math.random() > 0.5 ? '1' : '0', x, y);
+                    }
+
+                    if (headY > canvas.height + fontSize * 2 || Math.random() > 0.985) {
+                        drops[i] = Math.random() * -10;
+                    } else {
+                        drops[i]++;
+                    }
                 }
-
-                if (headY > canvas.height + fontSize * 2 || Math.random() > 0.985) {
-                    drops[i] = Math.random() * -10;
-                } else {
-                    drops[i]++;
-                }
-            }
-        }, 70);
+            }, 70);
+        });
     }
 
     function stopMatrix() {
@@ -738,21 +757,26 @@
        ИНТЕРАКТИВ СТРАНИЦ (бывший main.js, без смайликов)
        ========================================================== */
 
-    // AOS: проявление секций
+    // AOS: проявление секций.
+    // disable при prefers-reduced-motion — иначе анимации мешают.
     function initAOS() {
         if (window.AOS && typeof window.AOS.init === 'function') {
-            window.AOS.init({ once: true, duration: 700, offset: 80 });
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.AOS.init({ once: true, duration: 700, offset: 80, disable: reduce });
         }
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initAOS);
     } else initAOS();
 
-    // Кнопка «Наверх»
+    // Кнопка «Наверх» — ставим dataset.bound, чтобы inline-фолбэк в index.html
+    // не навесил второй обработчик.
     var topBtn = document.getElementById('scrollToTopBtn');
-    if (topBtn) {
+    if (topBtn && !topBtn.dataset.bound) {
+        topBtn.dataset.bound = '1';
         var onScroll = function () { topBtn.classList.toggle('show', window.scrollY > 300); };
-        window.addEventListener('scroll', onScroll); onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
         topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
     }
 
@@ -815,6 +839,7 @@
     // Форма отзыва → Formspree + модалка «Спасибо»
     var reviewForm = document.querySelector('.review-form');
     var thanksModal = document.getElementById('thanks-modal');
+
     function closeThanksModal() {
         if (thanksModal) thanksModal.classList.remove('active');
         if (reviewForm) reviewForm.reset();
@@ -823,14 +848,16 @@
     }
     window.closeThanksModal = closeThanksModal;
 
+    // Закрытие «Спасибо» только когда она реально открыта —
+    // иначе Escape на странице сбрасывал заполненную форму отзыва.
     if (thanksModal) {
         thanksModal.addEventListener('click', function (e) {
             if (e.target.classList.contains('thanks-modal-overlay')) closeThanksModal();
         });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && thanksModal.classList.contains('active')) closeThanksModal();
+        });
     }
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeThanksModal();
-    });
 
     if (reviewForm) {
         reviewForm.addEventListener('submit', function (e) {
@@ -906,15 +933,6 @@
             });
     })();
 
-    // Карусель отзывов (стрелки ❮ ❯)
-    window.scrollReviews = function (dir) {
-        var track = document.getElementById('reviews-track');
-        if (!track) return;
-        var card = track.firstElementChild;
-        var step = card ? card.getBoundingClientRect().width + 20 : 320;
-        track.scrollBy({ left: dir * step, behavior: 'smooth' });
-    };
-
     // Копирование карты + подсказка «Скопировано!»
     function showTooltip(box) {
         if (!box) return;
@@ -935,7 +953,9 @@
         } else fallback();
     };
 
-    // Кнопка «Продолжить чтение» на главной
+    // Кнопка «Продолжить чтение» на главной.
+    // ВАЖНО: saved — 0-based индекс. Если reader.js ждёт 1-based номер,
+    // поменяйте href на 'reader.html?chapter=' + (saved + 1).
     (function () {
         var btn = document.getElementById('resume-reading-btn');
         if (!btn) return;
