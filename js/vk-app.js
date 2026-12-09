@@ -1,6 +1,6 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.9 — ждёт reader:ready, читает window.* через геттеры
+   Версия 6.10 — без рекламного блока, увеличенный бар
    ========================================================== */
 
 (function () {
@@ -118,48 +118,48 @@ html, body, .vk-mode, .book-reading, .book-right { scrollbar-width: none; -ms-ov
 
 .vk-mode {
 display: flex; flex-direction: column; height: 100vh; height: 100dvh;
-padding-top: 58px; overflow: hidden; box-sizing: border-box;
+padding-top: 88px; overflow: hidden; box-sizing: border-box;
 }
 .vk-mode .book-reading { flex: 1 1 auto; min-height: 0; margin: auto; overflow-y: auto; }
 .vk-mode .book-reading .book-right { padding: 26px 44px 40px; }
 
 /* ==========================================================
-ВЕРХНЯЯ ПАНЕЛЬ — СТИЛЬ «ШТУРВАЛ»
+ВЕРХНЯЯ ПАНЕЛЬ — СТИЛЬ «ШТУРВАЛ» (увеличенная)
 ========================================================== */
 .vk-reader-bar {
-position: fixed; top: 0; left: 0; right: 0; height: 58px;
+position: fixed; top: 0; left: 0; right: 0; height: 88px;
 display: none; align-items: center; justify-content: center;
-padding: 8px 12px; box-sizing: border-box;
+padding: 12px 16px; box-sizing: border-box;
 z-index: 4400;
 }
 .vk-mode .vk-reader-bar { display: flex; }
 .vk-mode #progress-container { display: none; }
 
 .vk-bar-pill {
-display: flex; align-items: center; gap: 10px;
-max-width: min(860px, 100%); width: 100%; justify-content: center;
-padding: 8px 16px;
+display: flex; align-items: center; gap: 16px;
+max-width: min(1040px, 100%); width: 100%; justify-content: center;
+padding: 12px 24px;
 background: var(--bg-paper);
-border: 1px solid var(--border-color); border-radius: 12px;
+border: 1px solid var(--border-color); border-radius: 16px;
 box-shadow: 0 6px 18px rgba(0,0,0,.14);
 box-sizing: border-box;
 }
 .dark-mode .vk-bar-pill { background: #1a2f3a; border-color: #2a3f4d; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
 
 .vk-bar-fav {
-width: 34px; height: 32px; flex: 0 0 auto;
-border: 1px dashed var(--border-color); border-radius: 8px;
+width: 52px; height: 48px; flex: 0 0 auto;
+border: 1px dashed var(--border-color); border-radius: 10px;
 background: transparent; color: var(--accent-red);
-font-size: 16px; line-height: 1; cursor: pointer; transition: all .2s;
+font-size: 22px; line-height: 1; cursor: pointer; transition: all .2s;
 }
 .vk-bar-fav:hover { border-color: var(--accent-red); border-style: solid; transform: scale(1.06); }
 .dark-mode .vk-bar-fav { color: var(--accent-red); }
 
 .vk-bar-menu-btn {
-height: 32px; padding: 0 14px; flex: 0 0 auto;
-border: 1px solid var(--border-color); border-radius: 8px;
+height: 48px; padding: 0 22px; flex: 0 0 auto;
+border: 1px solid var(--border-color); border-radius: 10px;
 background: transparent; color: var(--accent-sea);
-font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700;
+font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700;
 cursor: pointer; white-space: nowrap; transition: all .2s;
 }
 .vk-bar-menu-btn:hover { background: rgba(42,110,124,.08); border-color: var(--accent-sea); }
@@ -167,30 +167,30 @@ cursor: pointer; white-space: nowrap; transition: all .2s;
 .dark-mode .vk-bar-menu-btn:hover { background: rgba(212,175,55,.1); border-color: var(--accent-sand); }
 
 .vk-bar-progress {
-flex: 0 1 200px; min-width: 120px;
+flex: 0 1 300px; min-width: 180px;
 text-align: center; cursor: default; user-select: none;
 }
 .vk-bar-progress .vk-bar-label {
-font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 600;
+font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 600;
 color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .vk-bar-progress .vk-bar-track {
-display: block; height: 3px; margin-top: 4px; border-radius: 2px;
+display: block; height: 5px; margin-top: 6px; border-radius: 3px;
 background: rgba(203,165,110,.35); overflow: hidden;
 }
 .vk-bar-progress .vk-bar-fill {
-display: block; height: 100%; width: 0; border-radius: 2px;
+display: block; height: 100%; width: 0; border-radius: 3px;
 background: linear-gradient(90deg, var(--accent-sea), var(--support-gold));
 transition: width .4s ease;
 }
 .dark-mode .vk-bar-progress .vk-bar-label { color: #b8c6d4; }
 .dark-mode .vk-bar-progress .vk-bar-track { background: rgba(212,175,55,.2); }
 
-.vk-bar-tools { flex: 0 0 auto; display: flex; gap: 3px; }
+.vk-bar-tools { flex: 0 0 auto; display: flex; gap: 5px; }
 .vk-bar-tools button {
-min-width: 30px; height: 32px; padding: 0 4px;
-border: none; border-radius: 8px; background: transparent;
-color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all .2s;
+min-width: 46px; height: 48px; padding: 0 6px;
+border: none; border-radius: 10px; background: transparent;
+color: var(--text-muted); font-size: 19px; cursor: pointer; transition: all .2s;
 }
 .vk-bar-tools button:hover { color: var(--accent-sea); background: rgba(42,110,124,.08); }
 .vk-bar-tools button.on { background: var(--support-gold); color: #fff; }
@@ -199,53 +199,14 @@ color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all .2s;
 .dark-mode .vk-bar-tools button.on { background: var(--support-gold); color: #0e2130; }
 
 @media (max-width: 580px) {
-.vk-bar-pill { padding: 6px 10px; gap: 7px; }
-.vk-bar-progress { min-width: 90px; }
-.vk-bar-progress .vk-bar-label { font-size: 11px; }
-.vk-bar-fav { width: 30px; font-size: 14px; }
-.vk-bar-menu-btn { padding: 0 10px; font-size: 13px; }
-.vk-bar-tools button { min-width: 27px; height: 29px; font-size: 12px; }
-}
-
-/* --- Рекламный блок в полноэкранном режиме (справа) --- */
-.vk-fs-ad-rail {
-display: none;
-position: fixed; top: 66px; right: 12px; bottom: 12px;
-width: clamp(320px, 46vw, 720px); box-sizing: border-box;
-z-index: 400;
-}
-.vk-fs .vk-fs-ad-rail { display: block; }
-.vk-fs.vk-mode { padding-right: clamp(344px, calc(46vw + 24px), 744px); }
-
-.vk-ad-card {
-height: 100%;
-display: flex; flex-direction: column;
-background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
-border: 1px solid var(--border-color); border-radius: 10px;
-box-shadow: inset 0 0 0 1px rgba(194,154,91,.25), 0 8px 20px rgba(0,0,0,.12);
-padding: 16px 14px; box-sizing: border-box;
-}
-.vk-ad-card .vk-ad-tag {
-font-family: 'Montserrat', sans-serif; font-size: 9px;
-letter-spacing: 2px; text-transform: uppercase;
-color: var(--text-muted); margin-bottom: 10px; flex: 0 0 auto;
-}
-.vk-ad-card .vk-ad-slot {
-font-family: 'Cormorant Garamond', serif; font-style: italic;
-font-size: 14px; line-height: 1.5; color: var(--text-muted);
-flex: 1; display: flex; align-items: center; justify-content: center;
-text-align: center; padding: 0 10px;
-}
-.dark-mode .vk-ad-card {
-background: linear-gradient(160deg, #12222e 55%, #0e2130);
-border-color: #2a3f4d;
-box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 8px 24px rgba(0,0,0,.4);
-}
-.dark-mode .vk-ad-card .vk-ad-tag { color: rgba(212,175,55,.6); }
-.dark-mode .vk-ad-card .vk-ad-slot { color: #a0b2c6; }
-@media (max-width: 1100px) {
-.vk-fs .vk-fs-ad-rail { display: none; }
-.vk-fs.vk-mode { padding-right: 0; }
+.vk-reader-bar { height: 76px; padding: 8px 10px; }
+.vk-mode { padding-top: 76px; }
+.vk-bar-pill { padding: 8px 14px; gap: 10px; }
+.vk-bar-progress { min-width: 130px; }
+.vk-bar-progress .vk-bar-label { font-size: 15px; }
+.vk-bar-fav { width: 46px; height: 42px; font-size: 18px; }
+.vk-bar-menu-btn { height: 42px; padding: 0 14px; font-size: 17px; }
+.vk-bar-tools button { min-width: 40px; height: 42px; font-size: 16px; }
 }
 
 /* ==========================================================
@@ -397,7 +358,7 @@ margin-bottom: 12px;
 .card-quote { font-size: 11px; }
 }
 
-.vk-fs .book-overlay-book { height: calc(100dvh - 180px); }
+.vk-fs .book-overlay-book { height: calc(100dvh - 140px); }
 .vk-fs .book-overlay-right .vk-app-body .cards-grid { gap: 28px 20px; }
 .vk-fs .vk-page-title { font-size: 34px; }
 .vk-fs .vk-page-sub { font-size: 18px; margin-bottom: 22px; }
