@@ -1,12 +1,29 @@
- /* ==========================================================
+/* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.7
+   Версия 6.8 — устойчивость к reader.js без window.*
    ========================================================== */
 
 (function () {
 'use strict';
 
 if (location.search.indexOf('vk_app_id=') === -1) return;
+
+/* reader-text может появиться позже — ждём */
+function whenReaderReady(cb) {
+    if (document.getElementById('reader-text')) return cb();
+    var mo = new MutationObserver(function () {
+        if (document.getElementById('reader-text')) {
+            mo.disconnect();
+            cb();
+        }
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(function () { mo.disconnect(); cb(); }, 5000);
+}
+
+whenReaderReady(boot);
+
+function boot() {
 if (!document.getElementById('reader-text')) return;
 
 /* ========================================================
@@ -25,22 +42,20 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 ТЕКСТЫ
 ======================================================== */
 var VK_TEXT = {
-caption: 'Свет, рождённый морем',
-supportPlaceholder: 'Раздел в работе: сюда встанут донаты ВКонтакте, когда я их подключу.',
-collectionEmpty: 'Коллекция пока пуста — читайте главы, чтобы находить сокровища.',
-tocEmpty: 'Оглавление пока недоступно.',
-booksEmpty: 'Список книг пока недоступен.',
-onboarding: 'Листать — свайпом или стрелками.',
-fromFavToast: 'Добавлено в избранное',
-noBridgeToast: 'Недоступно в этом клиенте',
-fsFailToast: 'Полный экран недоступен в этом клиенте',
-donateThanks: 'Спасибо за поддержку!'
+    caption: 'Свет, рождённый морем',
+    supportPlaceholder: 'Раздел в работе: сюда встанут донаты ВКонтакте, когда я их подключу.',
+    collectionEmpty: 'Коллекция пока пуста — читайте главы, чтобы находить сокровища.',
+    tocEmpty: 'Оглавление пока недоступно.',
+    booksEmpty: 'Список книг пока недоступен.',
+    onboarding: 'Листать — свайпом или стрелками.',
+    fromFavToast: 'Добавлено в избранное',
+    noBridgeToast: 'Недоступно в этом клиенте',
+    fsFailToast: 'Полный экран недоступен в этом клиенте',
+    donateThanks: 'Спасибо за поддержку!'
 };
 
 if (hasBridge()) safe(function () { vkBridge.send('VKWebAppInit'); });
 
-/* ВАЖНО: без этого класса не работает ни панель, ни сжатие под
-   рекламный рейл, ни центрирование листа читалки. */
 document.body.classList.add('vk-mode');
 
 function updateThemeColor() {
@@ -55,14 +70,12 @@ function updateThemeColor() {
 
 /* ========================================================
 СТИЛИ
-Большую часть вида меню дают стили сайта (reader.css) и
-reader.js/cards.js. Здесь — посадка меню в мини-приложение,
-панель «Штурвал», плитки оглавления и сращивание меню
-с листом читалки.
 ======================================================== */
 var style = document.createElement('style');
 style.textContent = `
 .vk-mode #site-header, .vk-mode .floating-controls, .vk-mode .site-footer { display: none !important; }
+/* старый книжный оверлей сайта — скрыт, у vk-app свой */
+.vk-mode #book-overlay { display: none !important; }
 
 .vk-mode::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar,
 .book-reading::-webkit-scrollbar, .book-right::-webkit-scrollbar,
@@ -74,15 +87,11 @@ html, body, .vk-mode, .book-reading, .book-right { scrollbar-width: none; -ms-ov
 display: flex; flex-direction: column; height: 100vh; height: 100dvh;
 padding-top: 58px; overflow: hidden; box-sizing: border-box;
 }
-/* читалка центрируется: когда глава короче экрана — ровно посередине */
 .vk-mode .book-reading { flex: 1 1 auto; min-height: 0; margin: auto; overflow-y: auto; }
 .vk-mode .book-reading .book-right { padding: 26px 44px 40px; }
 
 /* ==========================================================
 ВЕРХНЯЯ ПАНЕЛЬ — СТИЛЬ «ШТУРВАЛ»
-Плавающий блок по центру на прозрачной подложке: звезда
-(красная, пунктирная рамка), «Меню», прогресс с золотой
-шкалой, инструменты без рамок.
 ========================================================== */
 .vk-reader-bar {
 position: fixed; top: 0; left: 0; right: 0; height: 58px;
@@ -91,7 +100,7 @@ padding: 8px 12px; box-sizing: border-box;
 z-index: 4400;
 }
 .vk-mode .vk-reader-bar { display: flex; }
-.vk-mode #progress-container { display: none; } /* прогресс живёт в панели */
+.vk-mode #progress-container { display: none; }
 
 .vk-bar-pill {
 display: flex; align-items: center; gap: 10px;
@@ -124,7 +133,6 @@ cursor: pointer; white-space: nowrap; transition: all .2s;
 .dark-mode .vk-bar-menu-btn { color: var(--accent-sand); border-color: #2a3f4d; }
 .dark-mode .vk-bar-menu-btn:hover { background: rgba(212,175,55,.1); border-color: var(--accent-sand); }
 
-/* центр — прогресс с золотой шкалой под текстом */
 .vk-bar-progress {
 flex: 0 1 200px; min-width: 120px;
 text-align: center; cursor: default; user-select: none;
@@ -145,7 +153,6 @@ transition: width .4s ease;
 .dark-mode .vk-bar-progress .vk-bar-label { color: #b8c6d4; }
 .dark-mode .vk-bar-progress .vk-bar-track { background: rgba(212,175,55,.2); }
 
-/* справа — инструменты без рамок, как в «Штурвале» */
 .vk-bar-tools { flex: 0 0 auto; display: flex; gap: 3px; }
 .vk-bar-tools button {
 min-width: 30px; height: 32px; padding: 0 4px;
@@ -167,12 +174,7 @@ color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all .2s;
 .vk-bar-tools button { min-width: 27px; height: 29px; font-size: 12px; }
 }
 
-/* --- Рекламный блок в полноэкранном режиме (справа) ---
-   Планка занимает немного меньше половины страницы (46vw,
-   с границами 320–720px), карточка растянута на всю высоту.
-   Место под планку резервируется полем контейнера, а лист
-   читалки центрируется margin:auto в оставшейся области —
-   отступы от листа до краёв экрана получаются равными. */
+/* --- Рекламный блок в полноэкранном режиме (справа) --- */
 .vk-fs-ad-rail {
 display: none;
 position: fixed; top: 66px; right: 12px; bottom: 12px;
@@ -180,7 +182,6 @@ width: clamp(320px, 46vw, 720px); box-sizing: border-box;
 z-index: 400;
 }
 .vk-fs .vk-fs-ad-rail { display: block; }
-/* оба класса на body — селектор без пробела */
 .vk-fs.vk-mode { padding-right: clamp(344px, calc(46vw + 24px), 744px); }
 
 .vk-ad-card {
@@ -215,10 +216,7 @@ box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 8px 24px rgba(0,0,0,.4);
 }
 
 /* ==========================================================
-МЕНЮ — КНИЖНЫЙ ОВЕРЛЕЙ, КАК НА САЙТЕ
-Вид и тёмная тема берутся из reader.css и reader.js.
-Ползунок правой страницы меню скрыт: доска глав
-укладывается без прокрутки.
+МЕНЮ — КНИЖНЫЙ ОВЕРЛЕЙ
 ========================================================== */
 .vk-app-overlay {
 position: fixed; inset: 0; z-index: 5000;
@@ -240,8 +238,6 @@ animation: vk-page-turn .6s cubic-bezier(.3, .7, .3, 1);
 100% { transform: rotateY(0deg); opacity: 1; }
 }
 
-/* в меню правая страница без ползунка
-   и всегда занимает всё место справа от обложки */
 .vk-app-overlay .book-overlay-right {
 scrollbar-width: none; -ms-overflow-style: none;
 flex: 1 1 auto; min-width: 0;
@@ -250,9 +246,6 @@ flex: 1 1 auto; min-width: 0;
 width: 0; height: 0; display: none;
 }
 
-/* вкладки-закладки: сдвиг по центру правой страницы книги
-   пересчитывается в syncBookWithReader() от фактической
-   ширины книги (15% + половина корешка 14px) */
 .vk-app-tabsbar {
 display: flex; gap: 10px; justify-content: center;
 position: relative; z-index: 3;
@@ -263,18 +256,10 @@ transform: translateX(calc(min(1240px, 96vw) * .15 + 7px));
 .vk-app-tabsbar::-webkit-scrollbar { display: none; }
 .vk-app-tabsbar .book-tab { flex: 0 0 auto; }
 
-/* заголовки страниц справа */
 .vk-page-title { font-family: 'Cinzel', serif; font-size: 26px; color: var(--accent-sea); text-align: center; margin: 2px 0 4px; }
 .dark-mode .vk-page-title { color: var(--accent-sand); }
 .vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 14px; }
 
-/* ==========================================================
-СРАЩИВАНИЕ МЕНЮ С ЛИСТОМ ЧИТАЛКИ
-База: общий кант и скругление. Фактические цвет бумаги,
-кант, тень и ширину (лист + 60px) JS переносит с листа
-читалки в syncBookWithReader() — меню и читалка выглядят
-как страницы одной книги.
-========================================================== */
 .vk-app-overlay .book-overlay-book {
 border: 1px solid var(--border-color);
 border-radius: 14px;
@@ -283,11 +268,7 @@ box-shadow: 0 24px 60px rgba(10, 30, 40, .35);
 .dark-mode .vk-app-overlay .book-overlay-book { border-color: #2a3f4d; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
 
 /* ==========================================================
-ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ, БЕЗ ПРОКРУТКИ
-Плитки растягиваются на всю ширину ряда; ряды собирает JS
-по фактической ширине страницы; каждый нечётный ряд идёт
-в обратном направлении. Первая раскладка корректируется
-ResizeObserver.
+ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ
 ========================================================== */
 .vk-ch-board { display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .vk-ch-row { display: flex; gap: 10px; justify-content: center; width: 100%; }
@@ -329,13 +310,11 @@ overflow: hidden;
 .dark-mode .vk-ch-cell.current .vk-ch-name { color: var(--accent-sand); }
 .dark-mode .vk-ch-cell:hover { border-color: var(--accent-sand); }
 
-/* коллекция: ровно 4 карточки в ряд (перебивает сайт) */
 .book-overlay-right .vk-app-body .cards-grid {
 grid-template-columns: repeat(4, 1fr);
 gap: 20px 14px;
 }
 
-/* Поддержка */
 .vk-support-box { text-align: center; padding: 10px 0 4px; }
 .vk-support-btn {
 font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600;
@@ -351,7 +330,6 @@ margin-bottom: 12px;
 
 .vk-note { font-family: 'Montserrat', sans-serif; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); text-align: center; }
 
-/* Toast & Spinner */
 .vk-toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--bg-paper); border: 2px solid var(--accent-sea); padding: 12px 20px; border-radius: 8px; z-index: 6000; font-family: 'Montserrat', sans-serif; font-size: 14px; color: var(--text-main); box-shadow: 0 6px 24px rgba(0,0,0,.3); animation: fadeIn .25s ease; }
 .dark-mode .vk-toast { background: #112233; border-color: var(--accent-sand); color: #b8c6d4; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -361,15 +339,12 @@ margin-bottom: 12px;
 .vk-loading::after { content: ''; width: 38px; height: 38px; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: vk-spin .8s linear infinite; }
 @keyframes vk-spin { to { transform: rotate(360deg); } }
 
-/* --- Мобильная версия: та же книга, компактнее --- */
 @media (max-width: 760px) {
 .vk-app-inner { padding: 10px; }
-/* книга складывается в столбик — сдвиг вкладок не нужен */
 .vk-app-tabsbar { transform: none; gap: 6px; max-width: calc(100vw - 20px); }
 .vk-app-tabsbar .book-tab { font-size: 11px; padding: 7px 12px 9px; margin-top: 8px; }
 .vk-app-tabsbar .book-tab.active { margin-top: 0; padding-top: 10px; }
 .book-overlay-book { height: calc(100dvh - 104px); min-height: 0; }
-/* в столбике размер книги не задаём из JS — медиазапрос старше */
 .vk-app-overlay .book-overlay-book { width: auto !important; border-radius: 10px; }
 .book-left { padding: 16px 8px; }
 .left-series { font-size: 8px; letter-spacing: 1.5px; }
@@ -384,13 +359,11 @@ margin-bottom: 12px;
 .vk-ch-cell { height: 96px; padding: 8px 4px; }
 .vk-ch-num { width: 26px; height: 26px; font-size: 12px; }
 .vk-ch-name { font-size: 10.5px; }
-/* коллекция в 2 колонки — 4 слишком тесно */
 .book-overlay-right .vk-app-body .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 14px 8px; }
 .card-name { font-size: 13px; }
 .card-quote { font-size: 11px; }
 }
 
-/* Fullscreen */
 .vk-fs .book-overlay-book { height: calc(100dvh - 180px); }
 .vk-fs .book-overlay-right .vk-app-body .cards-grid { gap: 28px 20px; }
 .vk-fs .vk-page-title { font-size: 34px; }
@@ -409,31 +382,36 @@ margin-bottom: 12px;
 document.head.appendChild(style);
 
 /* ========================================================
-ДАННЫЕ ЧИТАЛКИ
+ДАННЫЕ ЧИТАЛКИ — через window.* ИЛИ DOM-фолбэк
 ======================================================== */
 function getChapters() {
-    var list = safe(function () { return bookChapters; });
+    var list = safe(function () { return window.bookChapters; });
     if (Array.isArray(list) && list.length) return list;
     var out = [];
-    document.querySelectorAll('#toc-list .toc-item').forEach(function (el, i) {
-        var title = el.querySelector('.toc-title');
-        out.push({ title: title ? title.textContent.trim() : ('Глава ' + (i + 1)), el: el });
-    });
+    var toc = document.getElementById('toc-list');
+    if (toc) {
+        toc.querySelectorAll('.toc-item').forEach(function (el, i) {
+            var title = el.querySelector('.toc-title');
+            out.push({ title: title ? title.textContent.trim() : ('Глава ' + (i + 1)), el: el });
+        });
+    }
     return out;
 }
 
 function getCheckpoint() {
     return safe(function () {
-        var s = localStorage.getItem(BOOKS[currentBook].progressKey);
+        var BOOKS = window.BOOKS;
+        var cb = window.currentBook || 1;
+        var s = localStorage.getItem(BOOKS[cb].progressKey);
         return (s !== null && parseInt(s) > 0) ? parseInt(s) : -1;
     });
 }
 
 var COLL = [
-{ key: 'artifacts', title: 'Артефакты', roleRu: 'Артефакт', emptyRu: 'Продолжайте читать, чтобы найти этот артефакт.', data: function () { return safe(function () { return artifactsData; }); }, set: function () { return safe(function () { return foundArtifacts; }); } },
-{ key: 'characters', title: 'Персонажи', roleRu: '', emptyRu: 'Продолжайте читать, чтобы встретить этого персонажа.', data: function () { return safe(function () { return charactersData; }); }, set: function () { return safe(function () { return unlockedCharacters; }); } },
-{ key: 'cities', title: 'Города', roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть этот город.', data: function () { return safe(function () { return citiesData; }); }, set: function () { return safe(function () { return unlockedCities; }); } },
-{ key: 'places', title: 'Места', roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть это место.', data: function () { return safe(function () { return placesData; }); }, set: function () { return safe(function () { return unlockedPlaces; }); } }
+{ key: 'artifacts', title: 'Артефакты', roleRu: 'Артефакт', emptyRu: 'Продолжайте читать, чтобы найти этот артефакт.', data: function () { return safe(function () { return window.artifactsData; }); }, set: function () { return safe(function () { return window.foundArtifacts; }); } },
+{ key: 'characters', title: 'Персонажи', roleRu: '', emptyRu: 'Продолжайте читать, чтобы встретить этого персонажа.', data: function () { return safe(function () { return window.charactersData; }); }, set: function () { return safe(function () { return window.unlockedCharacters; }); } },
+{ key: 'cities', title: 'Города', roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть этот город.', data: function () { return safe(function () { return window.citiesData; }); }, set: function () { return safe(function () { return window.unlockedCities; }); } },
+{ key: 'places', title: 'Места', roleRu: '', emptyRu: 'Продолжайте читать, чтобы открыть это место.', data: function () { return safe(function () { return window.placesData; }); }, set: function () { return safe(function () { return window.unlockedPlaces; }); } }
 ];
 
 function collectionConfig() {
@@ -445,7 +423,17 @@ function collectionConfig() {
     return out;
 }
 
-function currentChapterIndex() { return safe(function () { return currentChapter; }) || 0; }
+function currentChapterIndex() {
+    var idx = safe(function () { return window.currentChapter; });
+    if (typeof idx === 'number') return idx;
+    /* DOM-фолбэк: активный .toc-item */
+    var active = document.querySelector('#toc-list .toc-item.active');
+    if (active) {
+        var all = Array.prototype.slice.call(document.querySelectorAll('#toc-list .toc-item'));
+        return all.indexOf(active);
+    }
+    return 0;
+}
 
 /* ========================================================
 ТЕМА
@@ -460,7 +448,6 @@ function applyTheme(dark) {
     var b = document.getElementById('vk-theme-btn');
     if (b) b.textContent = dark ? '☀️' : '🌙';
     updateThemeColor();
-    /* computed-стили листа изменились — перекрашиваем меню синхронно */
     if (modal) syncBookWithReader();
 }
 function toggleTheme() { applyTheme(!isDark()); }
@@ -468,9 +455,6 @@ updateThemeColor();
 
 /* ========================================================
 ВЕРХНЯЯ ПАНЕЛЬ «ШТУРВАЛ»
-Слева — красная звезда избранного (пунктирная рамка) и
-«Меню», в центре — прогресс с золотой шкалой, справа —
-инструменты чтения без рамок.
 ======================================================== */
 var bar = document.createElement('div');
 bar.className = 'vk-reader-bar';
@@ -492,7 +476,6 @@ bar.innerHTML =
 '</div>';
 document.body.appendChild(bar);
 
-/* Рекламный блок справа (виден только в полноэкранном режиме) */
 (function mountAdRail() {
     var rail = document.createElement('aside');
     rail.className = 'vk-fs-ad-rail';
@@ -512,8 +495,12 @@ function updateBarTitle() {
     var chapters = getChapters();
     var total = chapters.length;
     var cur = currentChapterIndex() + 1;
-    var read = safe(function () { return readChapters; });
-    var done = (read && typeof read.size === 'number') ? read.size : 0;
+    var read = safe(function () { return window.readChapters; });
+    var done = 0;
+    if (read) {
+        if (typeof read.size === 'number') done = read.size;
+        else if (typeof read.length === 'number') done = read.length;
+    }
     var pct = total > 0 ? Math.round(done / total * 100) : 0;
 
     var label = bar.querySelector('.vk-bar-label');
@@ -527,7 +514,10 @@ function updateBarTitle() {
 
     var boldBtn = document.getElementById('vk-bold-btn');
     var reader = document.getElementById('reader-text');
-    if (boldBtn && reader) boldBtn.classList.toggle('on', reader.style.fontWeight === '700');
+    if (boldBtn && reader) {
+        var fw = reader.style.fontWeight;
+        boldBtn.classList.toggle('on', fw === '700' || fw === 'bold');
+    }
 }
 updateBarTitle();
 
@@ -537,11 +527,11 @@ updateBarTitle();
 function scrollKey(book, ch) { return 'alba-mare-pos-' + (book || 1) + '-' + (ch || 0); }
 function saveScroll() {
     if (!readerScroller) return;
-    lsSet(scrollKey(safe(function () { return currentBook; }) || 1, currentChapterIndex()), readerScroller.scrollTop);
+    lsSet(scrollKey(safe(function () { return window.currentBook; }) || 1, currentChapterIndex()), readerScroller.scrollTop);
 }
 function restoreScroll() {
     if (!readerScroller) return;
-    var pos = parseInt(lsGet(scrollKey(safe(function () { return currentBook; }) || 1, currentChapterIndex())) || '0', 10);
+    var pos = parseInt(lsGet(scrollKey(safe(function () { return window.currentBook; }) || 1, currentChapterIndex())) || '0', 10);
     readerScroller.scrollTop = pos || 0;
 }
 if (readerScroller) readerScroller.addEventListener('scroll', saveScroll, { passive: true });
@@ -557,7 +547,8 @@ var observer = new MutationObserver(function () {
         restoreScroll();
     }, 50);
 });
-if (readerEl) observer.observe(readerEl, { childList: true, subtree: true, characterData: true });
+if (readerEl) observer.observe(readerEl, { childList: true, subtree: true });
+
 window.addEventListener('pagehide', function () {
     if (observer) observer.disconnect();
     if (rightObserver) { rightObserver.disconnect(); rightObserver = null; }
@@ -620,11 +611,11 @@ bar.addEventListener('click', function (e) {
         });
         return;
     }
-    if (act === 'fontminus' && window.changeFontSize) changeFontSize(-2);
-    if (act === 'fontplus' && window.changeFontSize) changeFontSize(2);
-    if (act === 'bold' && window.toggleFontWeight) { toggleFontWeight(); updateBarTitle(); }
-    if (act === 'theme') toggleTheme();
-    if (act === 'fullscreen') toggleFullscreen();
+    if (act === 'fontminus') { if (window.changeFontSize) window.changeFontSize(-2); return; }
+    if (act === 'fontplus') { if (window.changeFontSize) window.changeFontSize(2); return; }
+    if (act === 'bold') { if (window.toggleFontWeight) { window.toggleFontWeight(); updateBarTitle(); } return; }
+    if (act === 'theme') { toggleTheme(); return; }
+    if (act === 'fullscreen') { toggleFullscreen(); return; }
 });
 
 /* ========================================================
@@ -669,14 +660,19 @@ document.addEventListener('keydown', function (ev) {
 function openChapter(index) {
     closeAppModal(); showLoading();
     setTimeout(function () {
-        safe(function () { currentChapter = index; renderChapter(); });
+        var ok = safe(function () { window.currentChapter = index; window.renderChapter(); return true; });
+        if (!ok) {
+            /* DOM-фолбэк: клик по .toc-item */
+            var items = document.querySelectorAll('#toc-list .toc-item');
+            if (items[index]) items[index].click();
+        }
         setTimeout(hideLoading, 250); track('chapter_open');
     }, 60);
 }
 function openBook(n) {
     closeAppModal(); showLoading();
     setTimeout(function () {
-        var ok = safe(function () { switchBook(n); return true; });
+        var ok = safe(function () { window.switchBook(n); return true; });
         if (!ok) { var el = document.querySelector('#books-page .book-switcher-btn[data-book="' + n + '"]'); if (el) el.click(); }
         setTimeout(hideLoading, 250); track('book_switch');
     }, 60);
@@ -690,7 +686,7 @@ function sendDonate() {
     safe(function () {
         vkBridge.send('VKWebAppShowOrderBox', {
             type: 'item',
-            item: 'sale_item_id_1' // ← замените на реальный ID товара из настроек приложения (например, 'donate_100')
+            item: 'sale_item_id_1' /* ← замените на реальный ID товара из настроек приложения */
         })
         .then(function (data) {
             if (data && data.success) toast(VK_TEXT.donateThanks);
@@ -706,9 +702,13 @@ function sendDonate() {
 ======================================================== */
 var pageCache = {};
 function cacheKey(name) {
-    var read = safe(function () { return readChapters; });
-    var size = (read && typeof read.size === 'number') ? read.size : 0;
-    var bk = safe(function () { return currentBook; }) || 1;
+    var read = safe(function () { return window.readChapters; });
+    var size = 0;
+    if (read) {
+        if (typeof read.size === 'number') size = read.size;
+        else if (typeof read.length === 'number') size = read.length;
+    }
+    var bk = safe(function () { return window.currentBook; }) || 1;
     return name + ':' + bk + ':' + size;
 }
 function cached(name, builder) {
@@ -719,7 +719,6 @@ function cached(name, builder) {
     return html;
 }
 
-/* Вкладки меню — только текст, без иконок */
 var MENU_TABS = [
 { page: 'toc',        label: 'Главы'      },
 { page: 'collection', label: 'Коллекция'  },
@@ -727,17 +726,14 @@ var MENU_TABS = [
 { page: 'support',    label: 'Поддержать' }
 ];
 
-/* Оглавление: плитки змейкой, растягиваются на ширину ряда.
-   Константа — минимальная ширина плитки при расчёте колонок. */
 var TOC_TILE_W = 124;
 var TOC_TILE_W_MOBILE = 96;
 var TOC_GAP = 10;
 var lastTocCols = 0;
 
-/* Сколько плиток влезает в правую страницу при текущей ширине */
 function tocColsCount(rightEl) {
     var mobile = window.innerWidth <= 760;
-    var pad = mobile ? 28 : 88; /* внутренние поля правой страницы */
+    var pad = mobile ? 28 : 88;
     var tileW = mobile ? TOC_TILE_W_MOBILE : TOC_TILE_W;
     var w = rightEl ? rightEl.clientWidth : 640;
     if (w <= 0) w = 640;
@@ -747,7 +743,7 @@ function tocColsCount(rightEl) {
 function buildToc() {
     var chapters = getChapters();
     var cur = currentChapterIndex();
-    var read = safe(function () { return readChapters; });
+    var read = safe(function () { return window.readChapters; });
     var checkpoint = getCheckpoint();
 
     var right = modal ? modal.querySelector('.book-overlay-right') : null;
@@ -762,7 +758,7 @@ function buildToc() {
             var i = r * cols + c;
             if (i >= chapters.length) break;
             var ch = chapters[i];
-            var isRead = read ? read.has(i) : false;
+            var isRead = read ? (typeof read.has === 'function' ? read.has(i) : (read.indexOf ? read.indexOf(i) !== -1 : false)) : false;
             var isCurrent = i === cur;
             var clean = (ch.title || ('Глава ' + (i + 1))).replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
             var cls = 'vk-ch-cell' + (isRead ? ' done' : '') + (isCurrent ? ' current' : '');
@@ -781,11 +777,6 @@ function buildToc() {
         '<div class="vk-ch-board">' + board + '</div>';
 }
 
-/* Следим за шириной правой страницы: как только браузер
-   разложил окно (в том числе в первый раз), пересобираем
-   доску, если число плиток в ряду изменилось. Сама ширина
-   правой страницы от содержимого доски не зависит, поэтому
-   цикла наблюдения нет. */
 var rightObserver = null;
 function watchRightPage() {
     if (!modal) return;
@@ -808,9 +799,6 @@ function watchRightPage() {
     rightObserver.observe(right);
 }
 
-/* Следим за самим листом читалки: при fullscreen/ресайзе/
-   подгрузке шрифтов его ширина меняется — меню должно
-   «срастаться» с ним заново. */
 var readerObserver = null;
 function watchReaderPage() {
     var page = document.querySelector('.book-reading .book-right');
@@ -825,12 +813,8 @@ watchReaderPage();
 
 /* ========================================================
 СРАЩИВАНИЕ МЕНЮ С ЛИСТОМ ЧИТАЛКИ
-Меню-книга получает ту же бумагу, кант и тень, что и лист
-читалки, и делается чуть больше него (READER_EXTRA px).
-Сдвиг вкладок-закладок пересчитывается от фактической
-ширины книги (15% ширины + половина корешка).
 ======================================================== */
-var READER_EXTRA = 60; /* насколько меню шире листа читалки */
+var READER_EXTRA = 60;
 
 function syncBookWithReader() {
     if (!modal) return;
@@ -839,7 +823,6 @@ function syncBookWithReader() {
     if (!bookEl || !page) return;
 
     var rect = page.getBoundingClientRect();
-    /* раскладка ещё не готова — не портим ширину нулём/мусором */
     if (rect.width < 50) return;
 
     var cs = getComputedStyle(page);
@@ -848,11 +831,9 @@ function syncBookWithReader() {
     var r = parseInt(cs.borderTopLeftRadius, 10) || 10;
 
     if (window.innerWidth > 760) {
-        /* чуть больше листа, но не шире экрана */
         var maxW = Math.min(window.innerWidth, 1240) - 32;
         var w = Math.min(Math.round(rect.width + READER_EXTRA), maxW);
         bookEl.style.width = w + 'px';
-        /* вкладки-закладки — по центру правой страницы новой ширины */
         var tabsbar = modal.querySelector('.vk-app-tabsbar');
         if (tabsbar) tabsbar.style.transform = 'translateX(' + (w * 0.15 + 7) + 'px)';
     } else {
@@ -866,13 +847,10 @@ function syncBookWithReader() {
     bookEl.style.borderWidth = '1px';
     bookEl.style.background = bg;
 
-    /* правая страница меню — та же бумага, что и лист читалки;
-       левая обложка остаётся со своим тёмным градиентом */
     var right = modal.querySelector('.book-overlay-right');
     if (right) right.style.background = bg;
 }
 
-/* Карточка — ровно как в renderCards на сайте */
 function cardHtml(d, isOpen, cfg) {
     var name = d.nameRu !== undefined ? d.nameRu : d.titleRu;
     var role = d.roleRu !== undefined ? d.roleRu : cfg.roleRu;
@@ -899,7 +877,7 @@ function cardHtml(d, isOpen, cfg) {
 
 function buildCardsFor(c) {
     var html = '';
-    for (var id in c.data) html += cardHtml(c.data[id], c.set ? c.set.has(id) : false, c);
+    for (var id in c.data) html += cardHtml(c.data[id], c.set ? (typeof c.set.has === 'function' ? c.set.has(id) : false) : false, c);
     return '<div class="cards-grid">' + (html || '<p class="vk-note">' + VK_TEXT.collectionEmpty + '</p>') + '</div>';
 }
 
@@ -915,9 +893,9 @@ function buildCollection() {
 
 function buildBooks() {
     return cached('books', function () {
-        var b = safe(function () { return BOOKS; });
-        var roman = safe(function () { return ROMAN; }) || { 1: 'I', 2: 'II', 3: 'III' };
-        var curBook = safe(function () { return currentBook; }) || 1;
+        var b = safe(function () { return window.BOOKS; });
+        var roman = safe(function () { return window.ROMAN; }) || { 1: 'I', 2: 'II', 3: 'III' };
+        var curBook = safe(function () { return window.currentBook; }) || 1;
         var html = '';
         [1, 2, 3].forEach(function (n) {
             var book = b && b[n];
@@ -958,27 +936,24 @@ function pageSupport() {
 }
 
 /* ========================================================
-МОДАЛКА «МЕНЮ» — КНИЖНЫЙ ОВЕРЛЕЙ
-Закладки сверху (над правой страницей), книга с обложкой
-слева и контентом справа. Крестик — наполовину за краем
-книги. Обложка обновляется при смене книги.
+МОДАЛКА «МЕНЮ»
 ======================================================== */
 var escHandler = null;
 var currentPage = 'toc';
 
-/* Обложка на левой странице: серия, название, номер книги */
 function updateLeftPage() {
     if (!modal) return;
-    var b = safe(function () { return BOOKS[currentBook]; }) || {};
-    var roman = safe(function () { return ROMAN; }) || { 1: 'I', 2: 'II', 3: 'III' };
+    var b = safe(function () { return window.BOOKS[window.currentBook]; }) || {};
+    var roman = safe(function () { return window.ROMAN; }) || { 1: 'I', 2: 'II', 3: 'III' };
+    var cb = safe(function () { return window.currentBook; }) || 1;
     var series = modal.querySelector('.left-series');
     var title = modal.querySelector('.left-title');
     var num = modal.querySelector('.left-booknum');
     var sub = modal.querySelector('.left-subtitle');
     if (series) series.textContent = 'Альба-Маре · ' + VK_TEXT.caption;
     if (title) title.textContent = b.titleRu || 'Альба-Маре';
-    if (num) num.textContent = 'Книга ' + (roman[currentBook] || currentBook);
-    if (sub) sub.textContent = 'Книга ' + (roman[currentBook] || currentBook);
+    if (num) num.textContent = 'Книга ' + (roman[cb] || cb);
+    if (sub) sub.textContent = 'Книга ' + (roman[cb] || cb);
 }
 
 function renderPage(name) {
@@ -1030,8 +1005,6 @@ function openAppModal(page) {
     updateLeftPage();
     renderPage(page || 'toc');
     watchRightPage();
-    /* двойной rAF: дать браузеру применить ширину книги,
-       затем снять мерки с листа и при необходимости пересобрать toc */
     requestAnimationFrame(function () {
         syncBookWithReader();
         requestAnimationFrame(function () {
@@ -1097,7 +1070,6 @@ function closeAppModal() {
     setTimeout(restoreScroll, 30);
 }
 
-/* Пересобрать оглавление и подогнать меню при изменении окна */
 var resizeTimer = null;
 window.addEventListener('resize', function () {
     if (!modal) return;
@@ -1116,4 +1088,5 @@ if (!lsGet('alba-mare-vk-onboarded')) {
     lsSet('alba-mare-vk-onboarded', '1');
 }
 
+} /* boot() */
 })();
