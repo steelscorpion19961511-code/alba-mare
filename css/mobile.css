@@ -7,21 +7,16 @@
    карточки вселенной живут в js/cards.js.
    ========================================================== */
 
-/* --- ШАПКА, HERO, СЕКЦИИ (до 992px) --- */
+/* --- ШАПКА, HERO, СЕКЦИИ (до 992px) ---
+   ВАЖНО: шапку строит header.js (#site-header), поэтому
+   старые правила header/.logo/.nav-toggle/#main-nav/.theme-*
+   здесь НЕ дублируются — иначе конфликт с header.js.
+   Оставлено только то, что header.js не задаёт. */
 @media (max-width: 992px) {
-    header { padding: 12px 4%; }
-    .deco-ship { width: 38px; }
-    .logo { font-size: 19px; letter-spacing: 2px; white-space: nowrap; gap: 8px; }
     .nav-right { gap: 12px; }
-    .nav-toggle { display: flex; }
-    #main-nav { position: fixed; top: 64px; right: 0; width: 240px; flex-direction: column; gap: 4px; background: var(--bg-paper); border: 1px solid var(--border-color); border-right: none; border-radius: 0 0 0 10px; box-shadow: -8px 12px 30px rgba(0,0,0,.15); padding: 16px; transform: translateX(110%); transition: transform .3s ease; z-index: 1500; }
-    #main-nav.open { transform: translateX(0); }
-    #main-nav a { display: block; padding: 12px 10px; font-size: 13px; }
-    .dark-mode #main-nav { background: #112233; border-color: #2a3f4d; }
-    .theme-track { width: 64px; }
-    .dark-mode .theme-knob { transform: translateX(36px); }
 
-    .hero { flex-direction: column; padding: 130px 6% 70px; }
+    /* hero: sticky-шапка в потоке, 60px хватает */
+    .hero { flex-direction: column; padding: 60px 6% 70px; }
     section { padding: 60px 6%; }
 
     /* «Об авторе»: разворот в столбик, внутри листа — компактнее */
@@ -32,7 +27,7 @@
     .quote { font-size: 20px; text-align: left; }
     .quote::before { font-size: 52px; top: -10px; }
 
-    body .universe-hero { padding: 130px 5% 60px; }
+    body .universe-hero { padding: 60px 5% 60px; }
     body .universe-hero h1 { font-size: 42px; }
     body .universe-hero .subtitle { font-size: 20px; }
     body .universe-section { padding: 70px 5%; }
@@ -71,13 +66,15 @@
     body .city-inline-card,
     body .place-inline-card { width: 130px; height: 173px; margin: 0 14px 10px 0; }
     body .author-text h2 { font-size: 26px; }
+}
 
-     /* ПОДВАЛ: Августа на телефоне скрываем — он перекрывает
-       узкий футер и не оставляет места копирайту */
-    footer img[src*="august"] {
-        display: none;
-    }
-
+/* --- ПОДВАЛ: Августа на телефоне скрываем ---
+   Точный селектор по классу из footer.js.
+   Раньше был footer img[src*="august"] — не ловил August1.png
+   (регистр) и мог случайно скрыть другие картинки. --- */
+@media (max-width: 768px) {
+    .footer-character { display: none !important; }
+}
 
 /* --- КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ --- */
 @media (max-width: 992px) {
@@ -92,9 +89,7 @@
 /* --- ЧИТАЛКА: название книги ниже от верхнего края ---
    «Август Фьорд» (h1 главы) срезался о верх страницы:
    спускаем с нарастающим отступом к узким экранам. */
-.chapter-content h1 {
-    margin-top: 14px;
-}
+.chapter-content h1 { margin-top: 14px; }
 @media (max-width: 992px) {
     .chapter-content h1 { margin-top: 20px; }
 }
@@ -182,7 +177,9 @@
     }
 }
 
-/* --- КНИГИ: карусель на телефоне (главная + вселенная) --- */
+/* --- КНИГИ: карусель на телефоне (главная + вселенная) ---
+   В index.css .books-container — flex-wrap, .book-card — flex: 0 0 300px.
+   Здесь перебиваем на горизонтальную карусель. */
 @media (max-width: 768px) {
     .books-container {
         flex-wrap: nowrap !important;
@@ -195,7 +192,6 @@
         scroll-padding-left: 5%;
     }
 
-    /* width задан инлайново в HTML — перебиваем с !important */
     .books-container .book-card {
         flex: 0 0 82% !important;
         width: 82% !important;
