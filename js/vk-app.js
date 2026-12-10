@@ -1,6 +1,6 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.10 — без рекламного блока, увеличенный бар
+   Версия 6.11 — непрозрачный фон меню (фолбэки + защита)
    ========================================================== */
 
 (function () {
@@ -10,17 +10,12 @@ if (location.search.indexOf('vk_app_id=') === -1) return;
 
 /* ==========================================================
    ЖДЁМ ГОТОВНОСТИ ЧИТАЛКИ
-   1) #reader-text в DOM
-   2) window.readerReady (reader.js v2.1+) или событие reader:ready
-   Без этого vk-app.js не строит панель — иначе updateBarTitle
-   получит пустой bookChapters.
    ========================================================== */
 function whenReaderReady(cb) {
     if (document.getElementById('reader-text') && window.readerReady) return cb();
     var fired = false;
     function fire() { if (fired) return; fired = true; cb(); }
 
-    /* ждём #reader-text в DOM */
     function waitForReaderText() {
         if (document.getElementById('reader-text')) return onReaderText();
         var mo = new MutationObserver(function () {
@@ -33,7 +28,6 @@ function whenReaderReady(cb) {
         setTimeout(function () { mo.disconnect(); onReaderText(); }, 5000);
     }
 
-    /* ждём window.readerReady (reader.js v2.1+) */
     function onReaderText() {
         if (window.readerReady) return fire();
         document.addEventListener('reader:ready', function once() {
@@ -86,8 +80,6 @@ var VK_TEXT = {
 
 if (hasBridge()) safe(function () { vkBridge.send('VKWebAppInit'); });
 
-/* vk-mode ставим СРАЗУ — reader.js при загрузке проверяет isVkMode()
-   и не показывает заставку/баннер/#resume-modal */
 document.body.classList.add('vk-mode');
 
 function updateThemeColor() {
@@ -124,7 +116,7 @@ padding-top: 88px; overflow: hidden; box-sizing: border-box;
 .vk-mode .book-reading .book-right { padding: 26px 44px 40px; }
 
 /* ==========================================================
-ВЕРХНЯЯ ПАНЕЛЬ — СТИЛЬ «ШТУРВАЛ» (увеличенная)
+ВЕРХНЯЯ ПАНЕЛЬ — СТИЛЬ «ШТУРВАЛ»
 ========================================================== */
 .vk-reader-bar {
 position: fixed; top: 0; left: 0; right: 0; height: 88px;
@@ -236,9 +228,6 @@ animation: vk-page-turn .6s cubic-bezier(.3, .7, .3, 1);
 scrollbar-width: none; -ms-overflow-style: none;
 flex: 1 1 auto; min-width: 0;
 }
-.vk-app-overlay .book-overlay-right::-webkit-scrollbar {
-width: 0; height: 0; display: none;
-}
 
 .vk-app-tabsbar {
 display: flex; gap: 10px; justify-content: center;
@@ -254,12 +243,34 @@ transform: translateX(calc(min(1240px, 96vw) * .15 + 7px));
 .dark-mode .vk-page-title { color: var(--accent-sand); }
 .vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 14px; }
 
+/* ==========================================================
+   ФОН МЕНЮ — ЯВНЫЙ, НЕ ПРОЗРАЧНЫЙ
+   reader.css может не примениться или syncBookWithReader
+   не успеть — фолбэк на бумагу/тёмную страницу.
+   ========================================================== */
 .vk-app-overlay .book-overlay-book {
 border: 1px solid var(--border-color);
 border-radius: 14px;
 box-shadow: 0 24px 60px rgba(10, 30, 40, .35);
+background: var(--bg-paper, #fcfaf5);
 }
-.dark-mode .vk-app-overlay .book-overlay-book { border-color: #2a3f4d; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+.dark-mode .vk-app-overlay .book-overlay-book {
+border-color: #2a3f4d;
+box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+background: #1a2f3a;
+}
+
+.vk-app-overlay .book-overlay-right {
+background: var(--bg-paper, #fcfaf5);
+}
+.dark-mode .vk-app-overlay .book-overlay-right {
+background: #1a2f3a;
+}
+
+.vk-app-overlay .book-left {
+background: linear-gradient(160deg, #14324a, #0e2130);
+color: #e8dcc0;
+}
 
 /* ==========================================================
 ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ
@@ -376,12 +387,11 @@ margin-bottom: 12px;
 document.head.appendChild(style);
 
 /* ========================================================
-ДАННЫЕ ЧИТАЛКИ — через window.* (геттеры из reader.js v2.1)
+ДАННЫЕ ЧИТАЛКИ
 ======================================================== */
 function getChapters() {
     var list = safe(function () { return window.bookChapters; });
     if (Array.isArray(list) && list.length) return list;
-    /* fallback 1: старый #toc-list .toc-item */
     var out = [];
     var toc = document.getElementById('toc-list');
     if (toc) {
@@ -390,7 +400,6 @@ function getChapters() {
             out.push({ title: title ? title.textContent.trim() : ('Глава ' + (i + 1)), el: el });
         });
         if (out.length) return out;
-        /* fallback 2: новая вёрстка .vk-ch-cell */
         toc.querySelectorAll('.vk-ch-cell').forEach(function (el, i) {
             var numEl = el.querySelector('.vk-ch-num');
             var nameEl = el.querySelector('.vk-ch-name');
@@ -430,16 +439,13 @@ function collectionConfig() {
 }
 
 function currentChapterIndex() {
-    /* 1) явная функция из reader.js v2.1 */
     var fn = safe(function () { return window.getCurrentChapter; });
     if (typeof fn === 'function') {
         var v = safe(fn);
         if (typeof v === 'number') return v;
     }
-    /* 2) геттер window.currentChapter */
     var idx = safe(function () { return window.currentChapter; });
     if (typeof idx === 'number') return idx;
-    /* 3) DOM-фолбэк: активная плитка */
     var active = document.querySelector('#toc-list .vk-ch-cell.current, #toc-list .toc-item.active');
     if (active) {
         var all = Array.prototype.slice.call(document.querySelectorAll('#toc-list .vk-ch-cell, #toc-list .toc-item'));
@@ -467,7 +473,7 @@ function toggleTheme() { applyTheme(!isDark()); }
 updateThemeColor();
 
 /* ========================================================
-ЛЕНИВЫЙ ДОСТУП К .book-reading (может ещё не быть)
+ЛЕНИВЫЙ ДОСТУП К .book-reading
 ======================================================== */
 function getReaderScroller() {
     return document.querySelector('.book-reading') || document.documentElement;
@@ -475,8 +481,6 @@ function getReaderScroller() {
 
 /* ========================================================
 ВЕРХНЯЯ ПАНЕЛЬ «ШТУРВАЛ»
-Создаётся сразу — updateBarTitle вызовем после
-читалки, чтобы bookChapters был актуален.
 ======================================================== */
 var bar = document.createElement('div');
 bar.className = 'vk-reader-bar';
@@ -497,7 +501,7 @@ bar.innerHTML =
 '</span>' +
 '</div>';
 document.body.appendChild(bar);
-   
+
 function updateBarTitle() {
     var chapters = getChapters();
     var total = chapters.length;
@@ -526,9 +530,7 @@ function updateBarTitle() {
         boldBtn.classList.toggle('on', fw === '700' || fw === 'bold');
     }
 }
-/* обновим после того, как reader.js отработал (boot уже вызван через whenReaderReady) */
 updateBarTitle();
-/* и ещё раз — когда reader.js пришлёт reader:ready (после loadChapterList) */
 document.addEventListener('reader:ready', function () { updateBarTitle(); });
 
 /* ========================================================
@@ -694,7 +696,6 @@ function openChapter(index) {
                 return false;
             });
             if (!ok) {
-                /* DOM-фолбэк: клик по плитке */
                 var items = document.querySelectorAll('#toc-list .vk-ch-cell, #toc-list .toc-item');
                 if (items[index]) items[index].click();
             }
@@ -873,6 +874,12 @@ function syncBookWithReader() {
     var cs = getComputedStyle(page);
     var isPaper = cs.backgroundImage && cs.backgroundImage !== 'none';
     var bg = isPaper ? cs.background : cs.backgroundColor;
+
+    /* защита: если фон полностью прозрачный — не ставим его,
+       иначе меню станет прозрачным */
+    if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' || bg === 'none') {
+        bg = isDark() ? '#1a2f3a' : 'var(--bg-paper, #fcfaf5)';
+    }
     var r = parseInt(cs.borderTopLeftRadius, 10) || 10;
 
     if (window.innerWidth > 760) {
@@ -893,7 +900,14 @@ function syncBookWithReader() {
     bookEl.style.background = bg;
 
     var right = modal.querySelector('.book-overlay-right');
-    if (right) right.style.background = bg;
+    if (right) {
+        /* если bg пустой/прозрачный — не перезаписываем фолбэк из CSS */
+        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && bg !== 'none') {
+            right.style.background = bg;
+        } else {
+            right.style.background = isDark() ? '#1a2f3a' : 'var(--bg-paper, #fcfaf5)';
+        }
+    }
 }
 
 function cardHtml(d, isOpen, cfg) {
@@ -1065,6 +1079,10 @@ function openAppModal(page) {
             }
         });
     });
+    /* ещё раз через 100/300 мс — если .book-right появился позже
+       (reader.js мог ещё не отрисовать главу) */
+    setTimeout(syncBookWithReader, 100);
+    setTimeout(syncBookWithReader, 300);
     track('menu_open');
 
     modal.addEventListener('click', function (e) {
