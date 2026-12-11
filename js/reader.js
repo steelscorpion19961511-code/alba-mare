@@ -1,10 +1,11 @@
 /* ==========================================================
-   Альба-Маре — читалка (reader.js) — версия 2.2
+   Альба-Маре — читалка (reader.js) — версия 2.3
    Книги, главы, inline-карточки, коллекция, оверлей разделов,
-   окно находки «Морская карта», оглавление-КАРТА змейкой,
-   крышки книг, модалка «С возвращением», заставка загрузки.
+   окно находки «Морская карта», оглавление-КАРТА змейкой
+   с красным пунктиром между главами, крышки книг,
+   модалка «С возвращением», заставка загрузки.
    Баннер «Глава N прочитана» УДАЛЁН.
-   Экспорт для vk-app.js — через defineProperty с геттерами.
+   Плавная прокрутка при смене главы ОТКЛЮЧЕНА (мгновенно).
    ========================================================== */
 
 // ==========================================
@@ -104,10 +105,13 @@ function getScroller() {
         ? (document.querySelector('.book-reading') || document.documentElement)
         : document.documentElement;
 }
+
+/* Прокрутка наверх — МГНОВЕННО (без behavior: 'smooth'),
+   чтобы плавное листание не мешало. */
 function scrollToReaderTop() {
     const sc = getScroller();
-    if (sc === document.documentElement) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else sc.scrollTo({ top: 0, behavior: 'smooth' });
+    if (sc === document.documentElement) window.scrollTo(0, 0);
+    else sc.scrollTop = 0;
 }
 
 function isVkMode() {
@@ -646,16 +650,28 @@ function showFoundPopup(type, id) {
             box-shadow: 0 10px 28px rgba(0,0,0,.4);
         }
 
-        .vk-ch-board { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-        .vk-ch-row { display: flex; gap: 10px; justify-content: center; position: relative; }
-        .vk-ch-row.rev { flex-direction: row-reverse; }
-        .vk-ch-row::before {
-            content: ''; position: absolute;
-            left: 6%; right: 6%; top: 50%;
-            border-top: 2px dashed rgba(212,175,55,.3);
-            pointer-events: none;
+        .vk-ch-board { 
+            display: flex; flex-direction: column; gap: 12px; align-items: center; 
+            position: relative; width: 100%;
         }
-        .dark-mode .vk-ch-row::before { border-top-color: rgba(212,175,55,.22); }
+        /* Единый красный пунктирный фон (маршрут между главами) */
+        .vk-ch-board::before {
+            content: ''; position: absolute;
+            inset: 0;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg width='10' height='10' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='5' cy='5' r='1.5' fill='%23b33939' opacity='0.7'/%3E%3C/svg%3E");
+            background-size: 12px 12px;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .vk-ch-row { 
+            display: flex; gap: 10px; justify-content: center; 
+            position: relative; z-index: 1; 
+        }
+        .vk-ch-row.rev { flex-direction: row-reverse; }
+        .vk-ch-row::before { display: none; } /* убрали старые линии рядов */
         .vk-ch-cell {
             width: 148px; height: 104px; flex: 0 0 auto;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -664,7 +680,7 @@ function showFoundPopup(type, id) {
             background: var(--bg-paper); cursor: pointer; text-align: center;
             transition: transform .2s, border-color .2s, box-shadow .2s;
             box-sizing: border-box;
-            position: relative; z-index: 1;
+            position: relative; z-index: 2;
         }
         .vk-ch-cell:hover {
             border-color: var(--accent-sea);
@@ -1060,7 +1076,7 @@ function updateProgressBar() {
     progressBar.style.width = (totalHeight > 0 ? (pos / totalHeight) * 100 : 100) + '%';
 }
 
-/* Слушаем и окно, и лист читалки. Баннер удалён — только прогресс. */
+/* Слушаем и окно, и лист читалки. */
 window.addEventListener('scroll', updateProgressBar, { passive: true });
 (function bindReaderScroll() {
     const sc = document.querySelector('.book-reading');
