@@ -129,10 +129,7 @@
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* ========================================= */
-/* --- ПАНЕЛЬ ИНСТРУМЕНТОВ ---
-   Позиционирование и внешний вид — здесь,
-   прятание при скролле (класс .hidden-down)
-   вешает js/reader.js.                       */
+/* --- ПАНЕЛЬ ИНСТРУМЕНТОВ --- */
 /* ========================================= */
 .floating-controls {
     position: fixed !important;
@@ -163,7 +160,6 @@
 .fc-fonts button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-paper); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .fc-fonts button:hover { background: var(--accent-sand); color: #fff; border-color: var(--accent-sand); }
 
-/* прятание при чтении: класс вешает reader.js при скролле вниз */
 .floating-controls.hidden-down {
     transform: translateY(-16px);
     opacity: 0;
@@ -179,12 +175,7 @@
 .dark-mode .fc-fonts button:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
 
 /* ========================================= */
-/* --- ФОН СТРАНИЦЫ = ТАЙЛОВЫЙ ФОН ЧИТАЛКИ ---
-   images/decor/fon.jpg — бесшовный тайл.
-   Поверх тайла — полупрозрачный песочный слой,
-   чтобы фон читался мягко, как раньше.
-   Прозрачность слоя: 0.85 (можно 0.6–1).
-   В тёмной теме поверх — затемняющий слой. */
+/* --- ФОН СТРАНИЦЫ = ТАЙЛОВЫЙ ФОН ЧИТАЛКИ --- */
 /* ========================================= */
 html { background-color: var(--bg-sand); }
 body {
@@ -207,7 +198,6 @@ body {
    КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ
    ========================================================= */
 
-/* Книга чтения: одна правая страница, растёт вниз */
 .book-reading{
     width: 880px;
     max-width: 96vw;
@@ -221,7 +211,6 @@ body {
 
 .book-right{ padding: 50px 60px 100px; box-sizing: border-box; }
 
-/* Текст главы */
 .chapter-content{
     max-width: 720px;
     margin: 0 auto;
@@ -244,7 +233,6 @@ body {
 .chapter-content p{ margin: 0 0 1.2em; text-indent: 30px; }
 .bold-text .chapter-content, .chapter-content.bold-on{ font-weight: 700; }
 
-/* Книжный оверлей: фон затемнён, книга по центру */
 .book-overlay{
     position: fixed; inset: 0; z-index: 4200;
     background: rgba(10, 17, 24, .78);
@@ -256,7 +244,6 @@ body {
     animation: fadeIn .25s ease;
 }
 
-/* Вкладки-закладки поверх книги */
 .book-tabs{ display:flex; gap:10px; justify-content:center; position:relative; z-index:2; }
 .book-tab{
     font-family:'Montserrat',sans-serif; font-size:13px; font-weight:600;
@@ -274,8 +261,7 @@ body {
 .dark-mode .book-tab{ background: rgba(23,42,58,.85); color:#8fa3ae; border-color:#2a3f4d; }
 .dark-mode .book-tab.active{ background:#12222e; color: var(--accent-sand); }
 
-/* Сама книга: плотный фон, ничего не просвечивает.
-   overflow не ставим, чтобы крестик мог выйти за пределы книги */
+/* Сама книга */
 .book-overlay-book{
     position: relative;
     width: min(1440px, 96vw); /* Расширено для 4-5 колонок в оглавлении */
@@ -288,7 +274,7 @@ body {
 }
 .dark-mode .book-overlay-book{ background: #112233; }
 
-/* Красный крестик закрытия: наполовину за краем книги */
+/* Красный крестик закрытия */
 .book-close{
     position: absolute; top: -14px; right: -14px; z-index: 6;
     width: 38px; height: 38px; border-radius: 50%;
@@ -301,9 +287,9 @@ body {
 }
 .book-close:hover{ transform: scale(1.1); background: #9c3320; }
 
-/* Левая страница-обложка и корешок */
+/* Левая страница-обложка */
 .book-left{
-    width: 26%; flex: 0 0 26%; /* Сузили, чтобы правой странице было больше места */
+    width: 26%; flex: 0 0 26%; /* Сузили для правой страницы */
     padding: 48px 24px;
     border-radius: 8px 0 0 8px;
     overflow: hidden;
@@ -326,9 +312,9 @@ body {
 .ov-section{ display: none; }
 .ov-section.active{ display: block; animation: fadeIn .3s ease; }
 
-/* Компактное оглавление внутри книги */
+/* Убрали grid-template-columns, чтобы не мешать змейке */
 .book-overlay-right .toc-list{
-    display: block; /* Убрали grid-template-columns, чтобы не мешать змейке */
+    display: block;
     max-width: none;
     width: 100%;
     margin: 0;
@@ -342,7 +328,6 @@ body {
 .book-overlay-right .toc-icon{ font-size: 16px; }
 .book-overlay-right .toc-item:hover{ transform: none; }
 
-/* Коллекция и книги внутри книги — без лишних отступов */
 .book-overlay-right .page-header p{ font-size: 15px; }
 .book-overlay-right .books-list{ max-width: 380px; margin-bottom: 10px; }
 .book-overlay-right .cards-grid{
@@ -351,9 +336,6 @@ body {
 }
 .book-overlay-right .card-image{ min-height: 150px; }
 
-/* Август на левой странице-обложке:
-   лёгкое покачивание, виден на всех вкладках оверлея
-   (оглавление, коллекция, книги) */
 .book-left-august{
     display: block;
     margin-top: auto;
@@ -373,7 +355,6 @@ body {
     50%      { transform: rotate(1.4deg)  translateY(-4px); }
 }
 
-/* Правая страница без ползунка */
 .book-overlay .book-right {
     flex: 1 1 auto;
     width: auto;
@@ -388,12 +369,6 @@ body {
     display: none;
 }
 
-/* ========================================= */
-/* --- КНИГА ВЫШЕ ДНЕВНЫХ ИСКР ---
-   Слой частиц (#spark-layer, z-index: 3) остаётся
-   на фоне страницы, но не налезает на книгу глав.
-   Не выше 3000 — там панель инструментов. */
-/* ========================================= */
 .book-reading {
     position: relative;
     z-index: 500;
