@@ -1,7 +1,7 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.13 — исправлена мобильная адаптация панели,
-   глав и книг (сдвиг под ВК-бар, 2 в ряд).
+   Версия 6.14 — отключен smooth-скролл, панель наверху,
+   исправлено сжатие глав на мобильных.
    ========================================================== */
 
 (function () {
@@ -193,17 +193,17 @@ color: var(--text-muted); font-size: 19px; cursor: pointer; transition: all .2s;
 
 /* ==========================================================
 МОБИЛЬНАЯ ПАНЕЛЬ (max-width: 580px)
-На телефоне ВК-бар (крестик, ...) занимает ~48px сверху.
-Сдвигаем панель вниз, чтобы не перекрывала.
 ========================================================== */
 @media (max-width: 580px) {
 .vk-reader-bar {
-    top: calc(env(safe-area-inset-top, 0px) + 48px);
-    height: 60px;
-    padding: 4px 6px;
+    /* Поднимаем наверх, оставляем только безопасную зону */
+    top: env(safe-area-inset-top, 0px);
+    height: 56px;
+    padding: 4px 50px 4px 8px; /* Справа 50px под кнопки ВК (крестик, ...) */
 }
 .vk-mode {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 48px + 60px);
+    /* Компенсируем высоту панели + безопасную зону */
+    padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
 }
 .vk-bar-pill { padding: 4px 8px; gap: 4px; border-radius: 10px; }
 .vk-bar-fav { width: 34px; height: 32px; font-size: 14px; border-radius: 8px; }
@@ -212,7 +212,6 @@ color: var(--text-muted); font-size: 19px; cursor: pointer; transition: all .2s;
 .vk-bar-progress .vk-bar-label { font-size: 12px; }
 .vk-bar-progress .vk-bar-track { height: 3px; margin-top: 2px; }
 .vk-bar-tools { gap: 2px; }
-/* A−/A+/B на телефоне скрыты — они есть в меню «Настройки» (TODO) */
 .vk-bar-tools button[data-vkact="fontminus"],
 .vk-bar-tools button[data-vkact="fontplus"],
 .vk-bar-tools button[data-vkact="bold"] { display: none; }
@@ -261,9 +260,6 @@ transform: translateX(calc(min(1240px, 96vw) * .15 + 7px));
 .dark-mode .vk-page-title { color: var(--accent-sand); }
 .vk-page-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); text-align: center; margin-bottom: 14px; }
 
-/* ==========================================================
-   ФОН МЕНЮ — ЯВНЫЙ, НЕ ПРОЗРАЧНЫЙ
-   ========================================================== */
 .vk-app-overlay .book-overlay-book {
 border: 1px solid var(--border-color);
 border-radius: 14px;
@@ -289,7 +285,7 @@ color: #e8dcc0;
 }
 
 /* ==========================================================
-ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ (фиксированная ширина)
+ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ
 ========================================================== */
 .vk-ch-board { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center; }
 .vk-ch-row { display: flex; gap: 10px; justify-content: center; width: 100%; }
@@ -378,10 +374,11 @@ margin-bottom: 12px;
 .vk-app-tabsbar .book-tab { font-size: 12px; padding: 7px 12px 9px; margin-top: 8px; }
 .vk-app-tabsbar .book-tab.active { margin-top: 0; padding-top: 10px; }
 
+/* Исправлено сжатие: убираем жесткий фикс высоты, даем прокрутку */
 .book-overlay-book {
-    height: calc(100dvh - 48px - 60px - 60px);
-    min-height: 0;
-    max-height: calc(100dvh - 48px - 60px - 60px);
+    height: calc(100dvh - 120px);
+    min-height: 400px;
+    max-height: none;
 }
 .vk-app-overlay .book-overlay-book { width: auto !important; border-radius: 10px; }
 
@@ -398,7 +395,6 @@ margin-bottom: 12px;
 .vk-page-title { font-size: 20px; }
 .vk-page-sub { font-size: 13px; margin-bottom: 12px; }
 
-/* --- ГЛАВЫ: 2 в ряд, компактные --- */
 .vk-ch-cell { width: 100px; height: 88px; padding: 6px 4px; gap: 5px; border-radius: 8px; }
 .vk-ch-num { width: 26px; height: 26px; font-size: 12px; border-width: 1.5px; }
 .vk-ch-name { font-size: 10px; line-height: 1.25; -webkit-line-clamp: 3; }
@@ -406,7 +402,6 @@ margin-bottom: 12px;
 .vk-ch-board { gap: 8px; }
 .vk-ch-row { gap: 6px; }
 
-/* --- КНИГИ: 2 в ряд (grid) --- */
 .vk-app-body .books-list {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
@@ -428,7 +423,6 @@ margin-bottom: 12px;
 .vk-app-body .book-cover-card.locked .bc-mark { font-size: 18px; }
 .vk-app-body .book-cover-card.locked .bc-brand { font-size: 7px; bottom: 8px; letter-spacing: 1.5px; }
 
-/* --- КОЛЛЕКЦИЯ: 2 в ряд (как было) --- */
 .book-overlay-right .vk-app-body .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 12px 8px; }
 .card-name { font-size: 12px; }
 .card-quote { font-size: 10px; }
@@ -443,14 +437,14 @@ margin-bottom: 12px;
 ОЧЕНЬ УЗКИЕ ЭКРАНЫ (max-width: 380px)
 ========================================================== */
 @media (max-width: 380px) {
-.vk-reader-bar { top: calc(env(safe-area-inset-top, 0px) + 48px); height: 56px; padding: 4px 6px; }
-.vk-mode { padding-top: calc(env(safe-area-inset-top, 0px) + 48px + 56px); }
+.vk-reader-bar { top: env(safe-area-inset-top, 0px); height: 52px; padding: 4px 40px 4px 6px; }
+.vk-mode { padding-top: calc(env(safe-area-inset-top, 0px) + 52px); }
 .vk-bar-pill { padding: 4px 6px; gap: 3px; }
 .vk-bar-fav { width: 30px; height: 28px; font-size: 13px; }
 .vk-bar-menu-btn { height: 28px; padding: 0 6px; font-size: 12px; }
 .vk-bar-tools button { min-width: 28px; height: 28px; font-size: 12px; }
 
-.vk-app-overlay .book-overlay-book { height: calc(100dvh - 48px - 56px - 56px); max-height: calc(100dvh - 48px - 56px - 56px); }
+.vk-app-overlay .book-overlay-book { height: calc(100dvh - 100px); max-height: none; }
 .vk-app-tabsbar .book-tab { font-size: 11px; padding: 6px 10px 8px; }
 .vk-page-title { font-size: 18px; }
 .vk-page-sub { font-size: 12px; margin-bottom: 10px; }
@@ -749,7 +743,7 @@ bar.addEventListener('click', function (e) {
 });
 
 /* ========================================================
-СВАЙПЫ
+СВАЙПЫ (Исправлено: behavior: 'auto' — без инерции)
 ======================================================== */
 (function bindSwipe() {
     var sc = getReaderScroller();
@@ -766,12 +760,12 @@ bar.addEventListener('click', function (e) {
         var dy = t.clientY - startY, dx = t.clientX - startX, dt = Date.now() - startT;
         if (dt > 600 || Math.abs(dy) < 50 || Math.abs(dy) < Math.abs(dx) * 1.5) return;
         var step = Math.round(sc.clientHeight * 0.85);
-        sc.scrollBy({ top: dy < 0 ? step : -step, behavior: 'smooth' });
+        sc.scrollBy({ top: dy < 0 ? step : -step, behavior: 'auto' });
     }, { passive: true });
 })();
 
 /* ========================================================
-КЛАВИАТУРА
+КЛАВИАТУРА (Исправлено: behavior: 'auto')
 ======================================================== */
 var modal = null;
 
@@ -782,8 +776,8 @@ document.addEventListener('keydown', function (ev) {
     var sc = getReaderScroller();
     if (!sc || sc === document.documentElement) return;
     var step = Math.round(sc.clientHeight * 0.85);
-    if (ev.key === 'ArrowDown' || ev.key === ' ' || ev.code === 'Space') { ev.preventDefault(); sc.scrollBy({ top: step, behavior: 'smooth' }); }
-    else if (ev.key === 'ArrowUp') { ev.preventDefault(); sc.scrollBy({ top: -step, behavior: 'smooth' }); }
+    if (ev.key === 'ArrowDown' || ev.key === ' ' || ev.code === 'Space') { ev.preventDefault(); sc.scrollBy({ top: step, behavior: 'auto' }); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); sc.scrollBy({ top: -step, behavior: 'auto' }); }
 });
 
 /* ========================================================
@@ -842,7 +836,7 @@ function sendDonate() {
     safe(function () {
         vkBridge.send('VKWebAppShowOrderBox', {
             type: 'item',
-            item: 'sale_item_id_1' /* ← замените на реальный ID товара из настроек приложения */
+            item: 'sale_item_id_1'
         })
         .then(function (data) {
             if (data && data.success) toast(VK_TEXT.donateThanks);
@@ -882,9 +876,6 @@ var MENU_TABS = [
 { page: 'support',    label: 'Поддержать' }
 ];
 
-/* ==========================================================
-   РАЗМЕРЫ ПЛИТОК ОГЛАВЛЕНИЯ — АДАПТИВНЫЕ
-   ========================================================== */
 function tocTileWidth() {
     var w = window.innerWidth;
     if (w <= 380) return 84;
@@ -974,9 +965,6 @@ function watchReaderPage() {
 }
 watchReaderPage();
 
-/* ========================================================
-СРАЩИВАНИЕ МЕНЮ С ЛИСТОМ ЧИТАЛКИ
-======================================================== */
 var READER_EXTRA = 60;
 
 function syncBookWithReader() {
@@ -1255,9 +1243,6 @@ window.addEventListener('resize', function () {
     }, 200);
 });
 
-/* ========================================================
-ОНБОРДИНГ
-======================================================== */
 if (!lsGet('alba-mare-vk-onboarded')) {
     setTimeout(function () { toast(VK_TEXT.onboarding); }, 1200);
     lsSet('alba-mare-vk-onboarded', '1');
