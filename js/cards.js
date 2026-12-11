@@ -22,7 +22,7 @@ const artifactsData = {
 const charactersData = {
     'matteo': { image: 'images/characters/matteo.jpg', nameRu: 'Маттео', roleRu: 'Торговец и Наставник', quoteRu: '«Инструмент — это просто дерево и струны. Главное — внутри»' },
     'arno': { image: 'images/characters/arno.jpg', nameRu: 'Арно', roleRu: 'Старый Бард', quoteRu: '«Зло легче ненавидеть, когда оно простое. Но люди редко бывают простыми.»' },
-    'lis': { image: 'images/characters/lis.jpg', nameRu: 'Лис', roleRu: '   ', quoteRu: '« »' },
+    'lis': { image: 'images/characters/lis.jpg', nameRu: 'Лис', roleRu: 'Та, что помогает без просьбы', quoteRu: '«Эту песню я запомню»' },
     'mira':   { image: 'images/characters/...', nameRu: 'Мира', roleRu: 'Странница', quoteRu: '«Дом — это не стены. Это те, кто ждёт тебя»' },
     'einar':  {  image: 'images/characters/...', nameRu: 'Эйнар', roleRu: 'Северный охотник', quoteRu: '«Тишина иногда громче любого крика»' }
 };
