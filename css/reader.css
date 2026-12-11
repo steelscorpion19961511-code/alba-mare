@@ -1,5 +1,8 @@
 /* ==========================================================
    Альба-Маре — reader.css
+   Изменения: единый «лист» (точечный фон) для вкладок
+   «Оглавление», «Книги» и «Коллекция»; карта глав — без
+   обводки и собственного фона.
    ========================================================== */
 
 /* ========================================= */
@@ -81,6 +84,50 @@
 .tab-btn.active::after { content: ''; position: absolute; bottom: -12px; left: 0; width: 100%; height: 3px; background: var(--accent-sea); border-radius: 2px; }
 .tab-content { display: none; max-width: 900px; margin: 0 auto; }
 .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+/* ========================================= */
+/* --- ЕДИНЫЙ «ЛИСТ» ДЛЯ ВКЛАДОК --- */
+/* Оглавление, Книги и Коллекция лежат на   */
+/* точечном пергаментном листе, как карта   */
+/* маршрута раньше. Карта сама теперь без   */
+/* обводки и без фона.                      */
+/* ========================================= */
+
+#toc-page, #books-page, #collection-page {
+    background:
+        radial-gradient(rgba(203,165,110,.18) 1px, transparent 1.4px),
+        linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+    background-size: 26px 26px, auto;
+    border-radius: 12px;
+    padding: 22px 24px;
+    box-sizing: border-box;
+}
+.dark-mode #toc-page, .dark-mode #books-page, .dark-mode #collection-page {
+    background:
+        radial-gradient(rgba(212,175,55,.09) 1px, transparent 1.4px),
+        linear-gradient(160deg, #12222e 55%, #0e2130);
+    background-size: 26px 26px, auto;
+}
+
+/* Внутренние блоки не должны перекрывать лист собственным фоном */
+#toc-page .tab-content, #collection-page .tab-content { background: none; }
+
+/* Карта глав: обводку и фон сняли — лист теперь даёт вкладка */
+.vk-ch-map {
+    max-width: 100% !important;
+    position: relative;
+    margin: 0 auto;
+    padding: 4px 0 8px !important;
+    background: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+    #toc-page, #books-page, #collection-page { padding: 14px 10px; border-radius: 10px; }
+}
 
 /* ========================================= */
 /* --- НАВИГАЦИЯ ПО ГЛАВАМ, МОДАЛКА, МЕТКИ --- */
