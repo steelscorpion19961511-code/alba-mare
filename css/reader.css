@@ -278,7 +278,7 @@ body {
    overflow не ставим, чтобы крестик мог выйти за пределы книги */
 .book-overlay-book{
     position: relative;
-    width: min(1240px, 96vw);
+    width: min(1440px, 96vw); /* Расширено для 4-5 колонок в оглавлении */
     height: min(78vh, 860px);
     min-height: 420px;
     display: flex;
@@ -303,7 +303,7 @@ body {
 
 /* Левая страница-обложка и корешок */
 .book-left{
-    width: 30%; flex: 0 0 30%;
+    width: 26%; flex: 0 0 26%; /* Сузили, чтобы правой странице было больше места */
     padding: 48px 24px;
     border-radius: 8px 0 0 8px;
     overflow: hidden;
@@ -328,10 +328,9 @@ body {
 
 /* Компактное оглавление внутри книги */
 .book-overlay-right .toc-list{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 20px;
+    display: block; /* Убрали grid-template-columns, чтобы не мешать змейке */
     max-width: none;
+    width: 100%;
     margin: 0;
 }
 .book-overlay-right .page-header{ margin-bottom: 20px; }
@@ -372,18 +371,6 @@ body {
 @keyframes august-sway {
     0%, 100% { transform: rotate(-1.4deg) translateY(0); }
     50%      { transform: rotate(1.4deg)  translateY(-4px); }
-}
-
-/* Оглавление в 4 столбика (десктоп) */
-@media (min-width: 993px) {
-    .toc-list {
-        columns: 4;
-        column-gap: 16px;
-    }
-    .toc-item {
-        break-inside: avoid;
-        margin-bottom: 10px;
-    }
 }
 
 /* Правая страница без ползунка */
