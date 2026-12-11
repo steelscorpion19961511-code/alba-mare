@@ -1,6 +1,7 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.12 — адаптация для мобильных телефонов
+   Версия 6.13 — исправлена мобильная адаптация панели,
+   глав и книг (сдвиг под ВК-бар, 2 в ряд).
    ========================================================== */
 
 (function () {
@@ -192,27 +193,30 @@ color: var(--text-muted); font-size: 19px; cursor: pointer; transition: all .2s;
 
 /* ==========================================================
 МОБИЛЬНАЯ ПАНЕЛЬ (max-width: 580px)
-На телефоне панель переполняется: 5 инструментов + меню +
-прогресс + ★ не влезают. Решение:
-— A−/A+/B прячем (они есть в меню «Настройки чтения»)
-— прогресс сжимаем
-— все кнопки 38×36
+На телефоне ВК-бар (крестик, ...) занимает ~48px сверху.
+Сдвигаем панель вниз, чтобы не перекрывала.
 ========================================================== */
 @media (max-width: 580px) {
-.vk-reader-bar { height: 68px; padding: 6px 8px; }
-.vk-mode { padding-top: 68px; }
-.vk-bar-pill { padding: 6px 10px; gap: 6px; border-radius: 12px; }
-.vk-bar-fav { width: 38px; height: 36px; font-size: 16px; border-radius: 8px; }
-.vk-bar-menu-btn { height: 36px; padding: 0 10px; font-size: 15px; border-radius: 8px; }
+.vk-reader-bar {
+    top: calc(env(safe-area-inset-top, 0px) + 48px);
+    height: 60px;
+    padding: 4px 6px;
+}
+.vk-mode {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 48px + 60px);
+}
+.vk-bar-pill { padding: 4px 8px; gap: 4px; border-radius: 10px; }
+.vk-bar-fav { width: 34px; height: 32px; font-size: 14px; border-radius: 8px; }
+.vk-bar-menu-btn { height: 32px; padding: 0 8px; font-size: 13px; border-radius: 8px; }
 .vk-bar-progress { min-width: 0; flex: 1 1 auto; }
 .vk-bar-progress .vk-bar-label { font-size: 12px; }
-.vk-bar-progress .vk-bar-track { height: 4px; margin-top: 3px; }
+.vk-bar-progress .vk-bar-track { height: 3px; margin-top: 2px; }
 .vk-bar-tools { gap: 2px; }
-/* A−/A+/B на телефоне скрыты — они есть в меню «Настройки» */
+/* A−/A+/B на телефоне скрыты — они есть в меню «Настройки» (TODO) */
 .vk-bar-tools button[data-vkact="fontminus"],
 .vk-bar-tools button[data-vkact="fontplus"],
 .vk-bar-tools button[data-vkact="bold"] { display: none; }
-.vk-bar-tools button { min-width: 36px; height: 36px; font-size: 15px; padding: 0 4px; border-radius: 8px; }
+.vk-bar-tools button { min-width: 32px; height: 32px; font-size: 14px; padding: 0 4px; border-radius: 8px; }
 }
 
 /* ==========================================================
@@ -285,13 +289,14 @@ color: #e8dcc0;
 }
 
 /* ==========================================================
-ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ
+ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ (фиксированная ширина)
 ========================================================== */
-.vk-ch-board { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.vk-ch-board { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center; }
 .vk-ch-row { display: flex; gap: 10px; justify-content: center; width: 100%; }
 .vk-ch-row.rev { flex-direction: row-reverse; }
+
 .vk-ch-cell {
-flex: 1 1 0; min-width: 0; height: 104px;
+width: 124px; height: 104px; flex: 0 0 auto;
 display: flex; flex-direction: column; align-items: center; justify-content: center;
 gap: 8px; padding: 10px 6px;
 border: 1px solid var(--border-color); border-radius: 10px;
@@ -362,7 +367,6 @@ margin-bottom: 12px;
 @media (max-width: 760px) {
 .vk-app-inner { padding: 8px; }
 
-/* закладки-вкладки в строку с переносом */
 .vk-app-tabsbar {
     transform: none;
     gap: 6px;
@@ -371,28 +375,16 @@ margin-bottom: 12px;
     justify-content: flex-start;
     padding: 0 4px;
 }
-.vk-app-tabsbar .book-tab {
-    font-size: 12px;
-    padding: 7px 12px 9px;
-    margin-top: 8px;
-}
-.vk-app-tabsbar .book-tab.active {
-    margin-top: 0;
-    padding-top: 10px;
-}
+.vk-app-tabsbar .book-tab { font-size: 12px; padding: 7px 12px 9px; margin-top: 8px; }
+.vk-app-tabsbar .book-tab.active { margin-top: 0; padding-top: 10px; }
 
-/* книга меню — столбиком, ниже панели */
 .book-overlay-book {
-    height: calc(100dvh - 68px - 60px);
+    height: calc(100dvh - 48px - 60px - 60px);
     min-height: 0;
-    max-height: calc(100dvh - 68px - 60px);
+    max-height: calc(100dvh - 48px - 60px - 60px);
 }
-.vk-app-overlay .book-overlay-book {
-    width: auto !important;
-    border-radius: 10px;
-}
+.vk-app-overlay .book-overlay-book { width: auto !important; border-radius: 10px; }
 
-/* обложка слева — компактная */
 .book-left { padding: 12px 8px; }
 .left-series { font-size: 8px; letter-spacing: 1.5px; }
 .left-title { font-size: 16px; }
@@ -401,31 +393,49 @@ margin-bottom: 12px;
 .left-ornament { font-size: 14px; margin-top: 6px; }
 .book-left-august { max-height: 16vh; max-width: 50%; width: auto; margin: 6px auto 0; }
 
-/* правая страница — узкие отступы */
 .book-overlay-right { padding: 14px 12px 24px; }
 
-/* заголовки страниц */
 .vk-page-title { font-size: 20px; }
 .vk-page-sub { font-size: 13px; margin-bottom: 12px; }
 
-/* плитки оглавления — меньше, 3-4 в ряд на 360px */
-.vk-ch-cell { height: 88px; padding: 6px 4px; gap: 5px; border-radius: 8px; }
+/* --- ГЛАВЫ: 2 в ряд, компактные --- */
+.vk-ch-cell { width: 100px; height: 88px; padding: 6px 4px; gap: 5px; border-radius: 8px; }
 .vk-ch-num { width: 26px; height: 26px; font-size: 12px; border-width: 1.5px; }
 .vk-ch-name { font-size: 10px; line-height: 1.25; -webkit-line-clamp: 3; }
 .vk-ch-flag { font-size: 8px; }
 .vk-ch-board { gap: 8px; }
 .vk-ch-row { gap: 6px; }
 
-/* карточки коллекции — 2 в ряд на узком экране */
+/* --- КНИГИ: 2 в ряд (grid) --- */
+.vk-app-body .books-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px 8px !important;
+    flex-direction: unset !important;
+    flex-wrap: unset !important;
+    margin: 0 auto 20px !important;
+}
+.vk-app-body .book-cover-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 170px !important;
+    padding: 10px 8px !important;
+}
+.vk-app-body .book-cover-card.open .bc-num { font-size: 24px; }
+.vk-app-body .book-cover-card.open .bc-title { font-size: 12px; }
+.vk-app-body .book-cover-card.open .bc-orn { font-size: 9px; letter-spacing: 3px; text-indent: 3px; }
+.vk-app-body .book-cover-card.locked .bc-title { font-size: 11px; }
+.vk-app-body .book-cover-card.locked .bc-mark { font-size: 18px; }
+.vk-app-body .book-cover-card.locked .bc-brand { font-size: 7px; bottom: 8px; letter-spacing: 1.5px; }
+
+/* --- КОЛЛЕКЦИЯ: 2 в ряд (как было) --- */
 .book-overlay-right .vk-app-body .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 12px 8px; }
 .card-name { font-size: 12px; }
 .card-quote { font-size: 10px; }
 
-/* поддержка — компактнее */
 .vk-support-btn { padding: 10px 24px; font-size: 13px; }
 .vk-note { font-size: 12px; }
 
-/* крестик — в углу, не вылезает */
 .book-close { top: 4px; right: 4px; width: 32px; height: 32px; font-size: 15px; }
 }
 
@@ -433,18 +443,19 @@ margin-bottom: 12px;
 ОЧЕНЬ УЗКИЕ ЭКРАНЫ (max-width: 380px)
 ========================================================== */
 @media (max-width: 380px) {
-.vk-reader-bar { height: 64px; padding: 4px 6px; }
-.vk-mode { padding-top: 64px; }
-.vk-bar-pill { padding: 4px 8px; gap: 4px; }
-.vk-bar-fav { width: 34px; height: 32px; font-size: 14px; }
-.vk-bar-menu-btn { height: 32px; padding: 0 8px; font-size: 13px; }
-.vk-bar-tools button { min-width: 32px; height: 32px; font-size: 13px; }
+.vk-reader-bar { top: calc(env(safe-area-inset-top, 0px) + 48px); height: 56px; padding: 4px 6px; }
+.vk-mode { padding-top: calc(env(safe-area-inset-top, 0px) + 48px + 56px); }
+.vk-bar-pill { padding: 4px 6px; gap: 3px; }
+.vk-bar-fav { width: 30px; height: 28px; font-size: 13px; }
+.vk-bar-menu-btn { height: 28px; padding: 0 6px; font-size: 12px; }
+.vk-bar-tools button { min-width: 28px; height: 28px; font-size: 12px; }
 
-.vk-app-overlay .book-overlay-book { height: calc(100dvh - 64px - 56px); max-height: calc(100dvh - 64px - 56px); }
+.vk-app-overlay .book-overlay-book { height: calc(100dvh - 48px - 56px - 56px); max-height: calc(100dvh - 48px - 56px - 56px); }
 .vk-app-tabsbar .book-tab { font-size: 11px; padding: 6px 10px 8px; }
 .vk-page-title { font-size: 18px; }
 .vk-page-sub { font-size: 12px; margin-bottom: 10px; }
-.vk-ch-cell { height: 80px; padding: 4px 3px; gap: 4px; }
+
+.vk-ch-cell { width: 84px; height: 80px; padding: 4px 3px; gap: 4px; }
 .vk-ch-num { width: 22px; height: 22px; font-size: 11px; }
 .vk-ch-name { font-size: 9px; -webkit-line-clamp: 2; }
 .book-overlay-right .vk-app-body .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 10px 6px; }
@@ -471,7 +482,7 @@ margin-bottom: 12px;
 .vk-fs .book-overlay-book { height: calc(100dvh - 20px); }
 .vk-fs .vk-page-title { font-size: 22px; }
 .vk-fs .vk-page-sub { font-size: 14px; margin-bottom: 14px; }
-.vk-fs .vk-ch-cell { height: 96px; }
+.vk-fs .vk-ch-cell { width: 100px; height: 96px; }
 .vk-fs .vk-ch-num { width: 28px; height: 28px; font-size: 13px; }
 .vk-fs .vk-ch-name { font-size: 11px; }
 .vk-fs .vk-app-tabsbar .book-tab { font-size: 12px; padding: 8px 16px 10px; }
@@ -480,7 +491,7 @@ margin-bottom: 12px;
 @media (max-width: 380px) {
 .vk-fs .book-overlay-book { height: calc(100dvh - 12px); }
 .vk-fs .vk-page-title { font-size: 20px; }
-.vk-fs .vk-ch-cell { height: 84px; }
+.vk-fs .vk-ch-cell { width: 84px; height: 84px; }
 }
 `;
 document.head.appendChild(style);
@@ -873,13 +884,11 @@ var MENU_TABS = [
 
 /* ==========================================================
    РАЗМЕРЫ ПЛИТОК ОГЛАВЛЕНИЯ — АДАПТИВНЫЕ
-   На широком экране — крупные плитки; на телефоне — меньше,
-   чтобы влезало 3–4 в ряд.
    ========================================================== */
 function tocTileWidth() {
     var w = window.innerWidth;
     if (w <= 380) return 84;
-    if (w <= 760) return 104;
+    if (w <= 760) return 100;
     return 124;
 }
 var TOC_GAP = 10;
