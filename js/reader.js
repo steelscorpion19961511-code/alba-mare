@@ -1,11 +1,6 @@
 /* ==========================================================
-   Альба-Маре — читалка (reader.js) — версия 2.4
-   Книги, главы, inline-карточки, коллекция, оверлей разделов,
-   окно находки «Морская карта», оглавление-КАРТА змейкой
-   со стрелками-указателями, крышки книг,
-   модалка «С возвращением», заставка загрузки.
-   Баннер «Глава N прочитана» УДАЛЁН.
-   Плавная прокрутка при смене главы ОТКЛЮЧЕНА (мгновенно).
+   Альба-Маре — читалка (reader.js) — версия 2.5
+   Добавлена поддержка «Частей» в оглавлении.
    ========================================================== */
 
 // ==========================================
@@ -55,7 +50,7 @@ let unlockedCities = loadSet('alba-mare-cities');
 let unlockedPlaces = loadSet('alba-mare-places');
 
 /* ==========================================================
-   ЭКСПОРТ ДЛЯ vk-app.js — через defineProperty с геттерами.
+   ЭКСПОРТ ДЛЯ vk-app.js
    ========================================================== */
 (function exportForVkApp() {
     function defineGetter(name, getter, setter) {
@@ -72,7 +67,6 @@ let unlockedPlaces = loadSet('alba-mare-places');
 
     defineGetter('BOOKS', function () { return BOOKS; });
     defineGetter('ROMAN', function () { return ROMAN; });
-
     defineGetter('bookChapters', function () { return bookChapters; });
     defineGetter('currentBook', function () { return currentBook; }, function (v) { currentBook = v; });
     defineGetter('currentChapter', function () { return currentChapter; }, function (v) { currentChapter = v; });
@@ -398,7 +392,7 @@ function refreshCollectionIfOpen() {
 }
 
 // ==========================================
-// 6а. ОКНО НАХОДКИ — «Морская карта».
+// 6а. ОКНО НАХОДКИ
 // ==========================================
 (function injectFoundPopupCss() {
     if (document.getElementById('alba-mare-found-popup-css')) return;
@@ -598,14 +592,11 @@ function showFoundPopup(type, id) {
 }
 
 // ==========================================
-// 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ
+// 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ (добавлены стили частей)
 // ==========================================
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
     const css = `
-        /* ==========================================================
-           ОГЛАВЛЕНИЕ-КАРТА: змейкой, с декором и стрелками
-           ========================================================== */
         .vk-ch-map {
             position: relative;
             max-width: 880px;
@@ -644,16 +635,35 @@ function showFoundPopup(type, id) {
             box-shadow: 0 10px 28px rgba(0,0,0,.4);
         }
 
+        /* --- ЗАГОЛОВОК ЧАСТИ --- */
+        .vk-ch-part-title {
+            width: 100%;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent-sea);
+            margin: 26px 0 16px;
+            position: relative;
+            display: flex; align-items: center; justify-content: center; gap: 16px;
+        }
+        .vk-ch-part-title:first-child { margin-top: 0; }
+        .vk-ch-part-title::before, .vk-ch-part-title::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,.6), transparent);
+        }
+        .dark-mode .vk-ch-part-title { color: var(--accent-sand); }
+
         .vk-ch-board { display: flex; flex-direction: column; gap: 4px; align-items: center; }
         
-        /* Сетка ряда: плитка + стрелка, плитка + стрелка... */
+        /* Сетка ряда */
         .vk-ch-row { 
             display: flex; align-items: center; justify-content: center; 
             gap: 8px; position: relative; 
         }
         .vk-ch-row.rev { flex-direction: row-reverse; }
 
-        /* Стрелки-указатели между главами */
         .vk-ch-arrow {
             display: flex; align-items: center; justify-content: center;
             width: 20px; height: 20px; flex: 0 0 auto;
@@ -663,7 +673,6 @@ function showFoundPopup(type, id) {
         }
         .dark-mode .vk-ch-arrow { color: var(--accent-sand); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 
-        /* Стрелка перехода между рядами (вниз) */
         .vk-ch-row-down {
             width: 100%; display: flex; justify-content: flex-end;
             padding-right: 60px; box-sizing: border-box;
@@ -915,6 +924,7 @@ function showFoundPopup(type, id) {
             .vk-ch-arrow { width: 16px; font-size: 14px; }
             .vk-ch-row-down { padding-right: 40px; }
             .vk-ch-row-down.rev { padding-left: 40px; }
+            .vk-ch-part-title { font-size: 14px; margin: 20px 0 12px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1042,7 +1052,7 @@ function renderCards(type) {
 }
 
 function openCollectionCard(type, id) {
-    // Заглушка: клик по закрытой карточке в коллекции ничего не делает.
+    // Заглушка
 }
 
 // ==========================================
@@ -1085,7 +1095,7 @@ window.addEventListener('scroll', updateProgressBar, { passive: true });
 })();
 
 // ==========================================
-// 9. ЖИРНОСТЬ ШРИФТА И КНОПКИ ПАНЕЛИ
+// 9. ЖИРНОСТЬ ШРИФТА
 // ==========================================
 function applyFontSettings() {
     const reader = document.getElementById('reader-text');
@@ -1109,7 +1119,7 @@ function toggleFontWeight() {
 }
 
 // ==========================================
-// 10. ОВЕРЛЕЙ: ОТКРЫТИЕ / ЗАКРЫТИЕ / ВКЛАДКИ
+// 10. ОВЕРЛЕЙ
 // ==========================================
 function getBookOverlay() { return document.getElementById('book-overlay'); }
 
@@ -1197,7 +1207,8 @@ function renderBooksPage() {
 }
 
 /* ==========================================
-   ОГЛАВЛЕНИЕ-КАРТА: змейкой со стрелками.
+   ОГЛАВЛЕНИЕ-КАРТА: змейкой со стрелками
+   и группировкой по частям.
    ========================================== */
 function tocTileWidth() {
     const w = window.innerWidth;
@@ -1225,64 +1236,98 @@ function renderTOC() {
     const avail = Math.max(280, (list.clientWidth || 640) - 60);
     const cols = Math.min(8, Math.max(2, Math.floor((avail - TOC_GAP) / (tileW + TOC_GAP))));
 
-    for (let r = 0; r * cols < bookChapters.length; r++) {
-        const row = document.createElement('div');
-        row.className = 'vk-ch-row' + (r % 2 === 1 ? ' rev' : '');
+    let currentPart = null;
+    let r = 0; // индекс текущего ряда змейки
+    let c = 0; // индекс текущей плитки в ряду
 
-        for (let c = 0; c < cols; c++) {
-            const index = r * cols + c;
-            if (index >= bookChapters.length) break;
-            const chapter = bookChapters[index];
-            const isRead = readChapters.has(index);
-            const isCurrent = index === currentChapter;
-            const cleanTitle = String(chapter.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
+    for (let index = 0; index < bookChapters.length; index++) {
+        const chapter = bookChapters[index];
 
-            const cell = document.createElement('button');
-            cell.type = 'button';
-            cell.className = 'vk-ch-cell' + (isRead ? ' done' : '') + (isCurrent ? ' current' : '');
-            cell.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
-
-            const numEl = document.createElement('span');
-            numEl.className = 'vk-ch-num';
-            numEl.textContent = index + 1;
-
-            const nameEl = document.createElement('span');
-            nameEl.className = 'vk-ch-name';
-            nameEl.textContent = cleanTitle;
-
-            const flagEl = document.createElement('span');
-            flagEl.className = 'vk-ch-flag';
-            flagEl.textContent = '✦';
-            if (!isRead) flagEl.style.visibility = 'hidden';
-
-            cell.appendChild(numEl);
-            cell.appendChild(nameEl);
-            cell.appendChild(flagEl);
-            row.appendChild(cell);
-
-            // Добавляем стрелку, если это не последняя плитка в ряду
-            // и не последняя плитка вообще
-            if (c < cols - 1 && index < bookChapters.length - 1) {
-                const arrow = document.createElement('span');
-                arrow.className = 'vk-ch-arrow';
-                arrow.textContent = (r % 2 === 0) ? '→' : '←'; // чётные ряды вправо, нечётные влево
-                row.appendChild(arrow);
+        // Проверяем, началась ли новая часть
+        if (chapter.part && chapter.part !== currentPart) {
+            currentPart = chapter.part;
+            
+            // Если в ряду уже есть плитки (мы не в начале ряда), закрываем ряд
+            if (c > 0) {
+                board.appendChild(row);
+                r++;
+                c = 0;
             }
-        }
-        board.appendChild(row);
 
-        // Если ряд закончился, но есть ещё главы — добавляем стрелку ВНИЗ
-        const nextRowStartIndex = (r + 1) * cols;
-        if (nextRowStartIndex < bookChapters.length) {
-            const downRow = document.createElement('div');
-            downRow.className = 'vk-ch-row-down' + (r % 2 === 1 ? ' rev' : '');
+            // Добавляем заголовок части
+            const partTitle = document.createElement('div');
+            partTitle.className = 'vk-ch-part-title';
+            partTitle.textContent = currentPart;
+            board.appendChild(partTitle);
+        }
+
+        const isRead = readChapters.has(index);
+        const isCurrent = index === currentChapter;
+        const cleanTitle = String(chapter.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
+
+        // Создаём ряд, если его ещё нет
+        if (c === 0) {
+            row = document.createElement('div');
+            row.className = 'vk-ch-row' + (r % 2 === 1 ? ' rev' : '');
+            row._startIndex = index; // запоминаем, с какой главы начинается ряд
+        }
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'vk-ch-cell' + (isRead ? ' done' : '') + (isCurrent ? ' current' : '');
+        cell.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
+
+        const numEl = document.createElement('span');
+        numEl.className = 'vk-ch-num';
+        numEl.textContent = index + 1;
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'vk-ch-name';
+        nameEl.textContent = cleanTitle;
+
+        const flagEl = document.createElement('span');
+        flagEl.className = 'vk-ch-flag';
+        flagEl.textContent = '✦';
+        if (!isRead) flagEl.style.visibility = 'hidden';
+
+        cell.appendChild(numEl);
+        cell.appendChild(nameEl);
+        cell.appendChild(flagEl);
+        row.appendChild(cell);
+        
+        c++;
+
+        // Добавляем стрелку ВПРАВО/ВЛЕВО, если это не последняя плитка в ряду
+        // И следующая глава НЕ начинает новую часть.
+        const nextChapter = bookChapters[index + 1];
+        const isNextNewPart = nextChapter && nextChapter.part !== currentPart;
+
+        if (c < cols && index < bookChapters.length - 1 && !isNextNewPart) {
+            const arrow = document.createElement('span');
+            arrow.className = 'vk-ch-arrow';
+            arrow.textContent = (r % 2 === 0) ? '→' : '←';
+            row.appendChild(arrow);
+            c++; // Стрелка занимает место в ряду
+        }
+
+        // Если ряд заполнен или следующая глава начинает новую часть — закрываем ряд
+        if (c >= cols || isNextNewPart || index === bookChapters.length - 1) {
+            board.appendChild(row);
             
-            const arrowDown = document.createElement('span');
-            arrowDown.className = 'vk-ch-arrow';
-            arrowDown.textContent = '↓';
-            
-            downRow.appendChild(arrowDown);
-            board.appendChild(downRow);
+            // Добавляем стрелку ВНИЗ к следующему ряду, если он будет
+            const nextRowStartIndex = index + 1;
+            if (nextRowStartIndex < bookChapters.length && !isNextNewPart) {
+                const downRow = document.createElement('div');
+                downRow.className = 'vk-ch-row-down' + (r % 2 === 1 ? ' rev' : '');
+                const arrowDown = document.createElement('span');
+                arrowDown.className = 'vk-ch-arrow';
+                arrowDown.textContent = '↓';
+                downRow.appendChild(arrowDown);
+                board.appendChild(downRow);
+            }
+
+            r++;
+            c = 0;
         }
     }
 
@@ -1302,7 +1347,7 @@ window.addEventListener('resize', function () {
 });
 
 // ==========================================
-// 11. ПАНЕЛЬ ИНСТРУМЕНТОВ: прячется при скролле вниз
+// 11. ПАНЕЛЬ ИНСТРУМЕНТОВ: прячется при скролле
 // ==========================================
 (function () {
     var fc = document.querySelector('.floating-controls');
