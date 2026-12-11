@@ -1,7 +1,7 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.14 — отключен smooth-скролл, панель наверху,
-   исправлено сжатие глав на мобильных.
+   Версия 6.15 — полностью удалён скрипт свайпов, 
+   отключена инерционная прокрутка (нативное чтение).
    ========================================================== */
 
 (function () {
@@ -94,7 +94,7 @@ function updateThemeColor() {
 }
 
 /* ========================================================
-СТИЛИ
+СТИЛИ (Исправлено: убрана плавная прокрутка)
 ======================================================== */
 var style = document.createElement('style');
 style.textContent = `
@@ -107,7 +107,14 @@ style.textContent = `
 .book-reading::-webkit-scrollbar, .book-right::-webkit-scrollbar,
 .book-reading .chapter-content::-webkit-scrollbar { width: 0; height: 0; display: none; }
 html, body, .vk-mode, .book-reading, .book-right { scrollbar-width: none; -ms-overflow-style: none; }
-.vk-mode .book-reading { overflow-y: auto; overscroll-behavior: contain; }
+
+/* Убираем инерцию и плавность */
+.vk-mode .book-reading { 
+    overflow-y: auto; 
+    overscroll-behavior: auto; 
+    -webkit-overflow-scrolling: auto;
+    scroll-behavior: auto !important; 
+}
 
 .vk-mode {
 display: flex; flex-direction: column; height: 100vh; height: 100dvh;
@@ -196,13 +203,11 @@ color: var(--text-muted); font-size: 19px; cursor: pointer; transition: all .2s;
 ========================================================== */
 @media (max-width: 580px) {
 .vk-reader-bar {
-    /* Поднимаем наверх, оставляем только безопасную зону */
     top: env(safe-area-inset-top, 0px);
     height: 56px;
-    padding: 4px 50px 4px 8px; /* Справа 50px под кнопки ВК (крестик, ...) */
+    padding: 4px 50px 4px 8px;
 }
 .vk-mode {
-    /* Компенсируем высоту панели + безопасную зону */
     padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
 }
 .vk-bar-pill { padding: 4px 8px; gap: 4px; border-radius: 10px; }
@@ -374,7 +379,6 @@ margin-bottom: 12px;
 .vk-app-tabsbar .book-tab { font-size: 12px; padding: 7px 12px 9px; margin-top: 8px; }
 .vk-app-tabsbar .book-tab.active { margin-top: 0; padding-top: 10px; }
 
-/* Исправлено сжатие: убираем жесткий фикс высоты, даем прокрутку */
 .book-overlay-book {
     height: calc(100dvh - 120px);
     min-height: 400px;
@@ -743,42 +747,8 @@ bar.addEventListener('click', function (e) {
 });
 
 /* ========================================================
-СВАЙПЫ (Исправлено: behavior: 'auto' — без инерции)
+(УДАЛЕНЫ СВАЙПЫ И КЛАВИАТУРА — нативное чтение)
 ======================================================== */
-(function bindSwipe() {
-    var sc = getReaderScroller();
-    if (!sc || sc === document.documentElement) return;
-    var startY = 0, startX = 0, startT = 0, active = false;
-    sc.addEventListener('touchstart', function (e) {
-        if (e.touches.length !== 1) { active = false; return; }
-        active = true; startY = e.touches[0].clientY; startX = e.touches[0].clientX; startT = Date.now();
-    }, { passive: true });
-    sc.addEventListener('touchend', function (e) {
-        if (!active) return;
-        active = false;
-        var t = e.changedTouches[0];
-        var dy = t.clientY - startY, dx = t.clientX - startX, dt = Date.now() - startT;
-        if (dt > 600 || Math.abs(dy) < 50 || Math.abs(dy) < Math.abs(dx) * 1.5) return;
-        var step = Math.round(sc.clientHeight * 0.85);
-        sc.scrollBy({ top: dy < 0 ? step : -step, behavior: 'auto' });
-    }, { passive: true });
-})();
-
-/* ========================================================
-КЛАВИАТУРА (Исправлено: behavior: 'auto')
-======================================================== */
-var modal = null;
-
-document.addEventListener('keydown', function (ev) {
-    if (modal) return;
-    var t = ev.target;
-    if (t && t.closest && t.closest('button, input, textarea, select, a')) return;
-    var sc = getReaderScroller();
-    if (!sc || sc === document.documentElement) return;
-    var step = Math.round(sc.clientHeight * 0.85);
-    if (ev.key === 'ArrowDown' || ev.key === ' ' || ev.code === 'Space') { ev.preventDefault(); sc.scrollBy({ top: step, behavior: 'auto' }); }
-    else if (ev.key === 'ArrowUp') { ev.preventDefault(); sc.scrollBy({ top: -step, behavior: 'auto' }); }
-});
 
 /* ========================================================
 ДЕЙСТВИЯ
@@ -1243,6 +1213,9 @@ window.addEventListener('resize', function () {
     }, 200);
 });
 
+/* ========================================================
+ОНБОРДИНГ
+======================================================== */
 if (!lsGet('alba-mare-vk-onboarded')) {
     setTimeout(function () { toast(VK_TEXT.onboarding); }, 1200);
     lsSet('alba-mare-vk-onboarded', '1');
