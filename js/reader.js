@@ -452,7 +452,23 @@ function showFoundPopup(type, id) {
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
     const css = `
-        .book-overlay-right #toc-list { max-width: none !important; width: 100% !important; display: block !important; }
+                .book-overlay-right #toc-list { 
+            max-width: none !important; 
+            width: 100% !important; 
+            display: block !important; 
+        }
+        /* Принудительно растягиваем доску */
+        .vk-ch-board {
+            width: 100% !important;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .vk-ch-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
         .vk-ch-map { max-width: 100% !important; position: relative; margin: 0 auto; padding: 28px 24px 24px; border: 1px solid rgba(212,175,55,.5); outline: 1px solid rgba(212,175,55,.22); outline-offset: 5px; border-radius: 12px; background: radial-gradient(rgba(203,165,110,.18) 1px, transparent 1.4px), linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand)); background-size: 26px 26px, auto; box-shadow: 0 10px 28px rgba(0,0,0,.14); box-sizing: border-box; }
         .vk-ch-map::after { content: '✦'; position: absolute; top: 8px; right: 14px; font-size: 24px; line-height: 1; color: rgba(212,175,55,.55); text-shadow: 0 0 12px rgba(212,175,55,.35); pointer-events: none; }
         .vk-ch-map .map-caption { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--support-gold); text-align: center; margin-bottom: 16px; }
