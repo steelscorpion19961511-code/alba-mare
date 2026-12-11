@@ -794,17 +794,6 @@ function renderBooksPage() {
     });
 }
 
-/* ==========================================
-   ОГЛАВЛЕНИЕ-КАРТА: змейкой со стрелками
-   ========================================== */
-function tocTileWidth() {
-    const w = window.innerWidth;
-    if (w <= 380) return 84;
-    if (w <= 760) return 118;
-    return 148;
-}
-const TOC_GAP = 10;
-
 function renderTOC() {
     const list = document.getElementById('toc-list');
     if (!list) return;
@@ -819,10 +808,10 @@ function renderTOC() {
     const board = document.createElement('div');
     board.className = 'vk-ch-board';
 
-    // Считаем колонки от ширины экрана (надежнее, чем clientWidth)
+    // Считаем ширину экрана. Если экран широкий - даем 4 колонки.
     const w = window.innerWidth;
     let cols = 4;
-    if (w < 1300) cols = 3;
+    if (w < 1200) cols = 3;
     if (w < 992) cols = 2;
     if (w < 760) cols = 2;
 
@@ -883,16 +872,6 @@ function renderTOC() {
     list.innerHTML = '';
     list.appendChild(map);
 }
-
-var tocResizeTimer = null;
-window.addEventListener('resize', function () {
-    const overlay = getBookOverlay();
-    if (!overlay || overlay.hidden) return;
-    const tocPage = document.getElementById('toc-page');
-    if (!tocPage || !tocPage.classList.contains('active')) return;
-    clearTimeout(tocResizeTimer);
-    tocResizeTimer = setTimeout(renderTOC, 200);
-});
 
 // ==========================================
 // 11. ПАНЕЛЬ ИНСТРУМЕНТОВ
