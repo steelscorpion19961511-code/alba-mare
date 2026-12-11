@@ -1,5 +1,8 @@
 /* ==========================================================
-   Альба-Маре — читалка (reader.js) — версия 2.9
+   Альба-Маре — читалка (reader.js) — версия 3.0
+   Изменения: исправлена змейка оглавления (ширина ряда с
+   учётом стрелок, позиция ↓, старт раздела слева),
+   убраны дублирующие заголовки в карте глав.
    ========================================================== */
 
 // ==========================================
@@ -472,9 +475,10 @@ function showFoundPopup(type, id) {
         /* Стрелки */
         .vk-ch-arrow { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 auto; color: var(--support-gold); font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.2); user-select: none; pointer-events: none; }
         .dark-mode .vk-ch-arrow { color: var(--accent-sand); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
-        .vk-ch-row-down { width: 100%; display: flex; justify-content: center; margin: -6px 0; box-sizing: border-box; }
-        .vk-ch-row-down.rev { justify-content: center; padding: 0; }
-        .vk-ch-row-down .vk-ch-arrow { height: 24px; font-size: 22px; }
+        .vk-ch-row-down { width: 100%; display: flex; justify-content: flex-end; margin: -6px 0; box-sizing: border-box; }
+        .vk-ch-row-down .vk-ch-arrow { height: 24px; font-size: 22px; margin-right: 64px; }
+        .vk-ch-row-down.rev { justify-content: flex-start; padding: 0; }
+        .vk-ch-row-down.rev .vk-ch-arrow { margin-left: 64px; margin-right: 0; }
 
         /* Плитки */
         .vk-ch-cell { width: 148px; height: 104px; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-paper); cursor: pointer; text-align: center; transition: transform .2s, border-color .2s, box-shadow .2s; box-sizing: border-box; position: relative; z-index: 1; }
@@ -548,6 +552,8 @@ function showFoundPopup(type, id) {
             .vk-ch-name { font-size: 10.5px; }
             .vk-ch-map { padding: 20px 12px 16px; }
             .vk-ch-map::after { font-size: 18px; top: 6px; right: 10px; }
+            .vk-ch-row-down .vk-ch-arrow { margin-right: 51px; }
+            .vk-ch-row-down.rev .vk-ch-arrow { margin-left: 51px; margin-right: 0; }
             .books-list { flex-direction: column !important; align-items: center; }
             .book-cover-card { max-width: 100%; }
             .vk-ch-arrow { width: 16px; font-size: 14px; }
@@ -741,10 +747,7 @@ function showPage(pageId) {
     const b = BOOKS[currentBook];
     if (b) document.getElementById('overlay-book-title').textContent = b.titleRu;
     updateBookLeftPage();
-    if (pageId === 'toc-page') {
-        renderTOC();
-        setTimeout(renderTOC, 50); 
-    }
+    if (pageId === 'toc-page') renderTOC();
     if (pageId === 'collection-page') renderCollection();
     if (pageId === 'books-page') renderBooksPage();
     const overlay = getBookOverlay();
@@ -790,6 +793,8 @@ function renderTOC() {
 
     const map = document.createElement('div');
     map.className = 'vk-ch-map';
+
+    // Только «Маршрут по главам» — без дублирующих заголовков
     const caption = document.createElement('div');
     caption.className = 'map-caption';
     caption.textContent = 'Маршрут по главам';
@@ -798,24 +803,26 @@ function renderTOC() {
     const board = document.createElement('div');
     board.className = 'vk-ch-board';
 
-    // Считаем ширину самой книги меню (на скрине она 1440px)
-    const bookWidth = document.querySelector('.book-overlay-book')?.offsetWidth || window.innerWidth;
-    // Вычитаем левую обложку (26%) и отступы правой страницы (около 80px)
-    const rightPageWidth = bookWidth * 0.74 - 80; 
-    
-    // Жёстко считаем колонки: при ширине 148px и зазоре 10px
-    let cols = Math.floor(rightPageWidth / (148 + 10));
-    if (cols > 6) cols = 6; // максимум 6
-    if (cols < 2) cols = 2; // минимум 2
+    // Реальная доступная ширина: toc-list минус паддинги карты (24×2) и бордер (2)
+    const avail = list.clientWidth > 0
+        ? list.clientWidth - 50
+        : (document.querySelector('.book-overlay-book')?.offsetWidth || window.innerWidth) * 0.74 - 80;
+
+    // Пара «ячейка + стрелка» = 148 + 20 + 2×8 = 184px; запас 36px на то, что в ряду стрелок на одну меньше
+    let cols = Math.floor((avail + 36) / 184);
+    if (cols > 6) cols = 6;
+    if (cols < 2) cols = 2;
 
     let currentPart = null;
     let r = 0; let c = 0; let row = null;
 
     for (let index = 0; index < bookChapters.length; index++) {
         const chapter = bookChapters[index];
+
         if (chapter.part && chapter.part !== currentPart) {
             currentPart = chapter.part;
-            if (c > 0 && row) { board.appendChild(row); r++; c = 0; }
+            if (c > 0 && row) { board.appendChild(row); r++; c = 0; row = null; }
+            r = 0; // каждый раздел всегда начинается слева
             const partTitle = document.createElement('div');
             partTitle.className = 'vk-ch-part-title';
             partTitle.textContent = currentPart;
@@ -837,24 +844,25 @@ function renderTOC() {
         cell.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
         cell.innerHTML = `<span class="vk-ch-num">${index + 1}</span><span class="vk-ch-name">${cleanTitle}</span><span class="vk-ch-flag" ${!isRead ? 'style="visibility:hidden"' : ''}>✦</span>`;
         row.appendChild(cell);
-        
         c++;
+
         const nextChapter = bookChapters[index + 1];
-        const isNextNewPart = nextChapter && nextChapter.part !== currentPart;
-        
-        if (c < cols && index < bookChapters.length - 1 && !isNextNewPart) {
+        const isNextNewPart = !!(nextChapter && chapter.part !== nextChapter.part);
+
+        if (c < cols && nextChapter && !isNextNewPart) {
             const arrow = document.createElement('span');
             arrow.className = 'vk-ch-arrow';
             arrow.textContent = (r % 2 === 0) ? '→' : '←';
             row.appendChild(arrow);
-            c++; 
+            c++;
         }
 
         if (c >= cols || isNextNewPart || index === bookChapters.length - 1) {
             board.appendChild(row);
-            if (index + 1 < bookChapters.length && !isNextNewPart) {
+            const rowIsRev = r % 2 === 1;
+            if (nextChapter && !isNextNewPart) {
                 const downRow = document.createElement('div');
-                downRow.className = 'vk-ch-row-down' + (r % 2 === 1 ? ' rev' : '');
+                downRow.className = 'vk-ch-row-down' + (rowIsRev ? ' rev' : '');
                 downRow.innerHTML = `<span class="vk-ch-arrow">↓</span>`;
                 board.appendChild(downRow);
             }
