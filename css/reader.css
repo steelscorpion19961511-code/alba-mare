@@ -374,10 +374,10 @@ body {
     50%      { transform: rotate(1.4deg)  translateY(-4px); }
 }
 
-/* Оглавление в 3 столбика (десктоп) */
+/* Оглавление в 4 столбика (десктоп) */
 @media (min-width: 993px) {
     .toc-list {
-        columns: 3;
+        columns: 4;
         column-gap: 16px;
     }
     .toc-item {
