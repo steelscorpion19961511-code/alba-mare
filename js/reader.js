@@ -1,8 +1,8 @@
 /* ==========================================================
-   Альба-Маре — читалка (reader.js) — версия 2.3
+   Альба-Маре — читалка (reader.js) — версия 2.4
    Книги, главы, inline-карточки, коллекция, оверлей разделов,
    окно находки «Морская карта», оглавление-КАРТА змейкой
-   с красным пунктиром между главами, крышки книг,
+   со стрелками-указателями, крышки книг,
    модалка «С возвращением», заставка загрузки.
    Баннер «Глава N прочитана» УДАЛЁН.
    Плавная прокрутка при смене главы ОТКЛЮЧЕНА (мгновенно).
@@ -98,16 +98,12 @@ let unlockedPlaces = loadSet('alba-mare-places');
     window.setCurrentBook = function (b) { currentBook = b; };
 })();
 
-/* Активный скроллер: в vk-режиме листается .book-reading,
-   на сайте — окно. */
 function getScroller() {
     return document.body.classList.contains('vk-mode')
         ? (document.querySelector('.book-reading') || document.documentElement)
         : document.documentElement;
 }
 
-/* Прокрутка наверх — МГНОВЕННО (без behavior: 'smooth'),
-   чтобы плавное листание не мешало. */
 function scrollToReaderTop() {
     const sc = getScroller();
     if (sc === document.documentElement) window.scrollTo(0, 0);
@@ -118,7 +114,6 @@ function isVkMode() {
     return document.body.classList.contains('vk-mode');
 }
 
-/* Флаг готовности: vk-app.js ждёт его перед updateBarTitle/buildToc */
 window.readerReady = false;
 function markReaderReady() {
     if (window.readerReady) return;
@@ -604,13 +599,12 @@ function showFoundPopup(type, id) {
 
 // ==========================================
 // 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ
-// Баннер «Глава прочитана» УДАЛЁН.
 // ==========================================
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
     const css = `
         /* ==========================================================
-           ОГЛАВЛЕНИЕ-КАРТА: змейкой, с декором
+           ОГЛАВЛЕНИЕ-КАРТА: змейкой, с декором и стрелками
            ========================================================== */
         .vk-ch-map {
             position: relative;
@@ -650,28 +644,33 @@ function showFoundPopup(type, id) {
             box-shadow: 0 10px 28px rgba(0,0,0,.4);
         }
 
-        .vk-ch-board { 
-            display: flex; flex-direction: column; gap: 12px; align-items: center; 
-            position: relative; width: 100%;
-        }
-        /* Единый красный пунктирный фон (маршрут между главами) */
-        .vk-ch-board::before {
-            content: ''; position: absolute;
-            inset: 0;
-            background-image: 
-                url("data:image/svg+xml,%3Csvg width='10' height='10' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='5' cy='5' r='1.5' fill='%23b33939' opacity='0.7'/%3E%3C/svg%3E");
-            background-size: 12px 12px;
-            pointer-events: none;
-            z-index: 0;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
+        .vk-ch-board { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+        
+        /* Сетка ряда: плитка + стрелка, плитка + стрелка... */
         .vk-ch-row { 
-            display: flex; gap: 10px; justify-content: center; 
-            position: relative; z-index: 1; 
+            display: flex; align-items: center; justify-content: center; 
+            gap: 8px; position: relative; 
         }
         .vk-ch-row.rev { flex-direction: row-reverse; }
-        .vk-ch-row::before { display: none; } /* убрали старые линии рядов */
+
+        /* Стрелки-указатели между главами */
+        .vk-ch-arrow {
+            display: flex; align-items: center; justify-content: center;
+            width: 20px; height: 20px; flex: 0 0 auto;
+            color: var(--support-gold); font-size: 18px; font-weight: 700;
+            text-shadow: 0 1px 3px rgba(0,0,0,.2);
+            user-select: none; pointer-events: none;
+        }
+        .dark-mode .vk-ch-arrow { color: var(--accent-sand); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+
+        /* Стрелка перехода между рядами (вниз) */
+        .vk-ch-row-down {
+            width: 100%; display: flex; justify-content: flex-end;
+            padding-right: 60px; box-sizing: border-box;
+        }
+        .vk-ch-row-down.rev { justify-content: flex-start; padding-right: 0; padding-left: 60px; }
+        .vk-ch-row-down .vk-ch-arrow { height: 24px; font-size: 22px; margin: -4px 0; }
+
         .vk-ch-cell {
             width: 148px; height: 104px; flex: 0 0 auto;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -679,8 +678,7 @@ function showFoundPopup(type, id) {
             border: 1px solid var(--border-color); border-radius: 10px;
             background: var(--bg-paper); cursor: pointer; text-align: center;
             transition: transform .2s, border-color .2s, box-shadow .2s;
-            box-sizing: border-box;
-            position: relative; z-index: 2;
+            box-sizing: border-box; position: relative; z-index: 1;
         }
         .vk-ch-cell:hover {
             border-color: var(--accent-sea);
@@ -914,6 +912,9 @@ function showFoundPopup(type, id) {
             .vk-ch-map::after { font-size: 18px; top: 6px; right: 10px; }
             .books-list { flex-direction: column !important; align-items: center; }
             .book-cover-card { max-width: 100%; }
+            .vk-ch-arrow { width: 16px; font-size: 14px; }
+            .vk-ch-row-down { padding-right: 40px; }
+            .vk-ch-row-down.rev { padding-left: 40px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1076,7 +1077,6 @@ function updateProgressBar() {
     progressBar.style.width = (totalHeight > 0 ? (pos / totalHeight) * 100 : 100) + '%';
 }
 
-/* Слушаем и окно, и лист читалки. */
 window.addEventListener('scroll', updateProgressBar, { passive: true });
 (function bindReaderScroll() {
     const sc = document.querySelector('.book-reading');
@@ -1197,8 +1197,7 @@ function renderBooksPage() {
 }
 
 /* ==========================================
-   ОГЛАВЛЕНИЕ-КАРТА: змейкой, как в приложении.
-   Адаптивная ширина плитки.
+   ОГЛАВЛЕНИЕ-КАРТА: змейкой со стрелками.
    ========================================== */
 function tocTileWidth() {
     const w = window.innerWidth;
@@ -1260,8 +1259,31 @@ function renderTOC() {
             cell.appendChild(nameEl);
             cell.appendChild(flagEl);
             row.appendChild(cell);
+
+            // Добавляем стрелку, если это не последняя плитка в ряду
+            // и не последняя плитка вообще
+            if (c < cols - 1 && index < bookChapters.length - 1) {
+                const arrow = document.createElement('span');
+                arrow.className = 'vk-ch-arrow';
+                arrow.textContent = (r % 2 === 0) ? '→' : '←'; // чётные ряды вправо, нечётные влево
+                row.appendChild(arrow);
+            }
         }
         board.appendChild(row);
+
+        // Если ряд закончился, но есть ещё главы — добавляем стрелку ВНИЗ
+        const nextRowStartIndex = (r + 1) * cols;
+        if (nextRowStartIndex < bookChapters.length) {
+            const downRow = document.createElement('div');
+            downRow.className = 'vk-ch-row-down' + (r % 2 === 1 ? ' rev' : '');
+            
+            const arrowDown = document.createElement('span');
+            arrowDown.className = 'vk-ch-arrow';
+            arrowDown.textContent = '↓';
+            
+            downRow.appendChild(arrowDown);
+            board.appendChild(downRow);
+        }
     }
 
     map.appendChild(board);
