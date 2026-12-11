@@ -1,5 +1,5 @@
-/* ==========================================================
-   Альба-Маре — читалка (reader.js) — версия 2.7
+ /* ==========================================================
+   Альба-Маре — читалка (reader.js) — версия 2.8
    ========================================================== */
 
 // ==========================================
@@ -452,55 +452,53 @@ function showFoundPopup(type, id) {
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
     const css = `
-                .book-overlay-right #toc-list { 
-            max-width: none !important; 
-            width: 100% !important; 
-            display: block !important; 
+        /* Карта оглавления */
+        .vk-ch-map { 
+            max-width: 100% !important; 
+            position: relative; 
+            margin: 0 auto; 
+            padding: 28px 24px 24px; 
+            border: 1px solid rgba(212,175,55,.5); 
+            outline: 1px solid rgba(212,175,55,.22); 
+            outline-offset: 5px; 
+            border-radius: 12px; 
+            background: radial-gradient(rgba(203,165,110,.18) 1px, transparent 1.4px), linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand)); 
+            background-size: 26px 26px, auto; 
+            box-shadow: 0 10px 28px rgba(0,0,0,.14); 
+            box-sizing: border-box; 
         }
-        /* Принудительно растягиваем доску */
-        .vk-ch-board {
-            width: 100% !important;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-        }
-        .vk-ch-row {
-            display: flex;
-            justify-content: center;
-            width: 100%;
-        }
-        .vk-ch-map { max-width: 100% !important; position: relative; margin: 0 auto; padding: 28px 24px 24px; border: 1px solid rgba(212,175,55,.5); outline: 1px solid rgba(212,175,55,.22); outline-offset: 5px; border-radius: 12px; background: radial-gradient(rgba(203,165,110,.18) 1px, transparent 1.4px), linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand)); background-size: 26px 26px, auto; box-shadow: 0 10px 28px rgba(0,0,0,.14); box-sizing: border-box; }
         .vk-ch-map::after { content: '✦'; position: absolute; top: 8px; right: 14px; font-size: 24px; line-height: 1; color: rgba(212,175,55,.55); text-shadow: 0 0 12px rgba(212,175,55,.35); pointer-events: none; }
         .vk-ch-map .map-caption { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--support-gold); text-align: center; margin-bottom: 16px; }
         .dark-mode .vk-ch-map { background: radial-gradient(rgba(212,175,55,.09) 1px, transparent 1.4px), linear-gradient(160deg, #12222e 55%, #0e2130); border-color: rgba(212,175,55,.35); box-shadow: 0 10px 28px rgba(0,0,0,.4); }
         
+        /* Заголовок части */
         .vk-ch-part-title { width: 100%; text-align: center; font-family: 'Cinzel', serif; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-sea); margin: 26px 0 16px; position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; }
         .vk-ch-part-title:first-child { margin-top: 0; }
         .vk-ch-part-title::before, .vk-ch-part-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(212,175,55,.6), transparent); }
         .dark-mode .vk-ch-part-title { color: var(--accent-sand); }
         
-        .vk-ch-board { display: flex; flex-direction: column; gap: 4px; align-items: center; width: 100%; }
+        /* Доска и ряды (ВАЖНО: align-items: stretch и width: 100%) */
+        .vk-ch-board { display: flex; flex-direction: column; gap: 4px; align-items: center; width: 100% !important; }
         .vk-ch-row { display: flex; align-items: center; justify-content: center; gap: 8px; position: relative; width: 100%; }
         .vk-ch-row.rev { flex-direction: row-reverse; }
         
+        /* Стрелки */
         .vk-ch-arrow { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 auto; color: var(--support-gold); font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.2); user-select: none; pointer-events: none; }
         .dark-mode .vk-ch-arrow { color: var(--accent-sand); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
-        
         .vk-ch-row-down { width: 100%; display: flex; justify-content: center; margin: -6px 0; box-sizing: border-box; }
         .vk-ch-row-down.rev { justify-content: center; padding: 0; }
         .vk-ch-row-down .vk-ch-arrow { height: 24px; font-size: 22px; }
 
+        /* Плитки */
         .vk-ch-cell { width: 148px; height: 104px; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-paper); cursor: pointer; text-align: center; transition: transform .2s, border-color .2s, box-shadow .2s; box-sizing: border-box; position: relative; z-index: 1; }
         .vk-ch-cell:hover { border-color: var(--accent-sea); transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,.12); }
         .vk-ch-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700; color: var(--accent-sea); border: 2px solid var(--border-color); background: var(--bg-paper); box-sizing: border-box; flex: 0 0 auto; }
         .vk-ch-name { font-family: 'Montserrat', sans-serif; font-size: 12px; line-height: 1.3; color: var(--text-main); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .vk-ch-flag { font-size: 9px; color: var(--support-gold); line-height: 1; visibility: hidden; }
-        
         .vk-ch-cell.done { border-color: rgba(212, 175, 55, .55); }
         .vk-ch-cell.done .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
         .vk-ch-cell.done .vk-ch-name { color: var(--text-muted); }
         .vk-ch-cell.done .vk-ch-flag { visibility: visible; }
-        
         .vk-ch-cell.current { border-color: var(--support-gold); box-shadow: inset 0 0 0 1px rgba(212,175,55,.4); animation: route-pulse 2.2s ease-in-out infinite; }
         .vk-ch-cell.current .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
         .vk-ch-cell.current .vk-ch-name { font-weight: 600; color: var(--accent-sea); }
@@ -510,6 +508,7 @@ function showFoundPopup(type, id) {
         .dark-mode .vk-ch-cell:hover { border-color: var(--accent-sand); }
         @keyframes route-pulse { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(212,175,55,.4), 0 0 0 4px rgba(212,175,55,.18); } 50% { box-shadow: inset 0 0 0 1px rgba(212,175,55,.4), 0 0 0 9px rgba(212,175,55,.07); } }
 
+        /* Крышки книг */
         .books-list { display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 20px; max-width: none !important; margin: 0 auto 30px !important; }
         .book-cover-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; width: 180px; max-width: 46vw; height: 240px; flex: 0 0 auto; border-radius: 10px; cursor: pointer; padding: 16px 12px; box-sizing: border-box; font-family: inherit; background: none; transition: transform .3s, box-shadow .3s, filter .3s; }
         .book-cover-card:hover { transform: translateY(-3px); }
@@ -532,6 +531,7 @@ function showFoundPopup(type, id) {
         .left-booknum { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); margin: 2px 0 0; }
         .dark-mode .left-booknum { color: var(--accent-sand); }
 
+        /* Заставка */
         .chapter-splash-overlay { position: fixed; inset: 0; z-index: 5900; background: rgba(10, 17, 24, .82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; animation: fp-fade .2s ease; }
         .cs-card { position: relative; overflow: hidden; width: 320px; max-width: calc(100vw - 32px); padding: 36px 20px; text-align: center; background: radial-gradient(circle at 30% 25%, rgba(212,175,55,.12), transparent 55%), linear-gradient(160deg, #14324a, #0e2130); border: 6px double rgba(212,175,55,.55); border-radius: 10px; box-shadow: inset 0 0 34px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; align-items: center; gap: 14px; }
         .cs-card .fp-sparks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -756,7 +756,7 @@ function showPage(pageId) {
     updateBookLeftPage();
     if (pageId === 'toc-page') {
         renderTOC();
-        setTimeout(renderTOC, 50); // ВАЖНО: пересчет колонок после отрисовки
+        setTimeout(renderTOC, 50); 
     }
     if (pageId === 'collection-page') renderCollection();
     if (pageId === 'books-page') renderBooksPage();
@@ -794,6 +794,9 @@ function renderBooksPage() {
     });
 }
 
+/* ==========================================
+   ОГЛАВЛЕНИЕ-КАРТА: змейкой со стрелками
+   ========================================== */
 function renderTOC() {
     const list = document.getElementById('toc-list');
     if (!list) return;
@@ -808,12 +811,15 @@ function renderTOC() {
     const board = document.createElement('div');
     board.className = 'vk-ch-board';
 
-    // Считаем ширину экрана. Если экран широкий - даем 4 колонки.
-    const w = window.innerWidth;
-    let cols = 4;
-    if (w < 1200) cols = 3;
-    if (w < 992) cols = 2;
-    if (w < 760) cols = 2;
+    // Считаем ширину самой книги меню (на скрине она 1440px)
+    const bookWidth = document.querySelector('.book-overlay-book')?.offsetWidth || window.innerWidth;
+    // Вычитаем левую обложку (26%) и отступы правой страницы (около 80px)
+    const rightPageWidth = bookWidth * 0.74 - 80; 
+    
+    // Жёстко считаем колонки: при ширине 148px и зазоре 10px
+    let cols = Math.floor(rightPageWidth / (148 + 10));
+    if (cols > 6) cols = 6; // максимум 6
+    if (cols < 2) cols = 2; // минимум 2
 
     let currentPart = null;
     let r = 0; let c = 0; let row = null;
