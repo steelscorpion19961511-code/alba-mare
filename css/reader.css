@@ -1,10 +1,5 @@
 /* ==========================================================
    Альба-Маре — reader.css
-   Стили страницы читалки. Подключается после base.css и
-   components.css. Карточки вселенной — в js/cards.js
-   (свои стили, инжектится оттуда).
-   Скрывающиеся панели и логика — в js/reader.js,
-   интерфейс ВК-приложения — в js/vk-app.js (свои стили).
    ========================================================== */
 
 /* ========================================= */
@@ -44,19 +39,8 @@
 }
 .book-switcher-btn:hover { background: var(--accent-sea); color: white; border-color: var(--accent-sea); }
 .book-switcher-btn.active { background: rgba(42, 127, 143, 0.1); border-color: var(--accent-sea); color: var(--accent-sea); }
-.book-switcher-btn .book-num {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1;
-    min-width: 14px;
-    text-align: center;
-}
-.book-switcher-btn .book-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
+.book-switcher-btn .book-num { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; line-height: 1; min-width: 14px; text-align: center; }
+.book-switcher-btn .book-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
 .dark-mode .book-switcher-btn { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
 .dark-mode .book-switcher-btn.active { background: #0e2130; border-color: var(--accent-sand); color: var(--accent-sand); }
 
@@ -85,7 +69,6 @@
 .toc-icon { font-size: 20px; color: var(--support-gold); }
 .toc-check { font-size: 14px; color: var(--shop-green); opacity: 0; }
 .toc-item.read .toc-check { opacity: 1; }
-
 .dark-mode .toc-item { background: #1a2f3a; border-color: #2a3f4d; }
 .dark-mode .toc-item.active { background: #0e2130; border-color: var(--accent-sand); }
 .dark-mode .toc-number { color: var(--accent-sand); }
@@ -114,16 +97,7 @@
 .close-modal:hover { color: var(--accent-red); }
 .modal-content h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--accent-sea); margin-bottom: 20px; }
 
-.book-progress-label {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--accent-sea);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    padding: 0 8px;
-}
+.book-progress-label { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; color: var(--accent-sea); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; padding: 0 8px; }
 .dark-mode .book-progress-label { color: var(--accent-sand); }
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -160,12 +134,7 @@
 .fc-fonts button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-paper); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .fc-fonts button:hover { background: var(--accent-sand); color: #fff; border-color: var(--accent-sand); }
 
-.floating-controls.hidden-down {
-    transform: translateY(-16px);
-    opacity: 0;
-    pointer-events: none;
-}
-
+.floating-controls.hidden-down { transform: translateY(-16px); opacity: 0; pointer-events: none; }
 .dark-mode .floating-controls { background: rgba(17, 34, 51, 0.95); border-color: #2a3f4d; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
 .dark-mode .book-progress-label, .dark-mode .chapter-progress-label { color: var(--accent-sand); }
 .dark-mode .floating-controls .tool-btn { color: #8899a6; }
@@ -178,147 +147,52 @@
 /* --- ФОН СТРАНИЦЫ = ТАЙЛОВЫЙ ФОН ЧИТАЛКИ --- */
 /* ========================================= */
 html { background-color: var(--bg-sand); }
-body {
-    background-color: var(--bg-sand);
-    background-image:
-        linear-gradient(rgba(242, 236, 225, 0.85), rgba(242, 236, 225, 0.85)),
-        url('../images/decor/fon.jpg');
-    background-repeat: repeat;
-    background-size: auto;
-    padding-bottom: 0;
-}
-
+body { background-color: var(--bg-sand); background-image: linear-gradient(rgba(242, 236, 225, 0.85), rgba(242, 236, 225, 0.85)), url('../images/decor/fon.jpg'); background-repeat: repeat; background-size: auto; padding-bottom: 0; }
 .dark-mode, html.dark-mode { background-color: #0e2130; }
-.dark-mode body, html.dark-mode body {
-    background-color: #0e2130;
-    background-image: none;
-}
+.dark-mode body, html.dark-mode body { background-color: #0e2130; background-image: none; }
 
 /* =========================================================
    КНИГА ЧТЕНИЯ И КНИЖНЫЙ ОВЕРЛЕЙ
    ========================================================= */
 
-.book-reading{
-    width: 880px;
-    max-width: 96vw;
-    margin: 90px auto 60px;
-    background: var(--bg-paper);
-    border-radius: 8px;
-    box-shadow: 0 18px 50px rgba(0,0,0,.25);
-    box-sizing: border-box;
-}
+.book-reading{ width: 880px; max-width: 96vw; margin: 90px auto 60px; background: var(--bg-paper); border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.25); box-sizing: border-box; }
 .dark-mode .book-reading{ background: #112233; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
 
 .book-right{ padding: 50px 60px 100px; box-sizing: border-box; }
-
-.chapter-content{
-    max-width: 720px;
-    margin: 0 auto;
-    color: var(--text-main);
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    line-height: 1.8;
-}
-.chapter-content h1{
-    font-family:'Cinzel',serif; font-size: 30px;
-    text-align:center; color: var(--accent-sea);
-    margin: 0 0 6px;
-}
-.chapter-content h2{
-    font-family:'Cormorant Garamond',serif; font-style: italic;
-    font-size: 24px; text-align:center; color: var(--text-muted);
-    margin: 0 0 30px;
-}
+.chapter-content{ max-width: 720px; margin: 0 auto; color: var(--text-main); font-family: 'Cormorant Garamond', serif; font-size: 22px; line-height: 1.8; }
+.chapter-content h1{ font-family:'Cinzel',serif; font-size: 30px; text-align:center; color: var(--accent-sea); margin: 0 0 6px; }
+.chapter-content h2{ font-family:'Cormorant Garamond',serif; font-style: italic; font-size: 24px; text-align:center; color: var(--text-muted); margin: 0 0 30px; }
 .dark-mode .chapter-content h2{ color: var(--accent-sand); }
 .chapter-content p{ margin: 0 0 1.2em; text-indent: 30px; }
 .bold-text .chapter-content, .chapter-content.bold-on{ font-weight: 700; }
 
-.book-overlay{
-    position: fixed; inset: 0; z-index: 4200;
-    background: rgba(10, 17, 24, .78);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    display: flex; flex-direction: column; align-items: center;
-    padding: 40px 20px 30px;
-    overflow-y: auto;
-    animation: fadeIn .25s ease;
-}
-
+.book-overlay{ position: fixed; inset: 0; z-index: 4200; background: rgba(10, 17, 24, .78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; padding: 40px 20px 30px; overflow-y: auto; animation: fadeIn .25s ease; }
 .book-tabs{ display:flex; gap:10px; justify-content:center; position:relative; z-index:2; }
-.book-tab{
-    font-family:'Montserrat',sans-serif; font-size:13px; font-weight:600;
-    padding: 10px 26px 12px; margin-top: 14px;
-    background: rgba(252, 250, 245, .78); color: var(--text-muted);
-    border: 1px solid var(--border-color); border-bottom: none;
-    border-radius: 10px 10px 0 0; cursor: pointer;
-    transition: all .25s;
-}
+.book-tab{ font-family:'Montserrat',sans-serif; font-size:13px; font-weight:600; padding: 10px 26px 12px; margin-top: 14px; background: rgba(252, 250, 245, .78); color: var(--text-muted); border: 1px solid var(--border-color); border-bottom: none; border-radius: 10px 10px 0 0; cursor: pointer; transition: all .25s; }
 .book-tab:hover{ color: var(--accent-sea); }
-.book-tab.active{
-    margin-top: 0; padding-top: 15px;
-    background: var(--bg-paper); color: var(--accent-sea);
-}
+.book-tab.active{ margin-top: 0; padding-top: 15px; background: var(--bg-paper); color: var(--accent-sea); }
 .dark-mode .book-tab{ background: rgba(23,42,58,.85); color:#8fa3ae; border-color:#2a3f4d; }
 .dark-mode .book-tab.active{ background:#12222e; color: var(--accent-sand); }
 
-/* Сама книга */
-.book-overlay-book{
-    position: relative;
-    width: min(1440px, 96vw); /* Расширено для 4-5 колонок в оглавлении */
-    height: min(78vh, 860px);
-    min-height: 420px;
-    display: flex;
-    border-radius: 8px;
-    background: var(--bg-paper);
-    box-shadow: 0 30px 90px rgba(0,0,0,.55);
-}
+.book-overlay-book{ position: relative; width: min(1440px, 96vw); height: min(78vh, 860px); min-height: 420px; display: flex; border-radius: 8px; background: var(--bg-paper); box-shadow: 0 30px 90px rgba(0,0,0,.55); }
 .dark-mode .book-overlay-book{ background: #112233; }
 
-/* Красный крестик закрытия */
-.book-close{
-    position: absolute; top: -14px; right: -14px; z-index: 6;
-    width: 38px; height: 38px; border-radius: 50%;
-    background: var(--accent-red); color: #fff;
-    border: 2px solid rgba(255,255,255,.85);
-    font-size: 17px; font-weight: 700; line-height: 1;
-    cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35);
-    transition: transform .2s, background .2s;
-    font-family: 'Montserrat', sans-serif;
-}
+.book-close{ position: absolute; top: -14px; right: -14px; z-index: 6; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-red); color: #fff; border: 2px solid rgba(255,255,255,.85); font-size: 17px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: transform .2s, background .2s; font-family: 'Montserrat', sans-serif; }
 .book-close:hover{ transform: scale(1.1); background: #9c3320; }
 
-/* Левая страница-обложка */
-.book-left{
-    width: 26%; flex: 0 0 26%; /* Сузили для правой страницы */
-    padding: 48px 24px;
-    border-radius: 8px 0 0 8px;
-    overflow: hidden;
-    display:flex; flex-direction:column; align-items:center; text-align:center;
-    background: linear-gradient(160deg, var(--bg-paper) 60%, var(--bg-sand));
-    color: var(--text-main); box-sizing: border-box;
-}
+.book-left{ width: 26%; flex: 0 0 26%; padding: 48px 24px; border-radius: 8px 0 0 8px; overflow: hidden; display:flex; flex-direction:column; align-items:center; text-align:center; background: linear-gradient(160deg, var(--bg-paper) 60%, var(--bg-sand)); color: var(--text-main); box-sizing: border-box; }
 .dark-mode .book-left{ background: linear-gradient(160deg, #12222e 60%, #0e2130); }
-.book-spine{
-    width:14px; flex:0 0 14px;
-    background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28));
-}
+.book-spine{ width:14px; flex:0 0 14px; background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28)); }
 .left-title{ font-family:'Cinzel',serif; font-size: clamp(20px, 2.2vw, 30px); color: var(--accent-sea); margin: 0 0 6px; }
 .left-subtitle{ font-family:'Cormorant Garamond',serif; font-style: italic; color: var(--text-muted); font-size: 15px; margin: 0 0 8px; }
 .left-ornament{ font-size: 22px; color: var(--accent-sand); margin-top: 14px; }
 
-/* Правая страница оверлея */
-.book-overlay-right{ padding: 40px 44px 60px; background: var(--bg-paper); overflow-y: auto; border-radius: 0 8px 8px 0; }
+.book-overlay-right{ padding: 40px 44px 60px; background: var(--bg-paper); overflow-y: auto; border-radius: 0 8px 8px 0; flex: 1 1 auto; min-width: 0; }
 .dark-mode .book-overlay-right{ background: #112233; }
 .ov-section{ display: none; }
 .ov-section.active{ display: block; animation: fadeIn .3s ease; }
 
-/* Убрали grid-template-columns, чтобы не мешать змейке */
-.book-overlay-right .toc-list{
-    display: block;
-    max-width: none;
-    width: 100%;
-    margin: 0;
-}
+.book-overlay-right .toc-list{ display: block; max-width: none; width: 100%; margin: 0; }
 .book-overlay-right .page-header{ margin-bottom: 20px; }
 .book-overlay-right .page-header h2{ font-size: 30px; }
 .book-overlay-right .toc-item{ padding: 7px 12px; border-radius: 6px; }
@@ -327,49 +201,16 @@ body {
 .book-overlay-right .toc-title{ font-size: 14px; }
 .book-overlay-right .toc-icon{ font-size: 16px; }
 .book-overlay-right .toc-item:hover{ transform: none; }
-
 .book-overlay-right .page-header p{ font-size: 15px; }
 .book-overlay-right .books-list{ max-width: 380px; margin-bottom: 10px; }
-.book-overlay-right .cards-grid{
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-}
+.book-overlay-right .cards-grid{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .book-overlay-right .card-image{ min-height: 150px; }
 
-.book-left-august{
-    display: block;
-    margin-top: auto;
-    max-width: 80%;
-    max-height: 38vh;
-    object-fit: contain;
-    pointer-events: none;
-    user-select: none;
-    opacity: .95;
-    filter: drop-shadow(0 6px 14px rgba(0,0,0,.18));
-    transform-origin: 50% 100%;
-    animation: august-sway 6.5s ease-in-out infinite;
-}
+.book-left-august{ display: block; margin-top: auto; max-width: 80%; max-height: 38vh; object-fit: contain; pointer-events: none; user-select: none; opacity: .95; filter: drop-shadow(0 6px 14px rgba(0,0,0,.18)); transform-origin: 50% 100%; animation: august-sway 6.5s ease-in-out infinite; }
 .dark-mode .book-left-august{ opacity: .85; }
-@keyframes august-sway {
-    0%, 100% { transform: rotate(-1.4deg) translateY(0); }
-    50%      { transform: rotate(1.4deg)  translateY(-4px); }
-}
+@keyframes august-sway { 0%, 100% { transform: rotate(-1.4deg) translateY(0); } 50% { transform: rotate(1.4deg) translateY(-4px); } }
 
-.book-overlay .book-right {
-    flex: 1 1 auto;
-    width: auto;
-    max-width: none;
-    padding-right: 28px;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-.book-overlay .book-right::-webkit-scrollbar {
-    width: 0;
-    height: 0;
-    display: none;
-}
+.book-overlay .book-right { flex: 1 1 auto; width: auto; max-width: none; padding-right: 28px; scrollbar-width: none; -ms-overflow-style: none; }
+.book-overlay .book-right::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
-.book-reading {
-    position: relative;
-    z-index: 500;
-}
+.book-reading { position: relative; z-index: 500; }
