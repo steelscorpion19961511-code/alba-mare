@@ -1,6 +1,8 @@
 /* ==========================================================
-   Альба-Маре — читалка (reader.js) — версия 2.5
-   Добавлена поддержка «Частей» в оглавлении.
+   Альба-Маре — читалка (reader.js) — версия 2.6
+   Книги, главы, inline-карточки, коллекция, оверлей разделов,
+   окно находки «Морская карта», оглавление-КАРТА змейкой
+   со стрелками-указателями и группировкой по частям.
    ========================================================== */
 
 // ==========================================
@@ -592,14 +594,21 @@ function showFoundPopup(type, id) {
 }
 
 // ==========================================
-// 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ (добавлены стили частей)
+// 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ
 // ==========================================
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
     const css = `
+        /* Растягиваем оглавление на всю ширину правой страницы */
+        .book-overlay-right #toc-list {
+            max-width: none !important;
+            width: 100% !important;
+            display: block !important;
+        }
+        .vk-ch-map { max-width: 100% !important; }
+
         .vk-ch-map {
             position: relative;
-            max-width: 880px;
             margin: 0 auto;
             padding: 28px 24px 24px;
             border: 1px solid rgba(212,175,55,.5);
@@ -655,12 +664,12 @@ function showFoundPopup(type, id) {
         }
         .dark-mode .vk-ch-part-title { color: var(--accent-sand); }
 
-        .vk-ch-board { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+        .vk-ch-board { display: flex; flex-direction: column; gap: 4px; align-items: center; width: 100%; }
         
         /* Сетка ряда */
         .vk-ch-row { 
             display: flex; align-items: center; justify-content: center; 
-            gap: 8px; position: relative; 
+            gap: 8px; position: relative; width: 100%;
         }
         .vk-ch-row.rev { flex-direction: row-reverse; }
 
@@ -673,12 +682,16 @@ function showFoundPopup(type, id) {
         }
         .dark-mode .vk-ch-arrow { color: var(--accent-sand); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 
+        /* Стрелка перехода между рядами (вниз) */
         .vk-ch-row-down {
-            width: 100%; display: flex; justify-content: flex-end;
-            padding-right: 60px; box-sizing: border-box;
+            width: 100%; 
+            display: flex; 
+            justify-content: center; /* Центрируем стрелку вниз */
+            margin: -6px 0; /* Подтягиваем к ряду */
+            box-sizing: border-box;
         }
-        .vk-ch-row-down.rev { justify-content: flex-start; padding-right: 0; padding-left: 60px; }
-        .vk-ch-row-down .vk-ch-arrow { height: 24px; font-size: 22px; margin: -4px 0; }
+        .vk-ch-row-down.rev { justify-content: center; padding: 0; }
+        .vk-ch-row-down .vk-ch-arrow { height: 24px; font-size: 22px; }
 
         .vk-ch-cell {
             width: 148px; height: 104px; flex: 0 0 auto;
@@ -922,8 +935,6 @@ function showFoundPopup(type, id) {
             .books-list { flex-direction: column !important; align-items: center; }
             .book-cover-card { max-width: 100%; }
             .vk-ch-arrow { width: 16px; font-size: 14px; }
-            .vk-ch-row-down { padding-right: 40px; }
-            .vk-ch-row-down.rev { padding-left: 40px; }
             .vk-ch-part-title { font-size: 14px; margin: 20px 0 12px; }
         }
 
@@ -1237,8 +1248,9 @@ function renderTOC() {
     const cols = Math.min(8, Math.max(2, Math.floor((avail - TOC_GAP) / (tileW + TOC_GAP))));
 
     let currentPart = null;
-    let r = 0; // индекс текущего ряда змейки
+    let r = 0; // индекс текущего ряда
     let c = 0; // индекс текущей плитки в ряду
+    let row = null;
 
     for (let index = 0; index < bookChapters.length; index++) {
         const chapter = bookChapters[index];
@@ -1247,8 +1259,8 @@ function renderTOC() {
         if (chapter.part && chapter.part !== currentPart) {
             currentPart = chapter.part;
             
-            // Если в ряду уже есть плитки (мы не в начале ряда), закрываем ряд
-            if (c > 0) {
+            // Закрываем предыдущий ряд, если он был
+            if (c > 0 && row) {
                 board.appendChild(row);
                 r++;
                 c = 0;
@@ -1269,7 +1281,6 @@ function renderTOC() {
         if (c === 0) {
             row = document.createElement('div');
             row.className = 'vk-ch-row' + (r % 2 === 1 ? ' rev' : '');
-            row._startIndex = index; // запоминаем, с какой главы начинается ряд
         }
 
         const cell = document.createElement('button');
@@ -1297,28 +1308,29 @@ function renderTOC() {
         
         c++;
 
-        // Добавляем стрелку ВПРАВО/ВЛЕВО, если это не последняя плитка в ряду
-        // И следующая глава НЕ начинает новую часть.
+        // Стрелка ВПРАВО/ВЛЕВО
         const nextChapter = bookChapters[index + 1];
         const isNextNewPart = nextChapter && nextChapter.part !== currentPart;
+        const isLastInRow = c >= cols;
 
-        if (c < cols && index < bookChapters.length - 1 && !isNextNewPart) {
+        if (!isLastInRow && index < bookChapters.length - 1 && !isNextNewPart) {
             const arrow = document.createElement('span');
             arrow.className = 'vk-ch-arrow';
             arrow.textContent = (r % 2 === 0) ? '→' : '←';
             row.appendChild(arrow);
-            c++; // Стрелка занимает место в ряду
+            c++; 
         }
 
-        // Если ряд заполнен или следующая глава начинает новую часть — закрываем ряд
+        // Закрываем ряд
         if (c >= cols || isNextNewPart || index === bookChapters.length - 1) {
             board.appendChild(row);
             
-            // Добавляем стрелку ВНИЗ к следующему ряду, если он будет
             const nextRowStartIndex = index + 1;
+            // Стрелка ВНИЗ
             if (nextRowStartIndex < bookChapters.length && !isNextNewPart) {
                 const downRow = document.createElement('div');
                 downRow.className = 'vk-ch-row-down' + (r % 2 === 1 ? ' rev' : '');
+                
                 const arrowDown = document.createElement('span');
                 arrowDown.className = 'vk-ch-arrow';
                 arrowDown.textContent = '↓';
@@ -1328,6 +1340,7 @@ function renderTOC() {
 
             r++;
             c = 0;
+            row = null;
         }
     }
 
