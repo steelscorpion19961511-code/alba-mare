@@ -1,8 +1,5 @@
 /* ==========================================================
    Альба-Маре — читалка (reader.js) — версия 3.0
-   Изменения: исправлена змейка оглавления (ширина ряда с
-   учётом стрелок, позиция ↓, старт раздела слева),
-   убраны дублирующие заголовки в карте глав.
    ========================================================== */
 
 // ==========================================
@@ -32,14 +29,10 @@ function loadSet(key) {
         if (!raw) return new Set();
         const arr = JSON.parse(raw);
         return new Set(Array.isArray(arr) ? arr : []);
-    } catch (e) {
-        return new Set();
-    }
+    } catch (e) { return new Set(); }
 }
 function saveSet(key, set) {
-    try {
-        localStorage.setItem(key, JSON.stringify(Array.from(set)));
-    } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(Array.from(set))); } catch (e) {}
 }
 
 let foundArtifacts = loadSet('alba-mare-artifacts');
@@ -54,9 +47,7 @@ let unlockedPlaces = loadSet('alba-mare-places');
 (function exportForVkApp() {
     function defineGetter(name, getter, setter) {
         try {
-            Object.defineProperty(window, name, {
-                configurable: true, get: getter, set: setter || function () {}
-            });
+            Object.defineProperty(window, name, { configurable: true, get: getter, set: setter || function () {} });
         } catch (e) { try { window[name] = getter(); } catch (e2) {} }
     }
 
@@ -450,56 +441,75 @@ function showFoundPopup(type, id) {
 }
 
 // ==========================================
-// 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ
+// 6б. СТИЛИ ИНТЕРФЕЙСА ЧИТАЛКИ (чистое оглавление)
 // ==========================================
 (function injectReaderUiCss() {
     if (document.getElementById('alba-mare-reader-ui-css')) return;
     const css = `
-        /* Карта оглавления */
-        .vk-ch-map { max-width: 100% !important; position: relative; margin: 0 auto; padding: 28px 24px 24px; border: 1px solid rgba(212,175,55,.5); outline: 1px solid rgba(212,175,55,.22); outline-offset: 5px; border-radius: 12px; background: radial-gradient(rgba(203,165,110,.18) 1px, transparent 1.4px), linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand)); background-size: 26px 26px, auto; box-shadow: 0 10px 28px rgba(0,0,0,.14); box-sizing: border-box; }
-        .vk-ch-map::after { content: '✦'; position: absolute; top: 8px; right: 14px; font-size: 24px; line-height: 1; color: rgba(212,175,55,.55); text-shadow: 0 0 12px rgba(212,175,55,.35); pointer-events: none; }
-        .vk-ch-map .map-caption { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--support-gold); text-align: center; margin-bottom: 16px; }
-        .dark-mode .vk-ch-map { background: radial-gradient(rgba(212,175,55,.09) 1px, transparent 1.4px), linear-gradient(160deg, #12222e 55%, #0e2130); border-color: rgba(212,175,55,.35); box-shadow: 0 10px 28px rgba(0,0,0,.4); }
-        
         /* Заголовок части */
-        .vk-ch-part-title { width: 100%; text-align: center; font-family: 'Cinzel', serif; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-sea); margin: 26px 0 16px; position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; }
+        .vk-ch-part-title {
+            font-family: 'Cinzel', serif;
+            font-size: 15px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--support-gold);
+            text-align: center;
+            margin: 32px 0 16px;
+            position: relative;
+            display: flex; align-items: center; justify-content: center; gap: 16px;
+        }
         .vk-ch-part-title:first-child { margin-top: 0; }
-        .vk-ch-part-title::before, .vk-ch-part-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(212,175,55,.6), transparent); }
+        .vk-ch-part-title::before, .vk-ch-part-title::after {
+            content: ''; flex: 1; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,.5), transparent);
+        }
         .dark-mode .vk-ch-part-title { color: var(--accent-sand); }
-        
-        /* Доска и ряды */
-        .vk-ch-board { display: flex; flex-direction: column; gap: 4px; align-items: center; width: 100% !important; }
-        .vk-ch-row { display: flex; align-items: center; justify-content: center; gap: 8px; position: relative; width: 100%; }
-        .vk-ch-row.rev { flex-direction: row-reverse; }
-        
-        /* Стрелки */
-        .vk-ch-arrow { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 auto; color: var(--support-gold); font-size: 18px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.2); user-select: none; pointer-events: none; }
-        .dark-mode .vk-ch-arrow { color: var(--accent-sand); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
-        .vk-ch-row-down { width: 100%; display: flex; justify-content: flex-end; margin: -6px 0; box-sizing: border-box; }
-        .vk-ch-row-down .vk-ch-arrow { height: 24px; font-size: 22px; margin-right: 64px; }
-        .vk-ch-row-down.rev { justify-content: flex-start; padding: 0; }
-        .vk-ch-row-down.rev .vk-ch-arrow { margin-left: 64px; margin-right: 0; }
 
-        /* Плитки */
-        .vk-ch-cell { width: 148px; height: 104px; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-paper); cursor: pointer; text-align: center; transition: transform .2s, border-color .2s, box-shadow .2s; box-sizing: border-box; position: relative; z-index: 1; }
-        .vk-ch-cell:hover { border-color: var(--accent-sea); transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,.12); }
-        .vk-ch-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700; color: var(--accent-sea); border: 2px solid var(--border-color); background: var(--bg-paper); box-sizing: border-box; flex: 0 0 auto; }
-        .vk-ch-name { font-family: 'Montserrat', sans-serif; font-size: 12px; line-height: 1.3; color: var(--text-main); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .vk-ch-flag { font-size: 9px; color: var(--support-gold); line-height: 1; visibility: hidden; }
-        .vk-ch-cell.done { border-color: rgba(212, 175, 55, .55); }
-        .vk-ch-cell.done .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
-        .vk-ch-cell.done .vk-ch-name { color: var(--text-muted); }
-        .vk-ch-cell.done .vk-ch-flag { visibility: visible; }
-        .vk-ch-cell.current { border-color: var(--support-gold); box-shadow: inset 0 0 0 1px rgba(212,175,55,.4); animation: route-pulse 2.2s ease-in-out infinite; }
-        .vk-ch-cell.current .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
-        .vk-ch-cell.current .vk-ch-name { font-weight: 600; color: var(--accent-sea); }
-        .dark-mode .vk-ch-cell { background: #1a2f3a; border-color: #2a3f4d; }
-        .dark-mode .vk-ch-cell.done .vk-ch-num, .dark-mode .vk-ch-cell.current .vk-ch-num { background: rgba(212,175,55,.14); }
-        .dark-mode .vk-ch-cell.current .vk-ch-name { color: var(--accent-sand); }
-        .dark-mode .vk-ch-cell:hover { border-color: var(--accent-sand); }
-        @keyframes route-pulse { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(212,175,55,.4), 0 0 0 4px rgba(212,175,55,.18); } 50% { box-shadow: inset 0 0 0 1px rgba(212,175,55,.4), 0 0 0 9px rgba(212,175,55,.07); } }
+        /* Сами карточки глав (в стиле старого toc-item) */
+        .toc-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-paper);
+            border: 1px solid var(--border-color);
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Montserrat', sans-serif;
+            margin-bottom: 8px;
+        }
+        .toc-item:hover {
+            border-color: var(--accent-sand);
+            transform: translateX(5px);
+        }
+        .toc-item.active {
+            border-color: var(--accent-sea);
+            background: rgba(42, 127, 143, 0.05);
+            font-weight: 600;
+        }
+        .toc-item-left { display: flex; align-items: center; gap: 15px; }
+        .toc-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            color: var(--accent-sea);
+            font-weight: 700;
+            min-width: 30px;
+            text-align: center;
+        }
+        .toc-title { font-size: 15px; color: var(--text-main); }
+        .toc-item-right { display: flex; align-items: center; gap: 10px; }
+        .toc-icon { font-size: 16px; color: var(--accent-sea); }
+        .toc-check { font-size: 14px; color: var(--shop-green); opacity: 0; }
+        .toc-item.read .toc-check { opacity: 1; }
+        
+        /* Темная тема */
+        .dark-mode .toc-item { background: #1a2f3a; border-color: #2a3f4d; }
+        .dark-mode .toc-item.active { background: #0e2130; border-color: var(--accent-sand); }
+        .dark-mode .toc-number { color: var(--accent-sand); }
+        .dark-mode .toc-title { color: #e0e0e0; }
 
-        /* Крышки книг */
+        /* Стили для коллекции и книг (без золотой карты, просто аккуратный список) */
         .books-list { display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 20px; max-width: none !important; margin: 0 auto 30px !important; }
         .book-cover-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; width: 180px; max-width: 46vw; height: 240px; flex: 0 0 auto; border-radius: 10px; cursor: pointer; padding: 16px 12px; box-sizing: border-box; font-family: inherit; background: none; transition: transform .3s, box-shadow .3s, filter .3s; }
         .book-cover-card:hover { transform: translateY(-3px); }
@@ -517,10 +527,6 @@ function showFoundPopup(type, id) {
         .book-cover-card.locked .bc-brand { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2.5px; color: rgba(226,190,110,.55); position: absolute; bottom: 12px; left: 0; right: 0; z-index: 2; }
         .dark-mode .book-cover-card.open { background: #1a2f3a; }
         .dark-mode .book-cover-card.open .bc-title { color: var(--accent-sand); }
-
-        .left-series { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--support-gold); margin: 0 0 6px; position: relative; z-index: 2; }
-        .left-booknum { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--text-muted); margin: 2px 0 0; }
-        .dark-mode .left-booknum { color: var(--accent-sand); }
 
         /* Заставка */
         .chapter-splash-overlay { position: fixed; inset: 0; z-index: 5900; background: rgba(10, 17, 24, .82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; animation: fp-fade .2s ease; }
@@ -545,23 +551,6 @@ function showFoundPopup(type, id) {
         .dark-mode .floating-controls .fc-fonts button.active { color: var(--accent-sand) !important; }
 
         .am-resume-overlay { position: fixed; inset: 0; z-index: 6000; background: rgba(10, 17, 24, .78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; padding: 20px; animation: fp-fade .25s ease; }
-
-        @media (max-width: 760px) {
-            .vk-ch-cell { width: 118px; height: 96px; padding: 8px 4px; }
-            .vk-ch-num { width: 26px; height: 26px; font-size: 12px; }
-            .vk-ch-name { font-size: 10.5px; }
-            .vk-ch-map { padding: 20px 12px 16px; }
-            .vk-ch-map::after { font-size: 18px; top: 6px; right: 10px; }
-            .vk-ch-row-down .vk-ch-arrow { margin-right: 51px; }
-            .vk-ch-row-down.rev .vk-ch-arrow { margin-left: 51px; margin-right: 0; }
-            .books-list { flex-direction: column !important; align-items: center; }
-            .book-cover-card { max-width: 100%; }
-            .vk-ch-arrow { width: 16px; font-size: 14px; }
-            .vk-ch-part-title { font-size: 14px; margin: 20px 0 12px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .chapter-splash-overlay .splash-compass-b .star, .chapter-splash-overlay .splash-compass-b .rays, .vk-ch-cell.current { animation: none; }
-        }
     `;
     const st = document.createElement('style');
     st.id = 'alba-mare-reader-ui-css';
@@ -785,94 +774,51 @@ function renderBooksPage() {
 }
 
 /* ==========================================
-   ОГЛАВЛЕНИЕ-КАРТА: змейкой со стрелками
+   ОГЛАВЛЕНИЕ: чистый список с частями
    ========================================== */
 function renderTOC() {
     const list = document.getElementById('toc-list');
     if (!list) return;
 
-    const map = document.createElement('div');
-    map.className = 'vk-ch-map';
-
-    // Только «Маршрут по главам» — без дублирующих заголовков
-    const caption = document.createElement('div');
-    caption.className = 'map-caption';
-    caption.textContent = 'Маршрут по главам';
-    map.appendChild(caption);
-
-    const board = document.createElement('div');
-    board.className = 'vk-ch-board';
-
-    // Реальная доступная ширина: toc-list минус паддинги карты (24×2) и бордер (2)
-    const avail = list.clientWidth > 0
-        ? list.clientWidth - 50
-        : (document.querySelector('.book-overlay-book')?.offsetWidth || window.innerWidth) * 0.74 - 80;
-
-    // Пара «ячейка + стрелка» = 148 + 20 + 2×8 = 184px; запас 36px на то, что в ряду стрелок на одну меньше
-    let cols = Math.floor((avail + 36) / 184);
-    if (cols > 6) cols = 6;
-    if (cols < 2) cols = 2;
-
+    let html = '';
     let currentPart = null;
-    let r = 0; let c = 0; let row = null;
 
     for (let index = 0; index < bookChapters.length; index++) {
         const chapter = bookChapters[index];
-
+        
         if (chapter.part && chapter.part !== currentPart) {
             currentPart = chapter.part;
-            if (c > 0 && row) { board.appendChild(row); r++; c = 0; row = null; }
-            r = 0; // каждый раздел всегда начинается слева
-            const partTitle = document.createElement('div');
-            partTitle.className = 'vk-ch-part-title';
-            partTitle.textContent = currentPart;
-            board.appendChild(partTitle);
+            html += `<div class="vk-ch-part-title">${currentPart}</div>`;
         }
 
         const isRead = readChapters.has(index);
         const isCurrent = index === currentChapter;
         const cleanTitle = String(chapter.title || '').replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
 
-        if (c === 0) {
-            row = document.createElement('div');
-            row.className = 'vk-ch-row' + (r % 2 === 1 ? ' rev' : '');
-        }
-
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'vk-ch-cell' + (isRead ? ' done' : '') + (isCurrent ? ' current' : '');
-        cell.onclick = () => { currentChapter = index; renderChapter(); hideAllPages(); };
-        cell.innerHTML = `<span class="vk-ch-num">${index + 1}</span><span class="vk-ch-name">${cleanTitle}</span><span class="vk-ch-flag" ${!isRead ? 'style="visibility:hidden"' : ''}>✦</span>`;
-        row.appendChild(cell);
-        c++;
-
-        const nextChapter = bookChapters[index + 1];
-        const isNextNewPart = !!(nextChapter && chapter.part !== nextChapter.part);
-
-        if (c < cols && nextChapter && !isNextNewPart) {
-            const arrow = document.createElement('span');
-            arrow.className = 'vk-ch-arrow';
-            arrow.textContent = (r % 2 === 0) ? '→' : '←';
-            row.appendChild(arrow);
-            c++;
-        }
-
-        if (c >= cols || isNextNewPart || index === bookChapters.length - 1) {
-            board.appendChild(row);
-            const rowIsRev = r % 2 === 1;
-            if (nextChapter && !isNextNewPart) {
-                const downRow = document.createElement('div');
-                downRow.className = 'vk-ch-row-down' + (rowIsRev ? ' rev' : '');
-                downRow.innerHTML = `<span class="vk-ch-arrow">↓</span>`;
-                board.appendChild(downRow);
-            }
-            r++; c = 0; row = null;
-        }
+        const cls = 'toc-item' + (isRead ? ' read' : '') + (isCurrent ? ' active' : '');
+        
+        html += `
+            <div class="${cls}" onclick="openChapterFromTOC(${index})">
+                <div class="toc-item-left">
+                    <span class="toc-number">${index + 1}</span>
+                    <span class="toc-title">${cleanTitle}</span>
+                </div>
+                <div class="toc-item-right">
+                    ${isCurrent ? '<span class="toc-icon">◈</span>' : ''}
+                    <span class="toc-check">✓</span>
+                </div>
+            </div>
+        `;
     }
-    map.appendChild(board);
-    list.innerHTML = '';
-    list.appendChild(map);
+
+    list.innerHTML = html;
 }
+
+window.openChapterFromTOC = function(index) {
+    currentChapter = index;
+    renderChapter();
+    hideAllPages();
+};
 
 // ==========================================
 // 11. ПАНЕЛЬ ИНСТРУМЕНТОВ
