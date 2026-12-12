@@ -1,7 +1,6 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.15 — полностью удалён скрипт свайпов, 
-   отключена инерционная прокрутка (нативное чтение).
+   Версия 6.16 — текстовое оглавление, без свайпов.
    ========================================================== */
 
 (function () {
@@ -94,7 +93,7 @@ function updateThemeColor() {
 }
 
 /* ========================================================
-СТИЛИ (Исправлено: убрана плавная прокрутка)
+СТИЛИ
 ======================================================== */
 var style = document.createElement('style');
 style.textContent = `
@@ -290,48 +289,75 @@ color: #e8dcc0;
 }
 
 /* ==========================================================
-ОГЛАВЛЕНИЕ — ПЛИТКИ ЗМЕЙКОЙ
+ОГЛАВЛЕНИЕ — ТЕКСТОВЫЙ СПИСОК С ЧАСТЯМИ
 ========================================================== */
-.vk-ch-board { display: flex; flex-direction: column; gap: 12px; width: 100%; align-items: center; }
-.vk-ch-row { display: flex; gap: 10px; justify-content: center; width: 100%; }
-.vk-ch-row.rev { flex-direction: row-reverse; }
+.vk-toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+}
 
-.vk-ch-cell {
-width: 124px; height: 104px; flex: 0 0 auto;
-display: flex; flex-direction: column; align-items: center; justify-content: center;
-gap: 8px; padding: 10px 6px;
-border: 1px solid var(--border-color); border-radius: 10px;
-background: var(--bg-paper); cursor: pointer; text-align: center;
-transition: transform .2s, border-color .2s, box-shadow .2s;
-box-sizing: border-box;
+.vk-ch-part-title {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--support-gold);
+    text-align: center;
+    margin: 32px 0 16px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
 }
-.vk-ch-cell:hover { border-color: var(--accent-sea); transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,.1); }
-.vk-ch-num {
-width: 32px; height: 32px; border-radius: 50%;
-display: flex; align-items: center; justify-content: center;
-font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 700;
-color: var(--accent-sea); border: 2px solid var(--border-color);
-background: var(--bg-paper); box-sizing: border-box; flex: 0 0 auto;
+.vk-ch-part-title:first-child { margin-top: 0; }
+.vk-ch-part-title::before, .vk-ch-part-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,.5), transparent);
 }
-.vk-ch-name {
-font-family: 'Montserrat', sans-serif; font-size: 12px; line-height: 1.3;
-color: var(--text-main); text-align: center;
-display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-overflow: hidden;
+.dark-mode .vk-ch-part-title { color: var(--accent-sand); }
+
+.toc-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-color);
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Montserrat', sans-serif;
 }
-.vk-ch-flag { font-size: 9px; color: var(--support-gold); line-height: 1; visibility: hidden; }
-.vk-ch-cell.done { border-color: rgba(212, 175, 55, .55); }
-.vk-ch-cell.done .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
-.vk-ch-cell.done .vk-ch-name { color: var(--text-muted); }
-.vk-ch-cell.done .vk-ch-flag { visibility: visible; }
-.vk-ch-cell.current { border-color: var(--support-gold); box-shadow: inset 0 0 0 1px rgba(212,175,55,.4); }
-.vk-ch-cell.current .vk-ch-num { border-color: var(--support-gold); color: var(--support-gold); background: #fdf6e0; }
-.vk-ch-cell.current .vk-ch-name { font-weight: 600; color: var(--accent-sea); }
-.dark-mode .vk-ch-cell { background: #1a2f3a; border-color: #2a3f4d; }
-.dark-mode .vk-ch-cell.done .vk-ch-num,
-.dark-mode .vk-ch-cell.current .vk-ch-num { background: rgba(212,175,55,.14); }
-.dark-mode .vk-ch-cell.current .vk-ch-name { color: var(--accent-sand); }
-.dark-mode .vk-ch-cell:hover { border-color: var(--accent-sand); }
+.toc-item:hover {
+    border-color: var(--accent-sand);
+    transform: translateX(5px);
+}
+.toc-item.active {
+    border-color: var(--accent-sea);
+    background: rgba(42, 127, 143, 0.05);
+    font-weight: 600;
+}
+.toc-item-left { display: flex; align-items: center; gap: 15px; }
+.toc-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--accent-sea);
+    font-weight: 700;
+    min-width: 30px;
+    text-align: center;
+}
+.toc-title { font-size: 15px; color: var(--text-main); }
+.toc-item-right { display: flex; align-items: center; gap: 10px; }
+.toc-icon { font-size: 16px; color: var(--accent-sea); }
+.toc-check { font-size: 14px; color: var(--shop-green); opacity: 0; }
+.toc-item.read .toc-check { opacity: 1; }
+
+.dark-mode .toc-item { background: #1a2f3a; border-color: #2a3f4d; }
+.dark-mode .toc-item.active { background: #0e2130; border-color: var(--accent-sand); }
+.dark-mode .toc-number { color: var(--accent-sand); }
+.dark-mode .toc-title { color: #e0e0e0; }
 
 .book-overlay-right .vk-app-body .cards-grid {
 grid-template-columns: repeat(4, 1fr);
@@ -399,12 +425,11 @@ margin-bottom: 12px;
 .vk-page-title { font-size: 20px; }
 .vk-page-sub { font-size: 13px; margin-bottom: 12px; }
 
-.vk-ch-cell { width: 100px; height: 88px; padding: 6px 4px; gap: 5px; border-radius: 8px; }
-.vk-ch-num { width: 26px; height: 26px; font-size: 12px; border-width: 1.5px; }
-.vk-ch-name { font-size: 10px; line-height: 1.25; -webkit-line-clamp: 3; }
-.vk-ch-flag { font-size: 8px; }
-.vk-ch-board { gap: 8px; }
-.vk-ch-row { gap: 6px; }
+/* Мобильная адаптация для текстового списка */
+.toc-item { padding: 10px 12px; }
+.toc-number { font-size: 18px; min-width: 24px; }
+.toc-title { font-size: 13px; }
+.vk-ch-part-title { font-size: 13px; margin: 20px 0 12px; }
 
 .vk-app-body .books-list {
     display: grid !important;
@@ -453,9 +478,10 @@ margin-bottom: 12px;
 .vk-page-title { font-size: 18px; }
 .vk-page-sub { font-size: 12px; margin-bottom: 10px; }
 
-.vk-ch-cell { width: 84px; height: 80px; padding: 4px 3px; gap: 4px; }
-.vk-ch-num { width: 22px; height: 22px; font-size: 11px; }
-.vk-ch-name { font-size: 9px; -webkit-line-clamp: 2; }
+.toc-item { padding: 8px 10px; }
+.toc-number { font-size: 16px; min-width: 20px; }
+.toc-title { font-size: 12px; }
+.vk-ch-part-title { font-size: 12px; margin: 16px 0 10px; }
 .book-overlay-right .vk-app-body .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 10px 6px; }
 .card-name { font-size: 11px; }
 .card-quote { font-size: 9px; }
@@ -468,9 +494,6 @@ margin-bottom: 12px;
 .vk-fs .book-overlay-right .vk-app-body .cards-grid { gap: 24px 18px; }
 .vk-fs .vk-page-title { font-size: 30px; }
 .vk-fs .vk-page-sub { font-size: 17px; margin-bottom: 20px; }
-.vk-fs .vk-ch-cell { height: 110px; }
-.vk-fs .vk-ch-num { width: 34px; height: 34px; font-size: 17px; }
-.vk-fs .vk-ch-name { font-size: 13px; }
 .vk-fs .vk-note { font-size: 15px; }
 .vk-fs .vk-app-tabsbar .book-tab { font-size: 14px; padding: 10px 24px 12px; margin-top: 12px; }
 .vk-fs .vk-app-tabsbar .book-tab.active { margin-top: 0; padding-top: 14px; }
@@ -480,16 +503,12 @@ margin-bottom: 12px;
 .vk-fs .book-overlay-book { height: calc(100dvh - 20px); }
 .vk-fs .vk-page-title { font-size: 22px; }
 .vk-fs .vk-page-sub { font-size: 14px; margin-bottom: 14px; }
-.vk-fs .vk-ch-cell { width: 100px; height: 96px; }
-.vk-fs .vk-ch-num { width: 28px; height: 28px; font-size: 13px; }
-.vk-fs .vk-ch-name { font-size: 11px; }
 .vk-fs .vk-app-tabsbar .book-tab { font-size: 12px; padding: 8px 16px 10px; }
 }
 
 @media (max-width: 380px) {
 .vk-fs .book-overlay-book { height: calc(100dvh - 12px); }
 .vk-fs .vk-page-title { font-size: 20px; }
-.vk-fs .vk-ch-cell { width: 84px; height: 84px; }
 }
 `;
 document.head.appendChild(style);
@@ -508,14 +527,6 @@ function getChapters() {
             out.push({ title: title ? title.textContent.trim() : ('Глава ' + (i + 1)), el: el });
         });
         if (out.length) return out;
-        toc.querySelectorAll('.vk-ch-cell').forEach(function (el, i) {
-            var numEl = el.querySelector('.vk-ch-num');
-            var nameEl = el.querySelector('.vk-ch-name');
-            out.push({
-                title: nameEl ? (numEl ? numEl.textContent + '. ' : '') + nameEl.textContent.trim() : ('Глава ' + (i + 1)),
-                el: el
-            });
-        });
     }
     return out;
 }
@@ -554,9 +565,9 @@ function currentChapterIndex() {
     }
     var idx = safe(function () { return window.currentChapter; });
     if (typeof idx === 'number') return idx;
-    var active = document.querySelector('#toc-list .vk-ch-cell.current, #toc-list .toc-item.active');
+    var active = document.querySelector('#toc-list .toc-item.active');
     if (active) {
-        var all = Array.prototype.slice.call(document.querySelectorAll('#toc-list .vk-ch-cell, #toc-list .toc-item'));
+        var all = Array.prototype.slice.call(document.querySelectorAll('#toc-list .toc-item'));
         return all.indexOf(active);
     }
     return 0;
@@ -679,8 +690,6 @@ if (readerEl) observer.observe(readerEl, { childList: true, subtree: true });
 
 window.addEventListener('pagehide', function () {
     if (observer) observer.disconnect();
-    if (rightObserver) { rightObserver.disconnect(); rightObserver = null; }
-    if (readerObserver) { readerObserver.disconnect(); readerObserver = null; }
 });
 
 /* ========================================================
@@ -770,7 +779,7 @@ function openChapter(index) {
                 return false;
             });
             if (!ok) {
-                var items = document.querySelectorAll('#toc-list .vk-ch-cell, #toc-list .toc-item');
+                var items = document.querySelectorAll('#toc-list .toc-item');
                 if (items[index]) items[index].click();
             }
             setTimeout(hideLoading, 250); track('chapter_open');
@@ -846,94 +855,49 @@ var MENU_TABS = [
 { page: 'support',    label: 'Поддержать' }
 ];
 
-function tocTileWidth() {
-    var w = window.innerWidth;
-    if (w <= 380) return 84;
-    if (w <= 760) return 100;
-    return 124;
-}
-var TOC_GAP = 10;
-var lastTocCols = 0;
-
-function tocColsCount(rightEl) {
-    var mobile = window.innerWidth <= 760;
-    var pad = mobile ? 24 : 88;
-    var tileW = tocTileWidth();
-    var w = rightEl ? rightEl.clientWidth : 640;
-    if (w <= 0) w = 640;
-    return Math.max(2, Math.floor((w - pad - TOC_GAP) / (tileW + TOC_GAP)));
-}
-
 function buildToc() {
     var chapters = getChapters();
     var cur = currentChapterIndex();
     var read = safe(function () { return window.readChapters; });
-    var checkpoint = getCheckpoint();
 
-    var right = modal ? modal.querySelector('.book-overlay-right') : null;
-    var cols = tocColsCount(right);
-    lastTocCols = cols;
+    var html = '';
+    var currentPart = null;
 
-    var rowsHtml = '';
-    for (var r = 0; r * cols < chapters.length; r++) {
-        var rev = (r % 2 === 1) ? ' rev' : '';
-        var cells = '';
-        for (var c = 0; c < cols; c++) {
-            var i = r * cols + c;
-            if (i >= chapters.length) break;
-            var ch = chapters[i];
-            var isRead = read ? (typeof read.has === 'function' ? read.has(i) : (read.indexOf ? read.indexOf(i) !== -1 : false)) : false;
-            var isCurrent = i === cur;
-            var clean = (ch.title || ('Глава ' + (i + 1))).replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
-            var cls = 'vk-ch-cell' + (isRead ? ' done' : '') + (isCurrent ? ' current' : '');
-            var flag = checkpoint === i ? '⭐' : '✦';
-            cells += '<button type="button" class="' + cls + '" data-ch="' + i + '">' +
-                '<span class="vk-ch-num">' + (i + 1) + '</span>' +
-                '<span class="vk-ch-name">' + esc(clean) + '</span>' +
-                '<span class="vk-ch-flag"' + (isRead || checkpoint === i ? '' : ' style="visibility:hidden"') + '>' + flag + '</span>' +
-                '</button>';
+    for (var i = 0; i < chapters.length; i++) {
+        var ch = chapters[i];
+        
+        if (ch.part && ch.part !== currentPart) {
+            currentPart = ch.part;
+            html += '<div class="vk-ch-part-title">' + esc(currentPart) + '</div>';
         }
-        rowsHtml += '<div class="vk-ch-row' + rev + '">' + cells + '</div>';
+
+        var isRead = read ? (typeof read.has === 'function' ? read.has(i) : (read.indexOf ? read.indexOf(i) !== -1 : false)) : false;
+        var isCurrent = i === cur;
+        var clean = (ch.title || ('Глава ' + (i + 1))).replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
+        
+        var cls = 'toc-item' + (isRead ? ' read' : '') + (isCurrent ? ' active' : '');
+        
+        html += '<div class="' + cls + '" data-ch="' + i + '">' +
+                '<div class="toc-item-left">' +
+                    '<span class="toc-number">' + (i + 1) + '</span>' +
+                    '<span class="toc-title">' + esc(clean) + '</span>' +
+                '</div>' +
+                '<div class="toc-item-right">' +
+                    (isCurrent ? '<span class="toc-icon">◈</span>' : '') +
+                    '<span class="toc-check">✓</span>' +
+                '</div>' +
+            '</div>';
     }
 
-    var board = rowsHtml || '<p class="vk-note">' + VK_TEXT.tocEmpty + '</p>';
+    if (!html) return '<h3 class="vk-page-title">Оглавление</h3><div class="vk-page-sub">Выберите главу для чтения</div><p class="vk-note">' + VK_TEXT.tocEmpty + '</p>';
+    
     return '<h3 class="vk-page-title">Оглавление</h3><div class="vk-page-sub">Выберите главу для чтения</div>' +
-        '<div class="vk-ch-board">' + board + '</div>';
+        '<div class="vk-toc-list">' + html + '</div>';
 }
 
-var rightObserver = null;
-function watchRightPage() {
-    if (!modal) return;
-    var right = modal.querySelector('.book-overlay-right');
-    if (!right || typeof ResizeObserver === 'undefined') return;
-    if (rightObserver) rightObserver.disconnect();
-    rightObserver = new ResizeObserver(function () {
-        if (!modal || currentPage !== 'toc') return;
-        var body = modal.querySelector('.vk-app-body');
-        if (!body) return;
-        var rightNow = modal.querySelector('.book-overlay-right');
-        if (!rightNow) return;
-        var cols = tocColsCount(rightNow);
-        if (cols !== lastTocCols) {
-            lastTocCols = cols;
-            body.innerHTML = buildToc();
-            syncBookWithReader();
-        }
-    });
-    rightObserver.observe(right);
-}
-
-var readerObserver = null;
 function watchReaderPage() {
-    var page = document.querySelector('.book-reading .book-right');
-    if (!page || typeof ResizeObserver === 'undefined') return;
-    if (readerObserver) readerObserver.disconnect();
-    readerObserver = new ResizeObserver(function () {
-        if (modal) syncBookWithReader();
-    });
-    readerObserver.observe(page);
+    // Пустая функция, так как observers больше не нужны для змейки
 }
-watchReaderPage();
 
 var READER_EXTRA = 60;
 
@@ -1135,21 +1099,8 @@ function openAppModal(page) {
 
     updateLeftPage();
     renderPage(page || 'toc');
-    watchRightPage();
     requestAnimationFrame(function () {
         syncBookWithReader();
-        requestAnimationFrame(function () {
-            if (!modal || currentPage !== 'toc') return;
-            var rightNow = modal.querySelector('.book-overlay-right');
-            var body = modal.querySelector('.vk-app-body');
-            if (!rightNow || !body) return;
-            var cols = tocColsCount(rightNow);
-            if (cols !== lastTocCols) {
-                lastTocCols = cols;
-                body.innerHTML = buildToc();
-                syncBookWithReader();
-            }
-        });
     });
     setTimeout(syncBookWithReader, 100);
     setTimeout(syncBookWithReader, 300);
@@ -1193,11 +1144,9 @@ function openAppModal(page) {
 
 function closeAppModal() {
     if (!modal) return;
-    if (rightObserver) { rightObserver.disconnect(); rightObserver = null; }
     modal.remove();
     modal = null;
     currentPage = 'toc';
-    lastTocCols = 0;
     document.body.style.overflow = '';
     if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
     setTimeout(restoreScroll, 30);
@@ -1208,7 +1157,6 @@ window.addEventListener('resize', function () {
     if (!modal) return;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
-        if (currentPage === 'toc') renderPage('toc');
         syncBookWithReader();
     }, 200);
 });
