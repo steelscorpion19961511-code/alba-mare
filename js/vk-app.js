@@ -1,6 +1,8 @@
 /* ==========================================================
    Альба-Маре — интерфейс мини-приложения ВК (vk-app.js)
-   Версия 6.17 — исправлены ошибки, текстовое оглавление.
+   Версия 6.18 — объявлена переменная modal (исправлено
+   открытие меню), перерисовка оглавления после готовности
+   читалки, синхронизация рамки только на широкой вёрстке.
    ========================================================== */
 
 (function () {
@@ -82,6 +84,13 @@ if (hasBridge()) safe(function () { vkBridge.send('VKWebAppInit'); });
 
 document.body.classList.add('vk-mode');
 
+/* ========================================================
+СОСТОЯНИЕ (объявляем до использования)
+======================================================== */
+var modal = null;          // была необъявленной — ломало открытие меню в strict mode
+var escHandler = null;
+var currentPage = 'toc';
+
 function updateThemeColor() {
     var meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) {
@@ -93,7 +102,7 @@ function updateThemeColor() {
 }
 
 /* ========================================================
-СТИЛИ
+СТИЛИ (без свайпов, нативное чтение)
 ======================================================== */
 var style = document.createElement('style');
 style.textContent = `
@@ -425,7 +434,6 @@ margin-bottom: 12px;
 .vk-page-title { font-size: 20px; }
 .vk-page-sub { font-size: 13px; margin-bottom: 12px; }
 
-/* Мобильная адаптация для текстового списка */
 .toc-item { padding: 10px 12px; }
 .toc-number { font-size: 18px; min-width: 24px; }
 .toc-title { font-size: 13px; }
@@ -519,16 +527,7 @@ document.head.appendChild(style);
 function getChapters() {
     var list = safe(function () { return window.bookChapters; });
     if (Array.isArray(list) && list.length) return list;
-    var out = [];
-    var toc = document.getElementById('toc-list');
-    if (toc) {
-        toc.querySelectorAll('.toc-item').forEach(function (el, i) {
-            var title = el.querySelector('.toc-title');
-            out.push({ title: title ? title.textContent.trim() : ('Глава ' + (i + 1)), el: el });
-        });
-        if (out.length) return out;
-    }
-    return out;
+    return [];
 }
 
 function getCheckpoint() {
@@ -565,11 +564,6 @@ function currentChapterIndex() {
     }
     var idx = safe(function () { return window.currentChapter; });
     if (typeof idx === 'number') return idx;
-    var active = document.querySelector('#toc-list .toc-item.active');
-    if (active) {
-        var all = Array.prototype.slice.call(document.querySelectorAll('#toc-list .toc-item'));
-        return all.indexOf(active);
-    }
     return 0;
 }
 
@@ -650,7 +644,11 @@ function updateBarTitle() {
     }
 }
 updateBarTitle();
-document.addEventListener('reader:ready', function () { updateBarTitle(); });
+document.addEventListener('reader:ready', function () {
+    updateBarTitle();
+    // если меню было открыто до загрузки читалки — перерисовать текущую страницу
+    if (modal) renderPage(currentPage);
+});
 
 /* ========================================================
 СКРОЛЛ
@@ -754,6 +752,10 @@ bar.addEventListener('click', function (e) {
     if (act === 'theme') { toggleTheme(); return; }
     if (act === 'fullscreen') { toggleFullscreen(); return; }
 });
+
+/* ========================================================
+(СВАЙПЫ УДАЛЕНЫ)
+======================================================== */
 
 /* ========================================================
 ДЕЙСТВИЯ
@@ -861,7 +863,7 @@ function buildToc() {
 
     for (var i = 0; i < chapters.length; i++) {
         var ch = chapters[i];
-        
+
         if (ch.part && ch.part !== currentPart) {
             currentPart = ch.part;
             html += '<div class="vk-ch-part-title">' + esc(currentPart) + '</div>';
@@ -870,9 +872,9 @@ function buildToc() {
         var isRead = read ? (typeof read.has === 'function' ? read.has(i) : (read.indexOf ? read.indexOf(i) !== -1 : false)) : false;
         var isCurrent = i === cur;
         var clean = (ch.title || ('Глава ' + (i + 1))).replace(/^(Глава|Chapter)\s*\d+\.?\s*/i, '');
-        
+
         var cls = 'toc-item' + (isRead ? ' read' : '') + (isCurrent ? ' active' : '');
-        
+
         html += '<div class="' + cls + '" data-ch="' + i + '">' +
                 '<div class="toc-item-left">' +
                     '<span class="toc-number">' + (i + 1) + '</span>' +
@@ -886,7 +888,7 @@ function buildToc() {
     }
 
     if (!html) return '<h3 class="vk-page-title">Оглавление</h3><div class="vk-page-sub">Выберите главу для чтения</div><p class="vk-note">' + VK_TEXT.tocEmpty + '</p>';
-    
+
     return '<h3 class="vk-page-title">Оглавление</h3><div class="vk-page-sub">Выберите главу для чтения</div>' +
         '<div class="vk-toc-list">' + html + '</div>';
 }
@@ -907,23 +909,27 @@ function syncBookWithReader() {
     if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent' || bg === 'none') {
         bg = isDark() ? '#1a2f3a' : 'var(--bg-paper, #fcfaf5)';
     }
-    var r = parseInt(cs.borderTopLeftRadius, 10) || 10;
 
     if (window.innerWidth > 760) {
         var maxW = Math.min(window.innerWidth, 1240) - 32;
-        var w = Math.min(Math.round(rect.width + READER_EXTRA), maxW);
+        var w = Math.min(Math.round(rect.width + 60), maxW);
         bookEl.style.width = w + 'px';
+        var r = parseInt(cs.borderTopLeftRadius, 10) || 10;
+        bookEl.style.borderRadius = (r + 4) + 'px';
+        bookEl.style.borderColor = cs.borderTopColor;
+        bookEl.style.borderWidth = '1px';
         var tabsbar = modal.querySelector('.vk-app-tabsbar');
         if (tabsbar) tabsbar.style.transform = 'translateX(' + (w * 0.15 + 7) + 'px)';
     } else {
+        // на узких экранах стили рамки задаёт CSS — не перезаписываем медиазапросы
         bookEl.style.width = '';
+        bookEl.style.borderRadius = '';
+        bookEl.style.borderColor = '';
+        bookEl.style.borderWidth = '';
         var tabsbarM = modal.querySelector('.vk-app-tabsbar');
         if (tabsbarM) tabsbarM.style.transform = '';
     }
 
-    bookEl.style.borderRadius = (r + 4) + 'px';
-    bookEl.style.borderColor = cs.borderTopColor;
-    bookEl.style.borderWidth = '1px';
     bookEl.style.background = bg;
 
     var right = modal.querySelector('.book-overlay-right');
@@ -1023,8 +1029,6 @@ function pageSupport() {
 /* ========================================================
 МОДАЛКА «МЕНЮ»
 ======================================================== */
-var escHandler = null;
-var currentPage = 'toc';
 
 function updateLeftPage() {
     if (!modal) return;
