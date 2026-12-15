@@ -568,14 +568,20 @@
 .dark-mode .quote::before { color: rgba(212, 175, 55, .25); }
 .dark-mode .author-image { outline-color: #0e2130; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
 
-/* --- ПОДДЕРЖАТЬ: компактная «ночная страница» --- */
+/* ==========================================================
+   ПОДДЕРЖАТЬ — обновлённый блок доната (карточка-«страница в ночи»)
+   Вставить в index.css ВМЕСТО старого блока
+   «ПОДДЕРЖАТЬ: компактная "ночная страница"» (от .support-section
+   до конца .copy-tooltip.show).
+   ========================================================== */
+
 .support-section {
     background-color: #1a2f3a;
     color: #f5f0e6;
     text-align: center;
     border-top: 5px solid var(--support-gold);
     padding-top: 60px;
-    padding-bottom: 60px;
+    padding-bottom: 70px;
 }
 .support-section .section-header h2 { color: var(--support-gold); }
 .support-section .section-header p { color: #a0b2c6; margin-bottom: 10px; }
@@ -588,82 +594,245 @@
     text-indent: 12px;
     color: var(--accent-sand);
 }
+
+/* --- Карточка: тёмная «страница» с золотыми уголками-паспарту --- */
 .support-min {
-    max-width: 620px;
-    margin: 0 auto;
+    position: relative;
+    max-width: 720px;
+    margin: 34px auto 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 40px;
+    gap: 44px;
     flex-wrap: wrap;
-    padding: 28px 36px;
-    border-radius: 8px;
-    background: linear-gradient(160deg, #12222e 55%, #0e2130);
-    border: 1px solid rgba(212, 175, 55, .35);
+    padding: 46px 54px;
+    border-radius: 4px;
+    text-align: left;
+    background:
+        radial-gradient(55% 80px at 50% 0%, rgba(212, 175, 55, .10), transparent),
+        linear-gradient(var(--support-gold), var(--support-gold)) top 8px left 8px / 26px 1.5px no-repeat,
+        linear-gradient(var(--support-gold), var(--support-gold)) top 8px left 8px / 1.5px 26px no-repeat,
+        linear-gradient(var(--support-gold), var(--support-gold)) top 8px right 8px / 26px 1.5px no-repeat,
+        linear-gradient(var(--support-gold), var(--support-gold)) top 8px right 8px / 1.5px 26px no-repeat,
+        linear-gradient(var(--support-gold), var(--support-gold)) bottom 8px left 8px / 26px 1.5px no-repeat,
+        linear-gradient(var(--support-gold), var(--support-gold)) bottom 8px left 8px / 1.5px 26px no-repeat,
+        linear-gradient(var(--support-gold), var(--support-gold)) bottom 8px right 8px / 26px 1.5px no-repeat,
+        linear-gradient(var(--support-gold), var(--support-gold)) bottom 8px right 8px / 1.5px 26px no-repeat,
+        linear-gradient(160deg, #12222e 55%, #0e2130);
+    border: 1px solid rgba(212, 175, 55, .3);
     box-shadow:
-        inset 0 0 0 1px rgba(212, 175, 55, .12),
-        0 18px 44px rgba(0, 0, 0, .4);
+        inset 0 0 0 1px rgba(212, 175, 55, .08),
+        0 24px 60px rgba(0, 0, 0, .45);
+    transition: transform .35s ease, box-shadow .35s ease;
 }
+.support-min:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        inset 0 0 0 1px rgba(212, 175, 55, .14),
+        0 30px 66px rgba(0, 0, 0, .5);
+}
+
+/* --- QR в «раме»: белая плашка с двойной золотой окантовкой --- */
 .support-qr-col {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     flex: 0 0 auto;
 }
 .support-qr {
-    width: 150px;
+    width: 158px;
     max-width: 100%;
     height: auto;
-    border-radius: 8px;
-    padding: 6px;
+    padding: 12px;
     background: #fff;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    border-radius: 6px;
+    border: 1px solid rgba(212, 175, 55, .6);
+    outline: 1px solid rgba(212, 175, 55, .28);
+    outline-offset: 4px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+    transition: transform .35s ease, box-shadow .35s ease;
 }
-.qr-hint { font-size: 12px; color: #7d8f9e; font-style: italic; max-width: 170px; }
+.support-qr-col:hover .support-qr {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+}
+.qr-hint {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #8fa3b3;
+    max-width: 170px;
+    text-align: center;
+}
+
+/* --- «Переплёт» между страницами: линия с ромбом --- */
+.support-divider {
+    position: relative;
+    flex: 0 0 1px;
+    align-self: stretch;
+    min-height: 180px;
+    background:
+        linear-gradient(180deg, transparent, rgba(212, 175, 55, .55) 18%, rgba(212, 175, 55, .55) 42%, transparent 42%),
+        linear-gradient(180deg, transparent 58%, rgba(212, 175, 55, .55) 58%, rgba(212, 175, 55, .55) 82%, transparent 82%);
+}
+.support-divider::before {
+    content: '✦';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--support-gold);
+    font-size: 13px;
+    line-height: 1;
+}
+
+/* --- Правая «страница»: кто, куда и что за поддержка --- */
 .support-info {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    max-width: 300px;
-    flex: 0 1 auto;
-}
-.support-who {
-    color: #a0b2c6;
-    font-size: 14px;
-    letter-spacing: 0.5px;
+    gap: 16px;
+    flex: 1 1 280px;
+    min-width: 260px;
+    max-width: 340px;
     text-align: left;
 }
+.support-kicker {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--support-gold);
+    opacity: .85;
+}
+.support-who {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    color: var(--support-gold);
+    margin-top: -6px;
+}
+
+/* --- Копирование номера: рамка + круглая кнопка + подсказка --- */
 .copy-box {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     width: 100%;
-    max-width: 300px;
+    padding: 14px 14px 14px 18px;
     background: #06121a;
-    padding: 10px 14px;
-    border-radius: 4px;
     border: 1px dashed rgba(212, 175, 55, .4);
+    border-radius: 6px;
     cursor: pointer;
-    transition: background 0.3s;
-    position: relative;
     box-sizing: border-box;
+    transition: background .3s, border-color .3s;
 }
-.copy-box:hover { background: #0e2130; border-color: rgba(212, 175, 55, .7); }
-.copy-box span {
-    font-family: monospace;
-    font-size: 14px;
-    color: #fff;
-    letter-spacing: 1px;
+.copy-box:hover { background: #0a1b28; border-color: rgba(212, 175, 55, .75); }
+.copy-box > span {
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    color: #f5f0e6;
+    letter-spacing: 2.5px;
     white-space: nowrap;
-    overflow-x: auto;         /* длинный номер не вылезает за рамку */
-    max-width: 100%;
+    overflow-x: auto;          /* длинный номер не вылезает за рамку */
     scrollbar-width: none;
 }
-.copy-box span::-webkit-scrollbar { display: none; }
-.copy-tooltip { position: absolute; top: -25px; right: 0; background: #27ae60; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-.copy-tooltip.show { opacity: 1; }
+.copy-box > span::-webkit-scrollbar { display: none; }
+.copy-btn {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, .5);
+    background: transparent;
+    color: var(--support-gold);
+    cursor: pointer;
+    transition: background .3s, border-color .3s, transform .2s;
+}
+.copy-btn:hover { background: rgba(212, 175, 55, .16); border-color: var(--support-gold); }
+.copy-btn:active { transform: scale(.92); }
+.copy-btn svg { width: 15px; height: 15px; display: block; }
+.copy-tooltip {
+    position: absolute;
+    top: -30px;
+    right: 0;
+    background: var(--support-gold);
+    color: #0b1a26;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .3s, transform .3s;
+    pointer-events: none;
+}
+.copy-tooltip.show { opacity: 1; transform: translateY(0); }
+
+/* --- Подпись и «спасибо» с уходящими линиями --- */
+.support-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #c8d4e0;
+}
+.support-thanks {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 2px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(212, 175, 55, .8);
+    white-space: nowrap;
+}
+.support-thanks::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .55));
+}
+.support-thanks::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(212, 175, 55, .55), transparent);
+}
+
+/* --- Мобильная версия: разворот складывается в столбец --- */
+@media (max-width: 640px) {
+    .support-min { padding: 34px 24px; gap: 22px; }
+    .support-divider {
+        flex: 0 0 auto;
+        width: 60%;
+        height: 1px;
+        min-height: 0;
+        margin: 2px auto;
+        background:
+            linear-gradient(90deg, transparent, rgba(212, 175, 55, .55) 18%, rgba(212, 175, 55, .55) 42%, transparent 42%),
+            linear-gradient(90deg, transparent 58%, rgba(212, 175, 55, .55) 58%, rgba(212, 175, 55, .55) 82%, transparent 82%);
+    }
+    .support-info { max-width: 100%; flex: 1 1 100%; text-align: center; }
+    .support-who { text-align: center; }
+    .support-note { text-align: center; }
+    .support-thanks::before, .support-thanks::after { min-width: 24px; }
+}
 
 /* --- Уважение к отключённым анимациям --- */
 @media (prefers-reduced-motion: reduce) {
@@ -671,4 +840,5 @@
     .thanks-icon { animation: none; }
     .hero-grid-img:hover { transform: none; }
     .book-card:hover { transform: none; }
+    .support-min, .support-qr, .copy-btn, .copy-tooltip { transition: none; }
 }
