@@ -8,7 +8,7 @@
 /* --- ГЛАВНЫЙ ЭКРАН --- */
 .hero {
     position: relative;
-    padding: 60px 10% 100px;   /* было 150px — под fixed-шапку; sticky занимает место в потоке */
+    padding: 60px 10% 100px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -38,29 +38,95 @@
     );
     z-index: 1;
 }
+/* z-index работает только у позиционированных элементов —
+   явно задаём position, чтобы не зависеть от display:flex */
 .hero > * {
+    position: relative;
     z-index: 2;
 }
 .hero-text { flex: 1; max-width: 600px; }
-.hero-subtitle { font-size: 22px; color: var(--accent-sea); margin-bottom: 10px; font-family: 'Cormorant Garamond', serif; font-style: italic; }
-.hero h1 { font-size: 80px; color: var(--text-main); letter-spacing: 3px; margin-bottom: 10px; line-height: 1.1; text-shadow: 2px 2px 0px rgba(255,255,255,0.5); }
-.hero h2 { font-size: 32px; color: var(--accent-red); font-weight: 400; margin-bottom: 25px; }
-.hero p { font-size: 17px; color: var(--text-muted); margin-bottom: 40px; }
-.hero-description { font-size: 16px; color: var(--text-muted); line-height: 1.8; margin-bottom: 10px; }
+.hero-subtitle {
+    font-size: 22px;
+    color: var(--accent-sea);
+    margin-bottom: 10px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+}
+.hero h1 {
+    font-size: 80px;
+    color: var(--text-main);
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+    line-height: 1.1;
+    text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+}
+.hero h2 {
+    font-size: 32px;
+    color: var(--accent-red);
+    font-weight: 400;
+    margin-bottom: 25px;
+}
+.hero p {
+    font-size: 17px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+}
+.hero-description {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 10px;
+}
 .hero-description p { font-size: 16px; margin-bottom: 15px; }
-.hero-free-note { font-family: 'Montserrat', sans-serif; font-size: 15px; color: var(--text-muted); line-height: 1.7; margin-bottom: 30px; padding: 18px 22px; background: rgba(42, 127, 143, 0.08); border-left: 4px solid var(--accent-sea); border-radius: 6px; }
+.hero-free-note {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 30px;
+    padding: 18px 22px;
+    background: rgba(42, 127, 143, 0.08);
+    border-left: 4px solid var(--accent-sea);
+    border-radius: 0 6px 6px 0; /* слева радиус не нужен — там граница */
+}
 
 /* --- ТРИ КАРТИНКИ В СТОЛБИК --- */
-.hero-image { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px 0; }
-.hero-image-grid { display: grid; grid-template-columns: 1fr; gap: 30px; width: 100%; max-width: 500px; margin: 0 auto; }
-.hero-grid-img { width: 100%; height: 360px; object-fit: cover; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 6px solid var(--bg-paper); transition: transform 0.3s ease, box-shadow 0.3s ease; }
-.hero-grid-img:hover { transform: scale(1.03); box-shadow: 0 15px 35px rgba(0,0,0,0.35); }
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 0;
+}
+.hero-image-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+}
+.hero-grid-img {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    border: 6px solid var(--bg-paper);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hero-grid-img:hover {
+    transform: scale(1.03);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+}
 
 /* --- КНИГИ: спокойный фон --- */
 .books-section {
     border: none;
     background-color: #eee9df;
-    box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.1), inset 0 -20px 30px -30px rgba(0,0,0,0.1);
+    box-shadow:
+        inset 0 20px 30px -30px rgba(0, 0, 0, 0.1),
+        inset 0 -20px 30px -30px rgba(0, 0, 0, 0.1);
 }
 
 /* --- Контейнер карточек книг: три в ряд, перенос на узких экранах --- */
@@ -85,8 +151,8 @@
     overflow: hidden;
     position: relative;
     flex: 0 0 300px;          /* фиксированная база — карточки встают в ряд */
-    width: 300px;
     max-width: 100%;          /* на узких экранах не вылезает */
+    box-sizing: border-box;
     box-shadow:
         inset 0 0 0 1px rgba(194, 154, 91, .25),
         inset 0 0 40px rgba(194, 154, 91, .06),
@@ -100,11 +166,50 @@
         inset 0 0 40px rgba(194, 154, 91, .09),
         0 24px 55px rgba(0, 0, 0, .25);
 }
-.book-cover { width: 100%; max-width: 220px; height: auto; display: block; border-radius: 2px; box-shadow: 5px 6px 18px rgba(0,0,0,.28); margin: 0 auto 22px; align-self: center; }
-.book-status { display: inline-block; padding: 3px 12px; background-color: rgba(179, 57, 57, 0.1); color: var(--accent-red); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-radius: 2px; margin-bottom: 16px; font-weight: 600; align-self: center; font-family: 'Montserrat', sans-serif; }
-.book-status.coming { background-color: rgba(42, 127, 143, 0.1); color: var(--accent-sea); }
-.book-card h3 { font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: 1px; color: var(--accent-sea); margin-bottom: 10px; }
-.book-card p { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; flex-grow: 1; }
+.book-cover {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    display: block;
+    border-radius: 2px;
+    box-shadow: 5px 6px 18px rgba(0, 0, 0, .28);
+    margin: 0 auto 22px;
+    align-self: center;
+}
+.book-status {
+    display: inline-block;
+    padding: 3px 12px;
+    background-color: rgba(179, 57, 57, 0.1);
+    color: var(--accent-red);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    align-self: center;
+    font-family: 'Montserrat', sans-serif;
+}
+.book-status.coming {
+    background-color: rgba(42, 127, 143, 0.1);
+    color: var(--accent-sea);
+}
+.book-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--accent-sea);
+    margin-bottom: 10px;
+}
+.book-card p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    flex-grow: 1;
+}
 /* тонкий разделитель внизу карточки, как под отзывом */
 .book-card::after {
     content: '';
@@ -112,11 +217,33 @@
     align-self: center;
     width: 60%;
     height: 1px;
+    margin-top: auto; /* гарантированно прижат к низу, даже если p нет */
     background: linear-gradient(90deg, transparent, rgba(194, 154, 91, .6), transparent);
 }
-.placeholder-cover { width: 100%; max-width: 220px; height: 330px; background: var(--bg-sand); border: 2px dashed var(--border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; border-radius: 2px; color: var(--text-muted); font-style: italic; }
+.placeholder-cover {
+    width: 100%;
+    max-width: 220px;
+    height: 330px;
+    background: var(--bg-sand);
+    border: 2px dashed var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    border-radius: 2px;
+    color: var(--text-muted);
+    font-style: italic;
+}
 .books-note { text-align: center; margin-top: 60px; padding: 0 20px; }
-.books-quote { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; color: var(--text-muted); max-width: 720px; margin: 0 auto 30px; line-height: 1.7; }
+.books-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--text-muted);
+    max-width: 720px;
+    margin: 0 auto 30px;
+    line-height: 1.7;
+}
 
 /* ==========================================================
    ОТЗЫВЫ: карточка как страница книги
@@ -132,11 +259,11 @@
 }
 
 .review-card {
-    position: relative;      /* точка привязки кавычки и закладки */
+    position: relative;
     background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    padding: 40px 32px 26px;
+    padding: 56px 32px 26px; /* было 40px — кавычка больше не перекрывает звёзды */
     box-shadow:
         inset 0 0 0 1px rgba(194, 154, 91, .25),
         inset 0 0 40px rgba(194, 154, 91, .06),
@@ -149,7 +276,7 @@
     top: 2px;
     left: 18px;
     font-family: 'Cormorant Garamond', serif;
-    font-size: 96px;
+    font-size: 64px; /* было 96px — уменьшено, чтобы не залезать на контент */
     line-height: 1;
     color: rgba(194, 154, 91, .35);
     pointer-events: none;
@@ -177,19 +304,22 @@
     margin-bottom: 16px;
     flex: 0 0 auto;
 }
-.review-stars .star { color: #d9cfae; }                 /* пустые — тускло-песочные */
+.review-stars .star { color: #d9cfae; }
 .review-stars .star.filled {
-    color: #f5b301;                                     /* заполненные — золото */
+    color: #f5b301;
     text-shadow: 0 0 6px rgba(245, 179, 1, .35);
 }
 .review-icon {
     font-size: 24px;
     margin-bottom: 15px;
     background: var(--bg-sand);
-    width: 50px; height: 50px;
-    display: flex; align-items: center; justify-content: center;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
     align-self: center;
     flex: 0 0 auto;
 }
@@ -206,8 +336,9 @@
 }
 .review-author {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
+    flex-direction: column;   /* имя и дата — друг под другом, а не в строку */
+    align-items: flex-start;
+    gap: 3px;
     border-top: 1px dashed rgba(194, 154, 91, .5);
     padding-top: 14px;
 }
@@ -241,14 +372,17 @@
 .dark-mode .review-text { color: #e0e0e0; }
 .dark-mode .review-author span { color: var(--accent-sand); }
 .dark-mode .review-icon { background: #112233; }
-.dark-mode .review-stars .star { color: #2a3f4d; }      /* пустые — почти невидимы */
-.dark-mode .review-stars .star.filled { color: var(--support-gold); text-shadow: 0 0 7px rgba(212, 175, 55, .45); }
+.dark-mode .review-stars .star { color: #2a3f4d; }
+.dark-mode .review-stars .star.filled {
+    color: var(--support-gold);
+    text-shadow: 0 0 7px rgba(212, 175, 55, .45);
+}
 
 /* --- ТЁМНАЯ ТЕМА: HERO однотонный, без фото и градиента --- */
 .dark-mode .hero { background: var(--bg-sand); }
 .dark-mode .hero::before { display: none; }
 .dark-mode .hero::after { display: none; }
-.dark-mode .hero h1 { color: #e0e0e0; text-shadow: 2px 2px 0 rgba(0,0,0,0.3); }
+.dark-mode .hero h1 { color: #e0e0e0; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3); }
 .dark-mode .hero h2 { color: var(--accent-sand); }
 .dark-mode .hero p { color: var(--text-muted); }
 .dark-mode .hero-subtitle { color: var(--accent-sand); }
@@ -258,7 +392,9 @@
 /* --- ТЁМНАЯ ТЕМА: секция книг и карточки --- */
 .dark-mode .books-section {
     background-color: #0e2130;
-    box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.4), inset 0 -20px 30px -30px rgba(0,0,0,0.4);
+    box-shadow:
+        inset 0 20px 30px -30px rgba(0, 0, 0, 0.4),
+        inset 0 -20px 30px -30px rgba(0, 0, 0, 0.4);
 }
 .dark-mode .book-card {
     background: linear-gradient(160deg, #12222e 55%, #0e2130);
@@ -276,9 +412,15 @@
 }
 .dark-mode .book-card h3 { color: var(--accent-sand); }
 .dark-mode .book-card p { color: #a0b2c6; }
-.dark-mode .book-status { background-color: rgba(212, 175, 55, 0.15); color: var(--accent-sand); }
-.dark-mode .book-status.coming { background-color: rgba(42, 127, 143, 0.2); color: #c0c8d0; }
-.dark-mode .book-cover { box-shadow: 5px 6px 20px rgba(0,0,0,.55); }
+.dark-mode .book-status {
+    background-color: rgba(212, 175, 55, 0.15);
+    color: var(--accent-sand);
+}
+.dark-mode .book-status.coming {
+    background-color: rgba(42, 127, 143, 0.2);
+    color: #c0c8d0;
+}
+.dark-mode .book-cover { box-shadow: 5px 6px 20px rgba(0, 0, 0, .55); }
 .dark-mode .book-card::after {
     background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .4), transparent);
 }
@@ -288,6 +430,7 @@
 
 .reviews-book {
     max-width: 1150px;
+    max-height: 720px;          /* защита от раздувания на высоких экранах */
     margin: 0 auto;
     display: flex;
     min-height: min(70vh, 640px);
@@ -303,7 +446,9 @@
 .dark-mode .reviews-book {
     background: linear-gradient(160deg, #12222e 55%, #0e2130);
     border-color: #2a3f4d;
-    box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), 0 26px 60px rgba(0,0,0,.5);
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .18),
+        0 26px 60px rgba(0, 0, 0, .5);
 }
 
 .reviews-left {
@@ -350,7 +495,7 @@
 
 .reviews-spine {
     flex: 0 0 14px;
-    background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.08) 45%, rgba(0,0,0,.28));
+    background: linear-gradient(90deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, .08) 45%, rgba(0, 0, 0, .28));
 }
 
 .reviews-right {
@@ -380,12 +525,12 @@
     flex: 0 0 100%;
     width: 100%;
     height: min(58vh, 500px);
-    min-height: 320px;        /* защита на низких экранах */
+    min-height: 320px;
     margin: 0;
     display: flex;
     flex-direction: column;
     scroll-snap-align: center;
-    scroll-snap-stop: always;
+    /* scroll-snap-stop: always убран — на iOS Safari блокировал свайп */
 }
 .reviews-right .review-text { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 /* мягкое затухание текста, когда он подрезан */
@@ -434,22 +579,45 @@
     background: var(--bg-sand);
     border: 1px solid var(--border-color);
     color: var(--accent-sea);
-    width: 40px; height: 40px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     font-size: 16px;
     cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .3s, color .3s, border-color .3s;
     flex-shrink: 0;
     z-index: 10;
 }
-.carousel-nav-btn:hover { background: var(--accent-sea); color: white; border-color: var(--accent-sea); }
+.carousel-nav-btn:hover {
+    background: var(--accent-sea);
+    color: white;
+    border-color: var(--accent-sea);
+}
 .carousel-nav-btn:disabled { opacity: 0.35; cursor: default; }
-.carousel-nav-btn:disabled:hover { background: var(--bg-sand); color: var(--accent-sea); border-color: var(--border-color); }
-.dark-mode .carousel-nav-btn { background: #1a2f3a; border-color: #2a3f4d; color: var(--accent-sand); }
-.dark-mode .carousel-nav-btn:hover { background: var(--accent-sand); color: #0b1a26; border-color: var(--accent-sand); }
+.carousel-nav-btn:disabled:hover {
+    background: var(--bg-sand);
+    color: var(--accent-sea);
+    border-color: var(--border-color);
+}
+.dark-mode .carousel-nav-btn {
+    background: #1a2f3a;
+    border-color: #2a3f4d;
+    color: var(--accent-sand);
+}
+.dark-mode .carousel-nav-btn:hover {
+    background: var(--accent-sand);
+    color: #0b1a26;
+    border-color: var(--accent-sand);
+}
 .dark-mode .carousel-nav-btn:disabled { opacity: 0.35; }
-.dark-mode .carousel-nav-btn:disabled:hover { background: #1a2f3a; color: var(--accent-sand); border-color: #2a3f4d; }
+.dark-mode .carousel-nav-btn:disabled:hover {
+    background: #1a2f3a;
+    color: var(--accent-sand);
+    border-color: #2a3f4d;
+}
 
 /* --- «Читать дальше…» --- */
 .review-more {
@@ -464,15 +632,23 @@
     cursor: pointer;
     align-self: flex-start;
     border-bottom: 1px dashed var(--accent-sea);
-    transition: color .25s;
+    transition: color .25s, border-color .25s;
 }
-.review-more:hover { color: var(--accent-red); border-bottom-color: var(--accent-red); }
-.dark-mode .review-more { color: var(--accent-sand); border-bottom-color: var(--accent-sand); }
+.review-more:hover {
+    color: var(--accent-red);
+    border-bottom-color: var(--accent-red);
+}
+.dark-mode .review-more {
+    color: var(--accent-sand);
+    border-bottom-color: var(--accent-sand);
+}
 
 /* --- АВТОР: разворот книги --- */
 .author-section {
     background: #eee9df;
-    box-shadow: inset 0 20px 30px -30px rgba(0,0,0,0.1), inset 0 -20px 30px -30px rgba(0,0,0,0.1);
+    box-shadow:
+        inset 0 20px 30px -30px rgba(0, 0, 0, 0.1),
+        inset 0 -20px 30px -30px rgba(0, 0, 0, 0.1);
 }
 .author-section .section-header::after {
     content: '✦ ✦ ✦';
@@ -560,19 +736,23 @@
 .dark-mode .author-container {
     background: linear-gradient(160deg, #12222e 55%, #0e2130);
     border-color: #2a3f4d;
-    box-shadow: inset 0 0 0 1px rgba(194,154,91,.18), inset 0 0 40px rgba(0,0,0,.35), 0 26px 60px rgba(0,0,0,.5);
+    box-shadow:
+        inset 0 0 0 1px rgba(194, 154, 91, .18),
+        inset 0 0 40px rgba(0, 0, 0, .35),
+        0 26px 60px rgba(0, 0, 0, .5);
 }
 .dark-mode .author-text h2 { color: var(--accent-sand); }
 .dark-mode .author-text p { color: #c8d4e0; }
 .dark-mode .quote { color: #e0e0e0; border-left-color: var(--accent-sand); }
 .dark-mode .quote::before { color: rgba(212, 175, 55, .25); }
-.dark-mode .author-image { outline-color: #0e2130; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+.dark-mode .author-image {
+    outline-color: #0e2130;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+}
 
 /* ==========================================================
    ПОДДЕРЖАТЬ — обновлённый блок доната (карточка-«страница в ночи»)
-   Вставить в index.css ВМЕСТО старого блока
-   «ПОДДЕРЖАТЬ: компактная "ночная страница"» (от .support-section
-   до конца .copy-tooltip.show).
+   Объединено: .support-min и .support-card — один и тот же визуал.
    ========================================================== */
 
 .support-section {
@@ -595,18 +775,16 @@
     color: var(--accent-sand);
 }
 
-/* --- Карточка: тёмная «страница» с золотыми уголками-паспарту --- */
-.support-min {
+/* --- Карточка: тёмная «страница» с золотыми уголками-паспарту ---
+   Селектор объединён: .support-min, .support-card */
+.support-min,
+.support-card {
     position: relative;
     max-width: 720px;
     margin: 34px auto 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 44px;
-    flex-wrap: wrap;
     padding: 46px 54px;
     border-radius: 4px;
+    border: 1px solid rgba(212, 175, 55, .3);
     text-align: left;
     background:
         radial-gradient(55% 80px at 50% 0%, rgba(212, 175, 55, .10), transparent),
@@ -619,18 +797,35 @@
         linear-gradient(var(--support-gold), var(--support-gold)) bottom 8px right 8px / 26px 1.5px no-repeat,
         linear-gradient(var(--support-gold), var(--support-gold)) bottom 8px right 8px / 1.5px 26px no-repeat,
         linear-gradient(160deg, #12222e 55%, #0e2130);
-    border: 1px solid rgba(212, 175, 55, .3);
     box-shadow:
         inset 0 0 0 1px rgba(212, 175, 55, .08),
         0 24px 60px rgba(0, 0, 0, .45);
     transition: transform .35s ease, box-shadow .35s ease;
 }
-.support-min:hover {
+.support-min:hover,
+.support-card:hover {
     transform: translateY(-4px);
     box-shadow:
         inset 0 0 0 1px rgba(212, 175, 55, .14),
         0 30px 66px rgba(0, 0, 0, .5);
 }
+
+/* Внутренняя сетка: QR — «переплёт» — информация */
+.support-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 44px;
+    flex-wrap: wrap;
+    text-align: left;
+    width: 100%;
+}
+
+/* Уголки-спаны не нужны: уголки уже нарисованы фоном карточки */
+.support-card .corner { display: none; }
+
+/* Обёртка вокруг QR не влияет на раскладку */
+.qr-plate { display: contents; }
 
 /* --- QR в «раме»: белая плашка с двойной золотой окантовкой --- */
 .support-qr-col {
@@ -673,9 +868,7 @@
     flex: 0 0 1px;
     align-self: stretch;
     min-height: 180px;
-    background:
-        linear-gradient(180deg, transparent, rgba(212, 175, 55, .55) 18%, rgba(212, 175, 55, .55) 42%, transparent 42%),
-        linear-gradient(180deg, transparent 58%, rgba(212, 175, 55, .55) 58%, rgba(212, 175, 55, .55) 82%, transparent 82%);
+    background: linear-gradient(180deg, transparent, rgba(212, 175, 55, .55) 18%, rgba(212, 175, 55, .55) 42%, transparent 42%, transparent 58%, rgba(212, 175, 55, .55) 58%, rgba(212, 175, 55, .55) 82%, transparent 82%);
 }
 .support-divider::before {
     content: '✦';
@@ -687,6 +880,7 @@
     font-size: 13px;
     line-height: 1;
 }
+.support-divider > span { display: none; }
 
 /* --- Правая «страница»: кто, куда и что за поддержка --- */
 .support-info {
@@ -698,7 +892,8 @@
     max-width: 340px;
     text-align: left;
 }
-.support-kicker {
+.support-kicker,
+.support-label {
     font-family: 'Montserrat', sans-serif;
     font-size: 11px;
     font-weight: 600;
@@ -733,17 +928,20 @@
     transition: background .3s, border-color .3s;
 }
 .copy-box:hover { background: #0a1b28; border-color: rgba(212, 175, 55, .75); }
-.copy-box > span {
+/* Текст номера — но НЕ иконка: :not(.copy-icon) убирает конфликт специфичности */
+.copy-box > span:not(.copy-icon) {
     font-family: 'Courier New', monospace;
     font-size: 15px;
     color: #f5f0e6;
     letter-spacing: 2.5px;
     white-space: nowrap;
-    overflow-x: auto;          /* длинный номер не вылезает за рамку */
+    overflow-x: auto;
     scrollbar-width: none;
 }
-.copy-box > span::-webkit-scrollbar { display: none; }
-.copy-btn {
+.copy-box > span:not(.copy-icon)::-webkit-scrollbar { display: none; }
+
+.copy-btn,
+.copy-icon {
     flex: 0 0 auto;
     width: 34px;
     height: 34px;
@@ -756,11 +954,27 @@
     background: transparent;
     color: var(--support-gold);
     cursor: pointer;
+    font-size: 0; /* сбить унаследованный моноширинный шрифт */
     transition: background .3s, border-color .3s, transform .2s;
 }
-.copy-btn:hover { background: rgba(212, 175, 55, .16); border-color: var(--support-gold); }
-.copy-btn:active { transform: scale(.92); }
-.copy-btn svg { width: 15px; height: 15px; display: block; }
+.copy-btn:hover,
+.copy-icon:hover {
+    background: rgba(212, 175, 55, .16);
+    border-color: var(--support-gold);
+}
+.copy-btn:active,
+.copy-icon:active { transform: scale(.92); }
+.copy-btn svg,
+.copy-icon svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 .copy-tooltip {
     position: absolute;
     top: -30px;
@@ -805,40 +1019,88 @@
 .support-thanks::before {
     content: '';
     flex: 1;
+    min-width: 24px;
     height: 1px;
     background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .55));
 }
 .support-thanks::after {
     content: '';
     flex: 1;
+    min-width: 24px;
     height: 1px;
     background: linear-gradient(90deg, rgba(212, 175, 55, .55), transparent);
 }
 
-/* --- Мобильная версия: разворот складывается в столбец --- */
+/* ==========================================================
+   АДАПТИВ
+   ========================================================== */
+
+/* Планшеты и ниже */
+@media (max-width: 900px) {
+    .hero {
+        flex-direction: column;
+        padding: 40px 6% 70px;
+        gap: 40px;
+    }
+    .hero-text { max-width: 100%; }
+    .hero h1 { font-size: 56px; }
+    .hero h2 { font-size: 26px; }
+
+    .reviews-book {
+        flex-direction: column;
+        max-height: none;
+    }
+    .reviews-left { flex: 0 0 auto; }
+    .reviews-spine { display: none; }
+    .reviews-right { padding: 24px 20px 30px; }
+    .reviews-right .review-card { height: auto; min-height: 320px; }
+
+    .author-container {
+        flex-direction: column;
+        padding: 40px 28px;
+        gap: 32px;
+    }
+    .author-image-wrapper { flex: 0 0 auto; }
+}
+
+/* Мобильные */
 @media (max-width: 640px) {
-    .support-min { padding: 34px 24px; gap: 22px; }
+    .hero h1 { font-size: 38px; letter-spacing: 1px; }
+    .hero h2 { font-size: 22px; }
+    .hero-grid-img { height: 260px; }
+
+    .support-min,
+    .support-card { padding: 34px 24px; gap: 22px; }
+    .support-inner { gap: 22px; }
     .support-divider {
         flex: 0 0 auto;
         width: 60%;
         height: 1px;
         min-height: 0;
         margin: 2px auto;
-        background:
-            linear-gradient(90deg, transparent, rgba(212, 175, 55, .55) 18%, rgba(212, 175, 55, .55) 42%, transparent 42%),
-            linear-gradient(90deg, transparent 58%, rgba(212, 175, 55, .55) 58%, rgba(212, 175, 55, .55) 82%, transparent 82%);
+        align-self: center;
+        background: linear-gradient(90deg, transparent, rgba(212, 175, 55, .55) 18%, rgba(212, 175, 55, .55) 42%, transparent 42%, transparent 58%, rgba(212, 175, 55, .55) 58%, rgba(212, 175, 55, .55) 82%, transparent);
     }
     .support-info { max-width: 100%; flex: 1 1 100%; text-align: center; }
     .support-who { text-align: center; }
     .support-note { text-align: center; }
-    .support-thanks::before, .support-thanks::after { min-width: 24px; }
+}
+
+/* Узкие мобильные */
+@media (max-width: 400px) {
+    .hero h1 { font-size: 30px; }
+    .support-thanks { letter-spacing: 1.5px; font-size: 10px; }
 }
 
 /* --- Уважение к отключённым анимациям --- */
 @media (prefers-reduced-motion: reduce) {
     .reviews-august { animation: none; }
-    .thanks-icon { animation: none; }
     .hero-grid-img:hover { transform: none; }
     .book-card:hover { transform: none; }
-    .support-min, .support-qr, .copy-btn, .copy-tooltip { transition: none; }
+    .support-min,
+    .support-card,
+    .support-qr,
+    .copy-btn,
+    .copy-icon,
+    .copy-tooltip { transition: none; }
 }
