@@ -1,8 +1,6 @@
 /* ==========================================================
    Альба-Маре — index.css
    Только главная страница: hero, книги, отзывы, автор, поддержка.
-   Шапка полностью в header.js (sticky-карточка), поэтому отступы
-   сверху рассчитаны на неё, а не на старую fixed-шапку.
    ========================================================== */
 
 /* --- ГЛАВНЫЙ ЭКРАН --- */
@@ -1103,4 +1101,74 @@
     .copy-btn,
     .copy-icon,
     .copy-tooltip { transition: none; }
+}
+/* ==========================================================
+   ПАТЧ: исправление раскладки блока донатов
+   ========================================================== */
+
+/* 1. box-sizing для карточки и QR — иначе padding раздувает ширину */
+.support-min,
+.support-card,
+.support-qr,
+.copy-box {
+    box-sizing: border-box;
+}
+
+/* 2. .qr-plate: display: contents ломает gap в старых Safari */
+.qr-plate {
+    display: block;
+}
+
+/* 3. Тултип не должен получать стили номера */
+.copy-box > span:not(.copy-icon):not(.copy-tooltip) {
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    color: #f5f0e6;
+    letter-spacing: 2.5px;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.copy-box > span:not(.copy-icon):not(.copy-tooltip)::-webkit-scrollbar {
+    display: none;
+}
+
+/* 4. Мобильная версия: сбросить align-self: stretch у разделителя */
+@media (max-width: 640px) {
+    .support-divider {
+        align-self: center;
+        flex: 0 0 auto;
+        width: 60%;
+        height: 1px;
+        min-height: 0;
+        margin: 2px auto;
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(212, 175, 55, .55) 18%,
+            rgba(212, 175, 55, .55) 42%,
+            transparent 42%,
+            transparent 58%,
+            rgba(212, 175, 55, .55) 58%,
+            rgba(212, 175, 55, .55) 82%,
+            transparent
+        );
+    }
+    .support-inner {
+        gap: 22px;
+    }
+    .support-card {
+        padding: 34px 24px;
+    }
+}
+
+/* 5. На планшетах (641–900px) — не дать карточке вылезти */
+@media (max-width: 900px) {
+    .support-min,
+    .support-card {
+        padding: 40px 32px;
+    }
+    .support-inner {
+        gap: 28px;
+    }
 }
