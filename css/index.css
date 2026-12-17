@@ -641,7 +641,7 @@
     border-bottom-color: var(--accent-sand);
 }
 
-/* --- АВТОР: разворот книги --- */
+/* --- АВТОР: страница из книги --- */
 .author-section {
     background: #eee9df;
     box-shadow:
@@ -657,6 +657,8 @@
     text-indent: 12px;
     color: var(--accent-sand);
 }
+
+/* Страница-разворот: рамка-паспарту с золотыми уголками */
 .author-container {
     position: relative;
     max-width: 1100px;
@@ -664,10 +666,20 @@
     display: flex;
     align-items: center;
     gap: 60px;
-    padding: 56px 52px;
+    padding: 56px 64px 48px;
     overflow: hidden;
     border-radius: 8px;
-    background: linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
+    background:
+        radial-gradient(70% 130px at 50% 0%, rgba(194, 154, 91, .08), transparent),
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px left 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px left 12px / 1.5px 28px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px right 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px right 12px / 1.5px 28px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px left 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px left 12px / 1.5px 28px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px right 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px right 12px / 1.5px 28px no-repeat,
+        linear-gradient(160deg, var(--bg-paper) 55%, var(--bg-sand));
     border: 1px solid var(--border-color);
     box-shadow:
         inset 0 0 0 1px rgba(194, 154, 91, .25),
@@ -675,30 +687,108 @@
         0 26px 60px rgba(0, 0, 0, .22);
 }
 
+/* Красная закладка-лента, свисающая из «переплёта» */
+.author-bookmark {
+    position: absolute;
+    top: 0;
+    left: 128px;
+    width: 24px;
+    height: 88px;
+    background: linear-gradient(180deg, var(--accent-red), rgba(179, 57, 57, .8));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .28);
+    z-index: 3;
+}
+
+/* Портрет в старом фотоальбоме: паспарту + наклон */
 .author-image-wrapper {
     flex: 0 0 280px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 12px;
 }
 .author-image {
+    position: relative;
     width: 100%;
     height: 380px;
-    border-radius: 4px;
-    overflow: hidden;
-    border: 1px solid rgba(194, 154, 91, .5);
+    box-sizing: border-box;
+    padding: 10px;
+    background: linear-gradient(150deg, #fbf8f0, #f1ead9);
+    border: 1px solid rgba(194, 154, 91, .55);
     outline: 4px solid var(--bg-paper);
+    border-radius: 3px;
+    overflow: visible;
     box-shadow: 0 12px 28px rgba(0, 0, 0, .25);
+    transform: rotate(-1.4deg);
+    transition: transform .35s ease, box-shadow .35s ease;
 }
+.author-image:hover {
+    transform: rotate(0deg) scale(1.01);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .3);
+}
+/* фото-уголки, как в старом альбоме */
+.author-corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: rgba(42, 127, 143, .5);
+    pointer-events: none;
+    z-index: 2;
+}
+.author-corner.tl { top: -2px; left: -2px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.author-corner.tr { top: -2px; right: -2px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.author-corner.bl { bottom: -2px; left: -2px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.author-corner.br { bottom: -2px; right: -2px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+
+/* Подпись под портретом — как подпись к гравюре */
+.author-photo-caption {
+    text-align: center;
+}
+.author-photo-name {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: var(--accent-sea);
+    margin-bottom: 2px;
+}
+.author-photo-caption small {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-style: italic;
+    letter-spacing: .5px;
+    color: var(--text-muted);
+}
+
 .author-text { flex: 1; }
+
+/* Заголовок главы: перо + тающая линия */
 .author-text h2 {
     font-family: 'Cinzel', serif;
     font-size: 28px;
     letter-spacing: 1px;
     color: var(--accent-sea);
-    margin-bottom: 22px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
 }
+.author-text h2::before {
+    content: '❧';
+    font-size: 22px;
+    color: var(--accent-sand);
+    font-family: 'Cormorant Garamond', serif;
+}
+.author-text h2::after {
+    content: '';
+    flex: 1;
+    min-width: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(194, 154, 91, .55), transparent);
+    align-self: center;
+}
+
 .author-text p {
     font-family: 'Cormorant Garamond', serif;
     font-size: 19px;
@@ -706,47 +796,102 @@
     color: var(--text-main);
     margin-bottom: 16px;
 }
-/* цитата — эпиграф с большой кавычкой */
+
+/* Буквица в первом абзаце — как в старых изданиях */
+.author-text > p:first-of-type::first-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 58px;
+    line-height: .78;
+    float: left;
+    margin: 5px 10px 0 0;
+    color: var(--accent-red);
+}
+
+/* Цитата — эпиграф: по центру, с орнаментом */
 .quote {
     position: relative;
     font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
+    font-size: 21px;
     font-style: italic;
-    line-height: 1.7;
+    line-height: 1.75;
     color: var(--text-main);
-    border-left: 3px solid var(--accent-sand);
-    padding: 8px 0 8px 24px;
-    margin: 30px 0 6px;
+    border-left: none;
+    padding: 12px 44px 8px;
+    margin: 34px 0 4px;
+    text-align: center;
 }
 .quote::before {
-    content: '«';
-    position: absolute;
-    top: -14px;
-    left: -6px;
-    font-size: 64px;
+    content: '❧';
+    display: block;
+    font-size: 20px;
+    font-style: normal;
+    color: var(--accent-sand);
+    margin-bottom: 10px;
+}
+
+/* Рукописная подпись автора — Caveat уже подключен на сайте */
+.author-signature {
+    font-family: 'Caveat', cursive;
+    font-size: 32px;
     line-height: 1;
-    color: rgba(194, 154, 91, .35);
+    color: var(--accent-sea);
+    text-align: right;
+    margin: 20px 10px 0;
+    transform: rotate(-2deg);
+}
+
+/* Маленький знак внизу «страницы» */
+.author-folio {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: rgba(194, 154, 91, .65);
     pointer-events: none;
 }
 
 /* --- ТЁМНАЯ ТЕМА: автор --- */
 .dark-mode .author-section { background: #0e2130; }
 .dark-mode .author-container {
-    background: linear-gradient(160deg, #12222e 55%, #0e2130);
+    background:
+        radial-gradient(70% 130px at 50% 0%, rgba(212, 175, 55, .07), transparent),
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px left 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px left 12px / 1.5px 28px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px right 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) top 12px right 12px / 1.5px 28px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px left 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px left 12px / 1.5px 28px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px right 12px / 28px 1.5px no-repeat,
+        linear-gradient(90deg, var(--support-gold), var(--support-gold)) bottom 12px right 12px / 1.5px 28px no-repeat,
+        linear-gradient(160deg, #12222e 55%, #0e2130);
     border-color: #2a3f4d;
     box-shadow:
         inset 0 0 0 1px rgba(194, 154, 91, .18),
         inset 0 0 40px rgba(0, 0, 0, .35),
         0 26px 60px rgba(0, 0, 0, .5);
 }
-.dark-mode .author-text h2 { color: var(--accent-sand); }
-.dark-mode .author-text p { color: #c8d4e0; }
-.dark-mode .quote { color: #e0e0e0; border-left-color: var(--accent-sand); }
-.dark-mode .quote::before { color: rgba(212, 175, 55, .25); }
+.dark-mode .author-bookmark { box-shadow: 0 6px 14px rgba(0, 0, 0, .5); }
 .dark-mode .author-image {
+    background: linear-gradient(150deg, #1a2f3a, #12222e);
+    border-color: #2a3f4d;
     outline-color: #0e2130;
     box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
 }
+.dark-mode .author-corner { background: rgba(212, 175, 55, .35); }
+.dark-mode .author-photo-name { color: var(--accent-sand); }
+.dark-mode .author-photo-caption small { color: #a0b2c6; }
+.dark-mode .author-text h2 { color: var(--accent-sand); }
+.dark-mode .author-text h2::before { color: var(--accent-sand); }
+.dark-mode .author-text h2::after { background: linear-gradient(90deg, rgba(212, 175, 55, .4), transparent); }
+.dark-mode .author-text p { color: #c8d4e0; }
+.dark-mode .author-text > p:first-of-type::first-letter { color: var(--accent-sand); }
+.dark-mode .quote { color: #e0e0e0; }
+.dark-mode .quote::before { color: rgba(212, 175, 55, .6); }
+.dark-mode .author-signature { color: var(--accent-sand); }
+.dark-mode .author-folio { color: rgba(212, 175, 55, .5); }
 
 /* ==========================================================
    ПОДДЕРЖАТЬ — обновлённый блок доната (карточка-«страница в ночи»)
@@ -1055,10 +1200,14 @@
 
     .author-container {
         flex-direction: column;
-        padding: 40px 28px;
+        padding: 48px 32px 44px;
         gap: 32px;
     }
     .author-image-wrapper { flex: 0 0 auto; }
+    .author-bookmark { left: 56px; width: 20px; height: 68px; }
+    .author-image { transform: none; }
+    .author-image:hover { transform: none; }
+    .author-text > p:first-of-type::first-letter { font-size: 48px; }
 }
 
 /* Мобильные */
@@ -1082,6 +1231,15 @@
     .support-info { max-width: 100%; flex: 1 1 100%; text-align: center; }
     .support-who { text-align: center; }
     .support-note { text-align: center; }
+
+    .author-container { padding: 40px 20px 40px; gap: 28px; }
+    .author-bookmark { left: 32px; width: 18px; height: 58px; }
+    .author-image { height: 320px; padding: 8px; }
+    .author-corner { width: 24px; height: 24px; }
+    .author-text h2 { font-size: 24px; }
+    .author-text > p:first-of-type::first-letter { font-size: 42px; }
+    .quote { padding: 8px 10px 4px; font-size: 19px; }
+    .author-signature { font-size: 28px; }
 }
 
 /* Узкие мобильные */
@@ -1101,6 +1259,7 @@
     .copy-btn,
     .copy-icon,
     .copy-tooltip { transition: none; }
+    .author-image { transition: none; }
 }
 /* ==========================================================
    ПАТЧ: исправление раскладки блока донатов
